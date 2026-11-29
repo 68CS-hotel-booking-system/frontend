@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useCurrentUser } from '@/features/auth'
 import { Link } from 'react-router'
-import { Pagination } from 'antd'
+import { Dropdown, Pagination, type MenuProps } from 'antd'
 import { useClientListings } from '../hooks/use-client-listings'
 import { useClientHomeContext } from '../hooks/use-client-home-context'
 import { countListingFilters, updateListingFilters, type ListingFilters } from '../model/client-listing-search'
@@ -12,12 +12,33 @@ import { ClientFilterDrawer } from './ClientFilterDrawer'
 
 const CITY_ORDER = ['Hà Nội', 'TP. Hồ Chí Minh', 'Thành phố Hồ Chí Minh', 'Đà Nẵng', 'Hội An', 'Huế', 'Đà Lạt', 'Phú Quốc', 'Cần Thơ', 'Hải Phòng', 'Nha Trang', 'Sa Pa']
 
+const SORT_OPTIONS: { value: ListingFilters['sort']; label: string }[] = [
+  { value: 'name', label: 'Tên khách sạn' },
+  { value: 'price', label: 'Giá thấp đến cao' },
+  { value: 'rating', label: 'Hạng sao cao nhất' },
+]
+
 export function ClientListings({ showPromotion = true, home = false }: { showPromotion?: boolean; home?: boolean }) {
   const flow = useClientListings()
   const { isAuthorized } = useCurrentUser()
   const { savedIds, toggleSaved } = useClientHomeContext()
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [sortOpen, setSortOpen] = useState(false)
   const currentFilters = flow.parsed?.filters ?? { sort: 'name' as const }
+  const activeSortLabel = SORT_OPTIONS.find(option => option.value === currentFilters.sort)?.label ?? SORT_OPTIONS[0].label
+  const sortMenuItems: MenuProps['items'] = SORT_OPTIONS.map(option => ({
+    key: option.value,
+    label: (
+      <span className="ref-sort-option">
+        <span>{option.label}</span>
+        {currentFilters.sort === option.value && <ClientReferenceIcon name="check" size={15} />}
+      </span>
+    ),
+    onClick: () => {
+      flow.setParams(updateListingFilters(flow.params, { ...currentFilters, sort: option.value }), { preventScrollReset: true })
+      setSortOpen(false)
+    },
+  }))
   const filterCount = countListingFilters(currentFilters)
   const orderedCities = [...(flow.cities.data ?? [])].sort((a, b) => {
     const ai = CITY_ORDER.indexOf(a.name), bi = CITY_ORDER.indexOf(b.name)
@@ -49,9 +70,33 @@ export function ClientListings({ showPromotion = true, home = false }: { showPro
     </div></nav>
     <section className="ref-results ref-wrap" id="stays" aria-labelledby="client-results-title" tabIndex={-1}>
       <div className="ref-toolbar"><div><ResultsHeading className="ref-results-title" id="client-results-title">{title}</ResultsHeading><span className="ref-results-sub" role="status" aria-live="polite">{subtitle}</span></div>
-        <div className="ref-toolbar-actions"><div className="ref-sort-wrap"><label htmlFor="client-sort">Sắp xếp</label><select id="client-sort" className="ref-sort-select" value={currentFilters.sort} onChange={event => flow.setParams(updateListingFilters(flow.params, { ...currentFilters, sort: event.target.value as ListingFilters['sort'] }), { preventScrollReset: true })}>
-          <option value="name">Tên khách sạn</option><option value="price">Giá thấp đến cao</option><option value="rating">Hạng sao cao nhất</option>
-        </select></div><button type="button" className="ref-filter-btn" aria-haspopup="dialog" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}><ClientReferenceIcon name="filters" size={16} />Bộ lọc{filterCount > 0 && <span className="ref-filter-count">{filterCount}</span>}</button></div>
+        <div className="ref-toolbar-actions">
+          <Dropdown
+            open={sortOpen}
+            onOpenChange={setSortOpen}
+            menu={{ items: sortMenuItems, selectable: true, selectedKeys: [currentFilters.sort] }}
+            trigger={['click']}
+            placement="bottomLeft"
+            getPopupContainer={trigger => trigger.parentElement ?? trigger}
+            classNames={{ root: 'ref-theme stayhub-client ref-sort-dropdown' }}
+          >
+            <button
+              type="button"
+              id="client-sort"
+              className="ref-sort-trigger"
+              aria-label={`Sắp xếp: ${activeSortLabel}`}
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
+            >
+              <span className="ref-sort-label">Sắp xếp</span>
+              <span className="ref-sort-value">{activeSortLabel}</span>
+              <span className="ref-sort-chevron" aria-hidden="true">
+                <ClientReferenceIcon name="chevronDown" size={15} />
+              </span>
+            </button>
+          </Dropdown>
+          <button type="button" className="ref-filter-btn" aria-haspopup="dialog" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}><ClientReferenceIcon name="filters" size={16} />Bộ lọc{filterCount > 0 && <span className="ref-filter-count">{filterCount}</span>}</button>
+        </div>
       </div>
       {!flow.parsed && <div className="ref-inline-error" role="alert"><p>Thông tin tìm kiếm chưa hợp lệ. Hãy chọn lại ngày, số khách hoặc bộ lọc.</p><button className="ref-btn ref-btn-secondary" onClick={() => flow.setParams({})}>Đặt lại</button></div>}
       {flow.cities.isError && <div className="ref-inline-error" role="alert"><p>Không tải được thành phố.</p><button className="ref-btn ref-btn-secondary" onClick={() => void flow.cities.refetch()}>Thử lại</button></div>}

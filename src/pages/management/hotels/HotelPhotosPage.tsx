@@ -3,14 +3,13 @@ import {
   ArrowLeftOutlined,
   ArrowRightOutlined,
   DeleteOutlined,
+  EditOutlined,
   EyeOutlined,
   FolderAddOutlined,
-  FolderOutlined,
   PictureOutlined,
   PlusOutlined,
   StarFilled,
   StarOutlined,
-  SwapOutlined,
   UploadOutlined,
 } from '@ant-design/icons'
 import {
@@ -20,7 +19,6 @@ import {
   Modal,
   Popconfirm,
   Select,
-  Tag,
   Tooltip,
   Upload,
   message,
@@ -54,6 +52,7 @@ export function HotelPhotosPage() {
   const [fileList, setFileList] = useState<UploadFile[]>([])
   const [isUploading, setIsUploading] = useState(false)
   const [isUpdatingGallery, setIsUpdatingGallery] = useState(false)
+  const [previewModalOpen, setPreviewModalOpen] = useState(false)
 
   const [activeAlbumId, setActiveAlbumId] = useState('all')
   const [selectedUploadTarget, setUploadTarget] = useState('ungrouped')
@@ -110,7 +109,7 @@ export function HotelPhotosPage() {
       .filter((img) => img.albumId === activeAlbumId)
   }, [existingImages, activeAlbumId])
 
-  // Preview groups for guest view: only non-empty albums!
+  // Preview groups for guest view: only non-empty albums
   const previewGroups = useMemo(() => {
     return allAlbums
       .map((album) => {
@@ -129,12 +128,6 @@ export function HotelPhotosPage() {
   const activeAlbum = allAlbums.find((a) => a.id === activeAlbumId)
 
   if (!hotel) return null
-
-  const breadcrumbItems = [
-    { label: 'Khách sạn', to: '/hotels' },
-    { label: hotel.name, to: `/hotels/${hotelId}` },
-    { label: 'Hình ảnh' },
-  ]
 
   // Mutator runner
   const runWrite = async (upload: boolean, operation: () => Promise<unknown>, success: string) => {
@@ -193,7 +186,6 @@ export function HotelPhotosPage() {
             })),
           ].map((image, sortOrder) => ({ ...image, sortOrder }))
         })
-
       },
       `Đã tải lên và lưu ${fileList.length} hình ảnh vào album "${targetAlbumName}"!`,
     )
@@ -294,121 +286,97 @@ export function HotelPhotosPage() {
   }
 
   return (
-    <div className="hotel-photos-page max-w-6xl mx-auto space-y-6">
+    <div className="hotel-photos-page max-w-6xl mx-auto space-y-5">
       <PageHeader
-        breadcrumbItems={breadcrumbItems}
-        kicker="BỘ SƯU TẬP &amp; HÌNH ẢNH"
-        title="Hình ảnh khách sạn theo album"
-        description="Quản lý ảnh đại diện và phân bổ hình ảnh vào các album chuyên biệt (Phòng ngủ, Phòng tắm, Tiện ích...). Phân loại ảnh để khách dễ xem thông tin cơ sở lưu trú."
-
+        kicker="THƯ VIỆN HÌNH ẢNH"
+        title="Hình ảnh & Album"
+        description="Quản lý ảnh bìa đại diện, sắp xếp thứ tự và phân loại hình ảnh theo từng album."
+        extra={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              icon={<EyeOutlined />}
+              onClick={() => setPreviewModalOpen(true)}
+              className="!rounded-lg !border-[#dce7e3] !text-[#182623] hover:!border-[#0b5f53] hover:!text-[#0b5f53]"
+            >
+              Xem trước giao diện khách
+            </Button>
+            <Button
+              type="primary"
+              icon={<UploadOutlined />}
+              onClick={scrollToUpload}
+              className="!bg-[#0b5f53] hover:!bg-[#08473e] !border-[#0b5f53] !rounded-lg font-medium"
+            >
+              Tải ảnh lên
+            </Button>
+          </div>
+        }
       />
 
       {albums.query.isPending && <PageLoading />}
       {albums.query.isError && <ErrorState error={albums.query.error} onRetry={() => void albums.query.refetch()} />}
-      {activeAlbum && !activeAlbum.isSystem && (
-        <div className="flex flex-wrap gap-2">
-          <Button disabled={writesDisabled} onClick={() => {
-            setEditingAlbumId(activeAlbum.id); setNewAlbumName(activeAlbum.name)
-            setAlbumDescription(activeAlbum.description ?? ''); setCreateModalOpen(true)
-          }}>Sửa tên và mô tả album</Button>
-          <Button disabled={writesDisabled || albums.query.data?.[0]?.id === activeAlbumId} onClick={() => void handleMoveAlbum(-1)}>Album lên trước</Button>
-          <Button disabled={writesDisabled || albums.query.data?.at(-1)?.id === activeAlbumId} onClick={() => void handleMoveAlbum(1)}>Album xuống sau</Button>
-        </div>
-      )}
 
-      {/* KHỐI 1: TỔNG QUAN BỘ SƯU TẬP & ẢNH BÌA ĐẠI DIỆN */}
-      <section className="bg-white p-5 rounded-2xl border border-[#dce7e3] shadow-xs overflow-hidden">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
-          {/* Trái: Ảnh bìa đại diện thu gọn + Xem to */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0 w-full lg:w-auto">
-            <div className="relative w-32 sm:w-36 h-24 rounded-xl overflow-hidden bg-[#eef8f5] border border-[#dce7e3] shrink-0 group">
-              {displayCoverUrl ? (
-                <Image
-                  src={displayCoverUrl}
-                  alt={`Ảnh bìa ${hotel.name}`}
-                  className="w-full h-full object-cover"
-                  rootClassName="w-full h-full"
-                />
-              ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-xs text-[#526760]">
-                  <PictureOutlined className="text-xl mb-1 text-[#0b5f53]" />
-                  <span>Chưa có bìa</span>
-                </div>
-              )}
-              <span className="hotel-photo-cover-label absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded text-xs font-semibold bg-[#064e3b] text-white flex items-center gap-1 shadow-xs pointer-events-none">
-                <StarFilled className="text-[9px]" /> Ảnh bìa
-              </span>
-            </div>
-
-            {/* Thông tin nhanh & Chỉ số */}
-            <div className="min-w-0 flex-1 space-y-1.5">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-bold text-[#12211d] m-0 break-words">
-                  Bộ sưu tập {hotel.name}
-                </h2>
-                {coverImage && (
-                  <Tag color="success" className="!rounded-md !bg-[#eef8f5] !text-[#0b5f53] !border-[#bcd8cf] !text-[11px] !m-0">
-                    Đã thiết lập ảnh bìa
-                  </Tag>
-                )}
+      {/* THANH TỔNG QUAN ẢNH BÌA */}
+      <section className="rounded-xl border border-[#dce7e3] bg-white px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-24 h-16 rounded-lg overflow-hidden bg-[#eef8f5] border border-[#dce7e3] shrink-0">
+            {displayCoverUrl ? (
+              <Image
+                src={displayCoverUrl}
+                alt={`Ảnh bìa ${hotel.name}`}
+                className="w-full h-full object-cover"
+                rootClassName="w-full h-full"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center text-[11px] text-[#556b66]">
+                <PictureOutlined className="text-base mb-0.5 text-[#0b5f53]" />
+                <span>Chưa có bìa</span>
               </div>
-
-              <p className="text-xs text-[#5f736e] m-0 leading-relaxed">
-                Ảnh bìa hiển thị đầu tiên trên kết quả tìm kiếm. Để chọn ảnh bìa mới, bấm nút <strong>"Đặt bìa"</strong> ở bức ảnh mong muốn bên dưới.
-              </p>
-
-              <div className="flex items-center gap-2.5 pt-1 text-xs text-[#5f736e] flex-wrap">
-                <span className="inline-flex items-center gap-1.5 bg-[#f7fbfa] px-2.5 py-1 rounded-lg border border-[#e4e9e7]">
-                  <PictureOutlined className="text-[#0b5f53]" />
-                  <span><strong>{existingImages.length}</strong> ảnh tổng cộng</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 bg-[#f7fbfa] px-2.5 py-1 rounded-lg border border-[#e4e9e7]">
-                  <FolderOutlined className="text-[#0b5f53]" />
-                  <span><strong>{previewGroups.length}</strong> / {allAlbums.length} album có ảnh</span>
-                </span>
-              </div>
-            </div>
+            )}
           </div>
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-[#13221f] m-0">Ảnh bìa đại diện</h2>
+            <p className="text-xs text-[#556b66] mt-0.5 mb-0 leading-relaxed">
+              Hiển thị đầu tiên trong kết quả tìm kiếm. Bấm &ldquo;Đặt bìa&rdquo; trên ảnh bên dưới để thay đổi.
+            </p>
+          </div>
+        </div>
 
+        <div className="flex items-center gap-3 text-xs text-[#556b66] tabular-nums shrink-0 sm:pl-4 sm:border-l sm:border-[#e8efec]">
+          <span>
+            <strong className="text-[#13221f] font-semibold">{existingImages.length}</strong> ảnh
+          </span>
+          <span aria-hidden="true" className="text-[#c5d4cf]">·</span>
+          <span>
+            <strong className="text-[#13221f] font-semibold">{previewGroups.length}</strong> / {allAlbums.length} album có ảnh
+          </span>
         </div>
       </section>
 
-      {/* KHỐI 2: KHÔNG GIAN QUẢN LÝ ALBUM & LƯỚI ẢNH (HỢP NHẤT TRONG 1 THẺ) */}
-      <section className="bg-white rounded-2xl border border-[#dce7e3] shadow-xs overflow-hidden">
-        {/* Hàng A: Thanh chọn Album dạng Chips */}
-        <div className="p-4 sm:p-5 border-b border-[#f2f6f5] bg-[#fafcfb]">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-[#12211d] uppercase tracking-wider flex items-center gap-2">
-              <FolderOutlined className="text-[#0b5f53]" />
-              <span>Phân loại album ảnh</span>
-            </span>
-            <span className="text-[11px] text-[#5f736e]">
-              Chọn “Chuyển đến” dưới ảnh để đổi album, không cần tải lại ảnh.
-            </span>
-          </div>
-
+      {/* KHÔNG GIAN QUẢN LÝ ALBUM & LƯỚI ẢNH */}
+      <section className="rounded-xl border border-[#dce7e3] bg-white overflow-hidden">
+        {/* Thanh lọc Album */}
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#e8efec] bg-[#fafcfb]">
           <div className="flex flex-wrap items-center gap-2">
-            {/* Chip Tất cả */}
             <button
               type="button"
               onClick={() => setActiveAlbumId('all')}
-              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all border ${
+              style={activeAlbumId === 'all' ? { color: '#ffffff' } : undefined}
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs cursor-pointer transition-colors border ${
                 activeAlbumId === 'all'
-                  ? 'bg-[#eef8f5] border-[#0b5f53] text-[#0b5f53] font-semibold ring-1 ring-[#0b5f53]/20 shadow-2xs'
-                  : 'bg-white border-[#dce7e3] text-[#5f736e] hover:border-[#bcd8cf] hover:text-[#12211d]'
+                  ? 'bg-[#0b5f53] border-[#0b5f53] text-white font-semibold'
+                  : 'bg-white border-[#dce7e3] text-[#354c47] font-medium hover:border-[#0b5f53]/50 hover:text-[#0b5f53]'
               }`}
             >
               <span>Tất cả</span>
               <span
-                className={`text-[11px] px-1.5 py-0.2 rounded-full ${
-                  activeAlbumId === 'all' ? 'bg-[#0b5f53] text-white' : 'bg-[#f4f8f7] text-[#526760]'
+                className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums ${
+                  activeAlbumId === 'all' ? 'bg-white/20 text-white' : 'bg-[#eef4f2] text-[#556b66]'
                 }`}
               >
                 {albumCounts.all ?? 0}
               </span>
             </button>
 
-            {/* Các album hệ thống và tùy chỉnh */}
             {allAlbums.map((album) => {
               const isActive = activeAlbumId === album.id
               const count = albumCounts[album.id] ?? 0
@@ -420,16 +388,17 @@ export function HotelPhotosPage() {
                     setActiveAlbumId(album.id)
                     setUploadTarget(album.id)
                   }}
-                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all border ${
+                  style={isActive ? { color: '#ffffff' } : undefined}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs cursor-pointer transition-colors border ${
                     isActive
-                      ? 'bg-[#eef8f5] border-[#0b5f53] text-[#0b5f53] font-semibold ring-1 ring-[#0b5f53]/20 shadow-2xs'
-                      : 'bg-white border-[#dce7e3] text-[#5f736e] hover:border-[#bcd8cf] hover:text-[#12211d]'
+                      ? 'bg-[#0b5f53] border-[#0b5f53] text-white font-semibold'
+                      : 'bg-white border-[#dce7e3] text-[#354c47] font-medium hover:border-[#0b5f53]/50 hover:text-[#0b5f53]'
                   }`}
                 >
                   <span>{album.name}</span>
                   <span
-                    className={`text-[11px] px-1.5 py-0.2 rounded-full ${
-                      isActive ? 'bg-[#0b5f53] text-white' : 'bg-[#f4f8f7] text-[#526760]'
+                    className={`text-[11px] px-1.5 py-0.5 rounded-full tabular-nums ${
+                      isActive ? 'bg-white/20 text-white' : 'bg-[#eef4f2] text-[#556b66]'
                     }`}
                   >
                     {count}
@@ -438,7 +407,6 @@ export function HotelPhotosPage() {
               )
             })}
 
-            {/* Nút Tạo album mới */}
             <button
               type="button"
               onClick={() => {
@@ -448,7 +416,7 @@ export function HotelPhotosPage() {
                 setAlbumNameError(null)
                 setCreateModalOpen(true)
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all border border-dashed border-[#0b5f53]/60 bg-[#f7fbfa] text-[#0b5f53] hover:bg-[#eef8f5] hover:border-[#0b5f53]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors border border-dashed border-[#0b5f53]/60 bg-[#f7fbfa] text-[#0b5f53] hover:bg-[#eef8f5] hover:border-[#0b5f53]"
             >
               <PlusOutlined className="text-[11px]" />
               <span>Tạo album mới</span>
@@ -456,59 +424,103 @@ export function HotelPhotosPage() {
           </div>
         </div>
 
-        {/* Hàng B: Header Album đang chọn & Thao tác */}
-        <div className="p-4 sm:px-5 sm:py-3.5 border-b border-[#f2f6f5] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h3 className="text-base font-bold text-[#12211d] m-0">
-              {activeAlbumId === 'all' ? 'Tất cả hình ảnh cơ sở' : activeAlbum?.name}
+        {/* Header Album đang chọn */}
+        <div className="px-4 sm:px-5 py-3.5 border-b border-[#e8efec] flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+          <div className="flex items-center gap-2.5 flex-wrap min-w-0">
+            <h3 className="text-base font-semibold text-[#13221f] m-0">
+              {activeAlbumId === 'all' ? 'Tất cả hình ảnh' : activeAlbum?.name}
             </h3>
-            {activeAlbum && (
-              <>
-                <Tag>{displayedImages.length} ảnh</Tag>
-                {activeAlbum.isSystem ? (
-                  <span className="text-[11px] text-[#526760] bg-[#f4f8f7] px-2 py-0.5 rounded-md font-medium">
-                    Mặc định
-                  </span>
-                ) : (
-                  <Popconfirm
-                    title={`Xóa album "${activeAlbum.name}"?`}
-                    description="Ảnh được giữ lại và chuyển về nhóm Chưa phân loại."
-                    okText="Xóa album"
-                    cancelText="Hủy"
-                    okButtonProps={{ danger: true }}
-                    onConfirm={() => handleDeleteCustomAlbum(activeAlbum.id)}
-                  >
-                    <Button disabled={writesDisabled} size="small" danger type="text" icon={<DeleteOutlined />} className="text-xs">
-                      Xóa album này
-                    </Button>
-                  </Popconfirm>
-                )}
-              </>
+            <span className="inline-flex items-center rounded-md bg-[#eef4f2] px-2 py-0.5 text-xs font-medium text-[#354c47] tabular-nums">
+              {displayedImages.length} ảnh
+            </span>
+            {activeAlbum?.isSystem && (
+              <span className="text-[11px] text-[#556b66] bg-[#f4f8f7] px-2 py-0.5 rounded-md font-medium">
+                Mặc định
+              </span>
             )}
             {activeAlbum?.description && (
-              <span className="text-xs text-[#5f736e] hidden md:inline-block border-l border-[#dce7e3] pl-2.5 ml-1">
+              <span className="text-xs text-[#556b66] hidden md:inline-block border-l border-[#dce7e3] pl-2.5 ml-1">
                 {activeAlbum.description}
               </span>
             )}
           </div>
 
-          <Button
-            size="small"
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => {
-              if (activeAlbumId !== 'all') {
-                setUploadTarget(activeAlbumId)
-              }
-              scrollToUpload()
-            }}
-            className="!bg-[#0b5f53] !rounded-lg text-xs shrink-0 self-start sm:self-auto font-medium"
-          >
-            Thêm ảnh vào album này
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {activeAlbum && !activeAlbum.isSystem && (
+              <>
+                <Button
+                  size="small"
+                  icon={<EditOutlined />}
+                  disabled={writesDisabled}
+                  onClick={() => {
+                    setEditingAlbumId(activeAlbum.id)
+                    setNewAlbumName(activeAlbum.name)
+                    setAlbumDescription(activeAlbum.description ?? '')
+                    setCreateModalOpen(true)
+                  }}
+                  className="!rounded-lg text-xs"
+                >
+                  Sửa album
+                </Button>
+                <Tooltip title="Đưa album lên trước">
+                  <Button
+                    size="small"
+                    icon={<ArrowLeftOutlined />}
+                    aria-label="Album lên trước"
+                    disabled={writesDisabled || albums.query.data?.[0]?.id === activeAlbumId}
+                    onClick={() => void handleMoveAlbum(-1)}
+                    className="!rounded-lg"
+                  />
+                </Tooltip>
+                <Tooltip title="Đưa album xuống sau">
+                  <Button
+                    size="small"
+                    icon={<ArrowRightOutlined />}
+                    aria-label="Album xuống sau"
+                    disabled={writesDisabled || albums.query.data?.at(-1)?.id === activeAlbumId}
+                    onClick={() => void handleMoveAlbum(1)}
+                    className="!rounded-lg"
+                  />
+                </Tooltip>
+                <Popconfirm
+                  title={`Xóa album "${activeAlbum.name}"?`}
+                  description="Ảnh được giữ lại và chuyển về nhóm Chưa phân loại."
+                  okText="Xóa album"
+                  cancelText="Hủy"
+                  okButtonProps={{ danger: true }}
+                  onConfirm={() => handleDeleteCustomAlbum(activeAlbum.id)}
+                >
+                  <Button
+                    disabled={writesDisabled}
+                    size="small"
+                    danger
+                    icon={<DeleteOutlined />}
+                    className="!rounded-lg text-xs"
+                  >
+                    Xóa
+                  </Button>
+                </Popconfirm>
+              </>
+            )}
+
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => {
+                if (activeAlbumId !== 'all') {
+                  setUploadTarget(activeAlbumId)
+                }
+                scrollToUpload()
+              }}
+              className="!bg-[#0b5f53] hover:!bg-[#08473e] !border-[#0b5f53] !rounded-lg text-xs font-medium"
+            >
+              {activeAlbumId === 'all' ? 'Tải ảnh lên' : 'Thêm ảnh vào album này'}
+            </Button>
+          </div>
         </div>
 
-        {/* Hàng C: Lưới ảnh trong Album */}
+        {/* Lưới ảnh trong Album */}
         <div className="p-4 sm:p-5">
           {imagesQuery.isPending ? (
             <PageLoading />
@@ -518,25 +530,23 @@ export function HotelPhotosPage() {
             <div className="py-10 text-center bg-[#f7fbfa] rounded-xl border border-dashed border-[#dce7e3]">
               <EmptyState
                 title={`Chưa có ảnh nào trong album ${activeAlbum?.name || ''}`}
-                description="Để chuyển ảnh có sẵn, mở Tất cả hoặc Chưa phân loại rồi chọn album tại mục Chuyển đến dưới ảnh. Bạn cũng có thể tải ảnh mới ở bên dưới."
+                description="Chọn album đích trên ảnh có sẵn ở mục Tất cả hoặc tải ảnh mới vào album này bên dưới."
               />
-
             </div>
           ) : (
             <Image.PreviewGroup>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 {displayedImages.map((img) => {
                   const isCover = img.cover || (img.originalIndex === 0 && !existingImages.some((i) => i.cover))
-                  const currentImgAlbum = allAlbums.find((a) => a.id === img.albumId)
 
                   return (
                     <div
                       key={img.mediaId}
-                      className={`rounded-xl border overflow-hidden bg-white shadow-xs transition-shadow hover:shadow-md flex flex-col ${
-                        isCover ? 'border-[#0b5f53] ring-2 ring-[#0b5f53]/20' : 'border-[#dce7e3]'
+                      className={`rounded-xl border overflow-hidden bg-white transition-shadow hover:shadow-md flex flex-col ${
+                        isCover ? 'border-[#0b5f53] ring-1 ring-[#0b5f53]/30' : 'border-[#dce7e3]'
                       }`}
                     >
-                      <div className="relative h-40 bg-[#f7fbfa] overflow-hidden group">
+                      <div className="relative h-40 bg-[#f7fbfa] overflow-hidden">
                         {img.url ? (
                           <Image
                             src={img.url}
@@ -545,62 +555,45 @@ export function HotelPhotosPage() {
                             rootClassName="w-full h-full"
                           />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center text-xs text-[#526760] bg-[#eef8f5]">
+                          <div className="w-full h-full flex flex-col items-center justify-center text-xs text-[#556b66] bg-[#eef8f5]">
                             <PictureOutlined className="text-2xl mb-1 text-[#0b5f53]" />
                             <span>Ảnh #{img.originalIndex + 1}</span>
                           </div>
                         )}
 
-                        {/* Badges góc trên */}
-                        <div className="absolute top-2 left-2 flex gap-1 z-10">
-                          <span className="px-2 py-0.5 rounded-md bg-black/60 text-white text-[11px] font-medium backdrop-blur-xs">
+                        <div className="absolute top-2 left-2 flex gap-1 z-10 pointer-events-none">
+                          <span className="px-2 py-0.5 rounded-md bg-black/60 text-white text-[11px] font-medium tabular-nums backdrop-blur-xs">
                             #{img.originalIndex + 1}
                           </span>
                           {isCover && (
                             <span className="px-2 py-0.5 rounded-md bg-[#0b5f53] text-white text-[11px] font-semibold flex items-center gap-1 shadow-xs">
-                              <StarFilled /> Bìa
+                              <StarFilled className="text-[10px]" /> Bìa
                             </span>
                           )}
                         </div>
-
-                        {/* Nhãn tên album ở góc dưới ảnh khi xem tất cả */}
-                        {activeAlbumId === 'all' && currentImgAlbum && (
-                          <div className="absolute bottom-2 left-2 z-10">
-                            <span className="px-2 py-0.5 rounded-md bg-white/90 text-[#0b5f53] text-[10px] font-semibold backdrop-blur-xs shadow-xs">
-                              {currentImgAlbum.name}
-                            </span>
-                          </div>
-                        )}
                       </div>
 
-                      {/* Menu điều khiển của bức ảnh */}
-                      <div className="p-2.5 bg-white flex flex-col gap-2 border-t border-[#edf4f1] mt-auto">
-                        {/* Hàng chuyển đổi album */}
-                        <div className="flex items-center justify-between gap-1 text-[11px]">
-                          <span className="text-[#526760] flex items-center gap-1 shrink-0">
-                            <SwapOutlined /> Chuyển đến:
-                          </span>
-                          <Select
-                            size="small"
-                            value={img.albumId}
-                            aria-label={`Chuyển ảnh ${img.originalIndex + 1} đến album`}
-                            disabled={writesDisabled}
-                            onChange={(newVal) => handleReassignPhotoAlbum(img.mediaId, newVal)}
-                            className="w-[140px] min-w-0 text-xs"
-                            options={allAlbums.map((a) => ({
-                              value: a.id,
-                              label: a.name,
-                            }))}
-                          />
-                        </div>
+                      <div className="p-3 bg-white flex flex-col gap-2.5 border-t border-[#eef4f2] mt-auto">
+                        <Select
+                          size="small"
+                          value={img.albumId}
+                          aria-label={`Chuyển ảnh ${img.originalIndex + 1} đến album`}
+                          disabled={writesDisabled}
+                          onChange={(newVal) => handleReassignPhotoAlbum(img.mediaId, newVal)}
+                          style={{ width: '100%' }}
+                          options={allAlbums.map((a) => ({
+                            value: a.id,
+                            label: a.name,
+                          }))}
+                        />
 
-                        {/* Hàng thao tác thứ tự & đặt bìa & xóa */}
-                        <div className="flex items-center justify-between gap-1 pt-1 border-t border-[#f4f8f7]">
+                        <div className="flex items-center justify-between gap-1 pt-2 border-t border-[#f2f6f5]">
                           <div className="flex items-center gap-1">
                             <Tooltip title="Chuyển về trước">
                               <Button
                                 size="small"
                                 type="text"
+                                aria-label={`Chuyển ảnh ${img.originalIndex + 1} về trước`}
                                 icon={<ArrowLeftOutlined />}
                                 disabled={img.originalIndex === 0 || writesDisabled}
                                 onClick={() => handleMoveOrder(img.originalIndex, 'left')}
@@ -611,6 +604,7 @@ export function HotelPhotosPage() {
                               <Button
                                 size="small"
                                 type="text"
+                                aria-label={`Chuyển ảnh ${img.originalIndex + 1} về sau`}
                                 icon={<ArrowRightOutlined />}
                                 disabled={img.originalIndex === existingImages.length - 1 || writesDisabled}
                                 onClick={() => handleMoveOrder(img.originalIndex, 'right')}
@@ -620,14 +614,18 @@ export function HotelPhotosPage() {
                           </div>
 
                           <div className="flex items-center gap-1">
-                            {!isCover && (
+                            {isCover ? (
+                              <span className="inline-flex items-center gap-1 text-xs font-medium text-[#0b5f53] px-2 h-8">
+                                <StarFilled className="text-[11px]" /> Ảnh bìa
+                              </span>
+                            ) : (
                               <Tooltip title="Đặt làm ảnh bìa">
                                 <Button
                                   size="small"
                                   icon={<StarOutlined />}
                                   disabled={writesDisabled}
                                   onClick={() => handleSetCover(img.mediaId)}
-                                  className="text-xs !h-8"
+                                  className="text-xs !h-8 !rounded-md"
                                 >
                                   Đặt bìa
                                 </Button>
@@ -644,6 +642,7 @@ export function HotelPhotosPage() {
                                 size="small"
                                 type="text"
                                 danger
+                                aria-label={`Gỡ ảnh ${img.originalIndex + 1}`}
                                 icon={<DeleteOutlined />}
                                 disabled={writesDisabled}
                                 className="!w-8 !h-8 !min-w-[32px] !flex !items-center !justify-center !p-0"
@@ -661,27 +660,19 @@ export function HotelPhotosPage() {
         </div>
       </section>
 
-      {/* THẺ 4: Tải lên bộ ảnh mới (#upload-card) */}
-      <section id="upload-card-section" className="bg-white p-5 sm:p-6 rounded-2xl border border-[#e4e9e7] shadow-xs">
-        {/* Card Head matching prototype */}
+      {/* TẢI LÊN ẢNH MỚI */}
+      <section id="upload-card-section" className="bg-white p-5 rounded-xl border border-[#dce7e3]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-[#12211d] m-0 flex items-center gap-2">
-              <UploadOutlined className="text-[#0b5f53] text-lg" />
-              <span>Tải lên bộ ảnh mới</span>
-            </h2>
-            <p className="text-xs text-[#6a7a74] mt-1 mb-0">
-              JPG, PNG, WEBP, tối đa 10MB mỗi ảnh.
-            </p>
-          </div>
+          <h2 className="text-base font-semibold text-[#13221f] m-0">
+            Tải lên ảnh mới
+          </h2>
 
-          {/* Ô chọn Album đích nhận ảnh tải lên */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <span className="text-xs text-[#6a7a74] font-normal">Tải vào album</span>
+            <span className="text-xs text-[#556b66]">Tải vào album</span>
             <Select
               value={uploadTarget}
               onChange={setUploadTarget}
-              className="w-[170px] sm:w-[190px]"
+              className="w-[180px]"
               options={allAlbums.map((a) => ({
                 value: a.id,
                 label: a.name,
@@ -690,7 +681,6 @@ export function HotelPhotosPage() {
           </div>
         </div>
 
-        {/* Dropzone container */}
         <div className="custom-dropzone-uploader">
           <Upload.Dragger
             disabled={writesDisabled}
@@ -703,25 +693,24 @@ export function HotelPhotosPage() {
           >
             <div className="py-7 px-4 flex flex-col items-center justify-center gap-1.5 cursor-pointer">
               <UploadOutlined className="text-2xl text-[#0b5f53] mb-1" />
-              <strong className="text-sm font-semibold text-[#12211d]">
+              <strong className="text-sm font-semibold text-[#13221f]">
                 Kéo ảnh vào đây hoặc bấm để chọn
               </strong>
-              <span className="text-xs text-[#6a7a74]">
+              <span className="text-xs text-[#556b66]">
                 Hỗ trợ nhiều ảnh cùng lúc · JPG, PNG, WEBP · tối đa 10MB mỗi ảnh
               </span>
             </div>
           </Upload.Dragger>
         </div>
 
-        {/* Danh sách ảnh chờ tải lên */}
         {fileList.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-[#e4e9e7]">
+          <div className="mt-4 pt-4 border-t border-[#e8efec]">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wide text-[#344a44]">
-                  Danh sách ảnh chờ tải lên
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#354c47]">
+                  Ảnh chờ tải lên
                 </span>
-                <span className="text-xs text-[#6a7a74]">({fileList.length} ảnh)</span>
+                <span className="text-xs text-[#556b66] tabular-nums">({fileList.length} ảnh)</span>
               </div>
               <Button
                 size="small"
@@ -742,19 +731,19 @@ export function HotelPhotosPage() {
                 return (
                   <div
                     key={file.uid}
-                    className="flex items-center justify-between gap-3 p-2 bg-[#fbfcfb] rounded-xl border border-[#e4e9e7]"
+                    className="flex items-center justify-between gap-3 p-2.5 bg-[#fafcfb] rounded-xl border border-[#dce7e3]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       {previewUrl && (
                         <img
                           src={previewUrl}
                           alt={file.name}
-                          className="w-12 h-10 object-cover rounded-lg shrink-0 bg-[#eef1f0]"
+                          className="w-12 h-10 object-cover rounded-lg shrink-0 bg-[#eef4f2]"
                         />
                       )}
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#12211d] truncate m-0">{file.name}</p>
-                        <span className="text-[11px] text-[#6a7a74]">{sizeMb}</span>
+                        <p className="text-xs font-semibold text-[#13221f] truncate m-0">{file.name}</p>
+                        <span className="text-[11px] text-[#556b66] tabular-nums">{sizeMb}</span>
                       </div>
                     </div>
 
@@ -776,11 +765,11 @@ export function HotelPhotosPage() {
               })}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-[#f2f6f5] flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="text-xs text-[#5f736e]">
-                Sẵn sàng tải <strong>{fileList.length}</strong> hình ảnh vào album{' '}
+            <div className="mt-4 pt-3 border-t border-[#e8efec] flex flex-col sm:flex-row items-center justify-between gap-3">
+              <div className="text-xs text-[#556b66]">
+                Sẵn sàng tải <strong className="text-[#13221f]">{fileList.length}</strong> ảnh vào album{' '}
                 <strong className="text-[#0b5f53]">
-                  "{allAlbums.find((a) => a.id === uploadTarget)?.name}"
+                  &ldquo;{allAlbums.find((a) => a.id === uploadTarget)?.name}&rdquo;
                 </strong>
               </div>
 
@@ -790,7 +779,7 @@ export function HotelPhotosPage() {
                 loading={isUploading}
                 disabled={writesDisabled}
                 onClick={handleUpload}
-                className="!bg-[#0b5f53] !rounded-lg"
+                className="!bg-[#0b5f53] hover:!bg-[#08473e] !border-[#0b5f53] !rounded-lg font-medium"
               >
                 Xác nhận tải lên ({fileList.length} ảnh)
               </Button>
@@ -799,30 +788,26 @@ export function HotelPhotosPage() {
         )}
       </section>
 
-      {/* THẺ 5: Xem trước giao diện khách (Guest Preview) */}
-      <section className="bg-white p-5 rounded-2xl border border-[#e4e9e7] shadow-xs">
-        {/* 1. Card Header */}
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold text-[#12211d] m-0 flex items-center gap-2">
-              <EyeOutlined className="text-[#0f5c4d]" />
-              <span>Xem trước giao diện khách</span>
-            </h2>
-            <p className="text-xs text-[#6a7a74] mt-1 mb-0">
-              Ảnh được nhóm theo album. Album rỗng sẽ không hiển thị ở giao diện khách.
-            </p>
-          </div>
-        </div>
+      {/* MODAL XEM TRƯỚC GIAO DIỆN KHÁCH */}
+      <Modal
+        open={previewModalOpen}
+        onCancel={() => setPreviewModalOpen(false)}
+        footer={null}
+        width={960}
+        centered
+        title="Xem trước giao diện khách"
+      >
+        <p className="text-xs text-[#556b66] mt-0 mb-4">
+          Ảnh được nhóm theo album. Album rỗng sẽ không hiển thị với khách đặt phòng.
+        </p>
 
         {previewGroups.length === 0 ? (
-          /* Trạng thái rỗng */
-          <div className="p-8 text-center bg-[#f7fbfa] rounded-xl border border-dashed border-[#e4e9e7]">
-            <p className="text-sm font-bold text-[#12211d] mb-1">Chưa có ảnh nào để hiển thị</p>
-            <p className="text-xs text-[#6a7a74] m-0">Tải ảnh lên album để xem trước giao diện khách.</p>
+          <div className="p-8 text-center bg-[#f7fbfa] rounded-xl border border-dashed border-[#dce7e3]">
+            <p className="text-sm font-semibold text-[#13221f] mb-1">Chưa có ảnh nào để hiển thị</p>
+            <p className="text-xs text-[#556b66] m-0">Tải ảnh lên album để xem trước giao diện khách.</p>
           </div>
         ) : (
-          <div>
-            {/* 2. Album Strip */}
+          <div className="max-h-[72dvh] overflow-y-auto pr-1">
             <div className="preview-strip" role="navigation" aria-label="Danh sách album xem trước">
               {previewGroups.map((group) => (
                 <button
@@ -848,24 +833,20 @@ export function HotelPhotosPage() {
               ))}
             </div>
 
-            {/* 3. Danh sách section theo album */}
             <div className="preview-sections">
               {previewGroups.map((group) => {
                 const { album, items } = group
 
                 return (
                   <section key={album.id} id={`sec-${album.id}`} className="preview-sec">
-                    {/* Cột trái 250px */}
                     <div className="preview-info">
                       <h4>{album.name}</h4>
                       {album.description && <p>{album.description}</p>}
                       <span className="pill-count">{items.length} ảnh</span>
                     </div>
 
-                    {/* Cột phải: Mosaic ảnh */}
                     <div className="preview-media">
                       <Image.PreviewGroup>
-                        {/* Biến thể 1 ảnh */}
                         {items.length === 1 && (
                           <div className="mosaic one">
                             <div className="cell" role="button" tabIndex={0}>
@@ -878,7 +859,6 @@ export function HotelPhotosPage() {
                           </div>
                         )}
 
-                        {/* Biến thể 2 ảnh */}
                         {items.length === 2 && (
                           <div className="mosaic two">
                             {items.map((item, idx) => (
@@ -893,11 +873,49 @@ export function HotelPhotosPage() {
                           </div>
                         )}
 
-                        {/* Mosaic mặc định ≥ 3 ảnh */}
-                        {items.length >= 3 && (
+                        {items.length === 3 && (
+                          <div className="mosaic">
+                            <div className="cell big" role="button" tabIndex={0}>
+                              <Image
+                                src={items[0].url}
+                                alt={`${album.name} 1`}
+                                rootClassName="w-full h-full"
+                              />
+                            </div>
+                            <div className="cell" role="button" tabIndex={0}>
+                              <Image
+                                src={items[1].url}
+                                alt={`${album.name} 2`}
+                                rootClassName="w-full h-full"
+                              />
+                            </div>
+                            <div className="cell" role="button" tabIndex={0}>
+                              <Image
+                                src={items[2].url}
+                                alt={`${album.name} 3`}
+                                rootClassName="w-full h-full"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {items.length === 4 && (
+                          <div className="mosaic four">
+                            {items.map((item, idx) => (
+                              <div key={item.mediaId} className="cell" role="button" tabIndex={0}>
+                                <Image
+                                  src={item.url}
+                                  alt={`${album.name} ${idx + 1}`}
+                                  rootClassName="w-full h-full"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {items.length >= 5 && (
                           <>
                             <div className="mosaic">
-                              {/* Ảnh đầu chiếm 2 hàng (ảnh lớn) */}
                               <div className="cell big" role="button" tabIndex={0}>
                                 <Image
                                   src={items[0].url}
@@ -905,7 +923,6 @@ export function HotelPhotosPage() {
                                   rootClassName="w-full h-full"
                                 />
                               </div>
-                              {/* 2 ảnh nhỏ bên phải */}
                               <div className="cell" role="button" tabIndex={0}>
                                 <Image
                                   src={items[1].url}
@@ -922,20 +939,17 @@ export function HotelPhotosPage() {
                               </div>
                             </div>
 
-                            {/* Nếu còn ảnh, thêm hàng 4 cột cao 96px bên dưới */}
-                            {items.length > 3 && (
-                              <div className="mosaic-more">
-                                {items.slice(3).map((item, idx) => (
-                                  <div key={item.mediaId} className="cell" role="button" tabIndex={0}>
-                                    <Image
-                                      src={item.url}
-                                      alt={`${album.name} ${idx + 4}`}
-                                      rootClassName="w-full h-full"
-                                    />
-                                  </div>
-                                ))}
-                              </div>
-                            )}
+                            <div className="mosaic-more">
+                              {items.slice(3).map((item, idx) => (
+                                <div key={item.mediaId} className="cell" role="button" tabIndex={0}>
+                                  <Image
+                                    src={item.url}
+                                    alt={`${album.name} ${idx + 4}`}
+                                    rootClassName="w-full h-full"
+                                  />
+                                </div>
+                              ))}
+                            </div>
                           </>
                         )}
                       </Image.PreviewGroup>
@@ -946,12 +960,12 @@ export function HotelPhotosPage() {
             </div>
           </div>
         )}
-      </section>
+      </Modal>
 
-      {/* MODAL TẠO ALBUM MỚI */}
+      {/* MODAL TẠO / SỬA ALBUM */}
       <Modal
         title={
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#12211d]">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#13221f]">
             <FolderAddOutlined className="text-[#0b5f53]" />
             <span>{editingAlbumId ? 'Sửa album ảnh' : 'Tạo album ảnh mới'}</span>
           </div>
@@ -966,18 +980,19 @@ export function HotelPhotosPage() {
         }}
         okText={editingAlbumId ? 'Lưu album' : 'Tạo album'}
         confirmLoading={isUpdatingGallery}
-        okButtonProps={{ disabled: writesDisabled, className: '!bg-[#0b5f53]' }}
+        okButtonProps={{ disabled: writesDisabled, className: '!bg-[#0b5f53] !border-[#0b5f53]' }}
         cancelText="Hủy"
       >
-        <div className="py-2 space-y-3">
-          <p className="text-xs text-[#5f736e] leading-relaxed">
-            Nhập tên album chuyên biệt (ví dụ: <em>Hồ bơi vô cực, Quầy bar tầng thượng, Spa &amp; Massage, Phòng hội nghị</em>).
+        <div className="py-2 space-y-4">
+          <p className="text-xs text-[#556b66] leading-relaxed m-0">
+            Nhập tên album chuyên biệt (ví dụ: <em>Hồ bơi vô cực, Quầy bar tầng thượng, Spa &amp; Massage</em>).
           </p>
           <div>
-            <label className="block text-xs font-semibold text-[#12211d] mb-1">
-              Tên album <span className="text-red-500">*</span>
+            <label htmlFor="album-name-input" className="block text-xs font-semibold text-[#182623] mb-1.5">
+              Tên album <span className="text-rose-500">*</span>
             </label>
             <Input
+              id="album-name-input"
               placeholder="Ví dụ: Hồ bơi vô cực, Nhà hàng Skyview..."
               value={newAlbumName}
               maxLength={100}
@@ -990,12 +1005,22 @@ export function HotelPhotosPage() {
               autoFocus
             />
             {albumNameError && (
-              <span className="text-xs text-red-500 mt-1 block">{albumNameError}</span>
+              <span className="text-xs text-rose-600 mt-1 block">{albumNameError}</span>
             )}
           </div>
-          <label className="block">Mô tả album
-            <Input.TextArea rows={3} maxLength={2000} value={albumDescription} onChange={(event) => setAlbumDescription(event.target.value)} />
-          </label>
+          <div>
+            <label htmlFor="album-description-input" className="block text-xs font-semibold text-[#182623] mb-1.5">
+              Mô tả album
+            </label>
+            <Input.TextArea
+              id="album-description-input"
+              rows={3}
+              maxLength={2000}
+              placeholder="Mô tả ngắn gọn về không gian hoặc khu vực trong album..."
+              value={albumDescription}
+              onChange={(event) => setAlbumDescription(event.target.value)}
+            />
+          </div>
         </div>
       </Modal>
     </div>

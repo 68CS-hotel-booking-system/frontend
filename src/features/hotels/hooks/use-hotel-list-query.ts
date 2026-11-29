@@ -6,6 +6,6 @@ import { hotelManagementKeys } from './hotel-query-keys'
 
 export function useManagementHotelsQuery(query: ManagementHotelListQuery) {
   const identity = useSessionIdentity()
-  const effectiveQuery = { page: query.page, size: query.size }
+  const effectiveQuery = { page: query.page, size: query.size, ownerId: query.ownerId }
   return useQuery({ queryKey: hotelManagementKeys.list('api', effectiveQuery, identity), queryFn: ({ signal }) => getManagementHotels(effectiveQuery, signal), retry: false })
 }

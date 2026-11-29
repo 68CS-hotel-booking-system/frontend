@@ -1,4 +1,4 @@
-type IconName = 'home' | 'search' | 'globe' | 'menu' | 'user' | 'close' | 'filters' | 'heart' | 'star' | 'pin'
+type IconName = 'home' | 'search' | 'globe' | 'menu' | 'user' | 'close' | 'filters' | 'heart' | 'star' | 'pin' | 'chevronDown' | 'check'
 
 export function ClientReferenceIcon({ name, size = 18 }: { name: IconName; size?: number }) {
   const paths = {
@@ -12,6 +12,8 @@ export function ClientReferenceIcon({ name, size = 18 }: { name: IconName; size?
     heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />,
     star: <path d="m12 2.6 2.8 6.4 6.9.6-5.2 4.6 1.5 6.8-6-3.6L6 21l1.5-6.8L2.3 9.6l6.9-.6Z" />,
     pin: <><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
+    chevronDown: <path d="m6 9 6 6 6-6" />,
+    check: <path d="m5 12.5 4.2 4.2L19 7" />,
   }
   return <svg className="ref-icon" width={size} height={size} viewBox="0 0 24 24" fill={name === 'star' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>
 }

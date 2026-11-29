@@ -84,7 +84,9 @@ describe('HotelManagementListPage component', () => {
     expect(markup).toContain('Thêm khách sạn')
 
     // Toolbar elements
+    expect(markup).toContain('Tổng 2 khách sạn')
     expect(markup).toContain('Tìm kiếm theo tên khách sạn...')
+    expect(markup).not.toContain('disabled="" placeholder="Tìm kiếm theo tên khách sạn..."')
     expect(markup).toContain('Tất cả trạng thái')
     expect(markup).toContain('Thẻ')
     expect(markup).toContain('Bảng')

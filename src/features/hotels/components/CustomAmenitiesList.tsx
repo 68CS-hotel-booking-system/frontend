@@ -12,7 +12,6 @@ import {
   Button,
   Collapse,
   Modal,
-  Tag,
   Tooltip,
 } from 'antd'
 import type { CustomAmenity } from '../model/scoped-amenity-schemas'
@@ -98,15 +97,15 @@ export function CustomAmenitiesList({
   return (
     <div className={compact ? "space-y-4" : "bg-white p-4 sm:p-5 rounded-2xl border border-[#dce7e3] shadow-xs space-y-5"}>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#dce7e3]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e8efec]">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold text-[#12211d] m-0">{title}</h3>
-            <Tag color="cyan" className="!rounded-md !m-0">
+            <h3 className="text-base font-semibold text-[#13221f] m-0">{title}</h3>
+            <span className="inline-flex items-center rounded-md bg-[#eef4f2] px-2 py-0.5 text-xs font-medium text-[#354c47] tabular-nums">
               Đang gắn: {activeAmenities.length}
-            </Tag>
+            </span>
           </div>
-          <p className="text-xs text-[#5f736e] mt-1 mb-0">
+          <p className="text-xs text-[#556b66] mt-1 mb-0">
             Tiện ích đặc thù chỉ thuộc {scopeLabel}, không nằm trong danh mục hệ thống chung.
           </p>
         </div>
@@ -119,9 +118,9 @@ export function CustomAmenitiesList({
             setActionError(null)
             setCreateModalOpen(true)
           }}
-          className="!bg-[#0b5f53] !border-[#0b5f53] !rounded-xl font-medium shrink-0"
+          className="!bg-[#0b5f53] hover:!bg-[#08473e] !border-[#0b5f53] !rounded-lg font-medium shrink-0"
         >
-          {compact ? '+ Thêm' : 'Thêm tiện ích riêng'}
+          Thêm tiện ích riêng
         </Button>}
       </div>
 
@@ -138,11 +137,11 @@ export function CustomAmenitiesList({
 
       {/* Danh sách tiện ích đang gắn (attached=true) */}
       {activeAmenities.length === 0 ? (
-        <div className="py-8 px-4 text-center rounded-xl bg-[#f7fbfa] border border-dashed border-[#dce7e3]">
-          <p className="text-sm font-medium text-[#12211d] mb-1">
+        <div className={compact ? 'py-5 px-4 text-center rounded-xl bg-[#f7faf9] border border-dashed border-[#d2e0dc]' : 'py-8 px-4 text-center rounded-xl bg-[#f7fbfa] border border-dashed border-[#dce7e3]'}>
+          <p className="text-sm font-medium text-[#13221f] mb-1">
             Chưa có tiện ích riêng nào đang gắn
           </p>
-          <p className="text-xs text-[#5f736e] max-w-md mx-auto mb-3">
+          <p className="text-xs text-[#556b66] max-w-md mx-auto mb-0">
             Bấm "Thêm tiện ích riêng" ở trên để tạo các tiện nghi đặc biệt chỉ có tại {scopeLabel}.
           </p>
         </div>

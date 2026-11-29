@@ -1,4 +1,5 @@
 import { useState, type Key } from 'react'
+import { SearchOutlined } from '@ant-design/icons'
 import { Button, Input, Skeleton, Tree } from 'antd'
 import type { TreeDataNode } from 'antd'
 import type { AmenityTarget } from '../model/amenity-workspace'
@@ -32,8 +33,8 @@ export function AmenityScopeTree({ hotel, types, selected, dirtyKey, loading, lo
     return { key, target: item.target, title: title(item), isLeaf: !loadChildren || item.target.scope === 'room', children: branch ? [...branch.items.map(toNode), ...(branch.items.length < branch.total ? [{ key: `${key}:more`, selectable: false, isLeaf: true, title: <Button type="link" onClick={event => { event.stopPropagation(); void load(item.target, true) }}>Xem thêm ({branch.total - branch.items.length})</Button> }] : [])] : undefined }
   }
   const filtered = types.filter(item => amenitySearchKey(item.target.name).includes(amenitySearchKey(search)))
-  return <div className="amenity-tree-content"><h2>Áp dụng cho</h2><Input.Search aria-label="Tìm hạng phòng" placeholder="Tìm hạng phòng…" allowClear value={search} onChange={event => setSearch(event.target.value)} />
-    {loading ? <Skeleton active paragraph={{ rows: 5 }} /> : <><Tree<ScopeNode> aria-label="Đối tượng áp dụng tiện ích" blockNode disabled={locked} expandedKeys={search ? [...new Set([...expanded, 'room-types'])] : expanded} onExpand={keys => setExpanded(keys)} selectedKeys={[amenityTargetKey(selected)]} treeData={[toNode(hotel), { key: 'room-types', selectable: false, title: <strong>Hạng phòng ({types.length})</strong>, children: filtered.map(toNode) }]} loadData={loadChildren ? node => node.target ? load(node.target) : Promise.resolve() : undefined} onSelect={(_keys, info) => { if (info.node.target) onSelect(info.node.target) }} />
+  return <div className="amenity-tree-content"><h2>Áp dụng cho</h2><Input aria-label="Tìm hạng phòng" prefix={<SearchOutlined className="text-[#647873]" />} placeholder="Tìm hạng phòng…" allowClear value={search} onChange={event => setSearch(event.target.value)} className="!rounded-lg" />
+    {loading ? <Skeleton active paragraph={{ rows: 5 }} /> : <><Tree<ScopeNode> aria-label="Đối tượng áp dụng tiện ích" blockNode disabled={locked} expandedKeys={search ? [...new Set([...expanded, 'room-types'])] : expanded} onExpand={keys => setExpanded(keys)} selectedKeys={[amenityTargetKey(selected)]} treeData={[toNode(hotel), { key: 'room-types', selectable: false, title: <span className="text-xs font-semibold uppercase tracking-wide text-[#556b66]">Hạng phòng ({types.length})</span>, children: filtered.map(toNode) }]} loadData={loadChildren ? node => node.target ? load(node.target) : Promise.resolve() : undefined} onSelect={(_keys, info) => { if (info.node.target) onSelect(info.node.target) }} />
       {types.length === 0 ? <div className="amenity-tree-empty"><p>Chưa có hạng phòng</p>{onCreateType && <Button type="link" disabled={locked} onClick={onCreateType}>Tạo hạng phòng</Button>}</div> : filtered.length === 0 && <div className="amenity-tree-empty"><p>Không tìm thấy</p><Button onClick={() => setSearch('')}>Xóa tìm</Button></div>}
     </>}
   </div>

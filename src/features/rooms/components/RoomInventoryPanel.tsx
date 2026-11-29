@@ -70,19 +70,17 @@ export function RoomInventoryPanel({
   const [blockOpen, setBlockOpen] = useState(false)
   const [editing, setEditing] = useState<RoomBlock | null>(null)
   const [releasing, setReleasing] = useState<RoomBlock | null>(null)
+  const [roomTypeFilter, setRoomTypeFilter] = useState<string>('all')
 
   // Nếu khách sạn chưa ACTIVE (ví dụ Bản nháp)
   if (!isHotelActive) {
     return (
-      <section className="bg-white rounded-2xl border border-[#dce7e3] p-6 shadow-xs space-y-4">
+      <section className="bg-white rounded-xl border border-[#dce7e3] p-6 space-y-4">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0b5f53]">
-            VẬN HÀNH BUỒNG PHÒNG
-          </span>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#12211d] mt-0.5 mb-1">
+          <h2 className="text-lg font-semibold text-[#13221f] m-0">
             Tồn kho &amp; Lịch phòng
           </h2>
-          <p className="text-xs text-[#5f736e] m-0">
+          <p className="text-xs text-[#556b66] mt-1 mb-0">
             Theo dõi số lượng buồng phòng khả dụng theo ngày và quản lý lịch bảo trì, chặn phòng vật lý.
           </p>
         </div>
@@ -94,7 +92,7 @@ export function RoomInventoryPanel({
           message="Chức năng Tồn kho & Chặn phòng chỉ khả dụng khi khách sạn Đang hoạt động"
           description={
             <div className="space-y-2.5 mt-1">
-              <p className="text-xs text-[#344a44] m-0 leading-relaxed">
+              <p className="text-xs text-[#354c47] m-0 leading-relaxed">
                 Khách sạn hiện đang ở trạng thái <strong>Bản nháp</strong>. Hệ thống quản lý tồn kho và buồng phòng vật lý theo lịch sẽ tự động được kích hoạt sau khi cơ sở lưu trú hoàn tất thông tin và được chuyển sang trạng thái <strong>Hoạt động (ACTIVE)</strong>.
               </p>
               <div>
@@ -119,19 +117,34 @@ export function RoomInventoryPanel({
     )
   }
 
-  const rows =
-    calendar.data?.roomTypes.flatMap((type) =>
+  const roomTypes = calendar.data?.roomTypes ?? []
+  const displayRoomTypeNames = new Map<string, string>()
+  for (const type of roomTypes) {
+    const duplicates = roomTypes.filter((other) => other.roomTypeName === type.roomTypeName)
+    if (duplicates.length > 1) {
+      const idx = duplicates.findIndex((other) => other.roomTypeId === type.roomTypeId) + 1
+      displayRoomTypeNames.set(type.roomTypeId, `${type.roomTypeName} (Hạng #${idx})`)
+    } else {
+      displayRoomTypeNames.set(type.roomTypeId, type.roomTypeName)
+    }
+  }
+
+  const rows = roomTypes
+    .filter((type) => roomTypeFilter === 'all' || type.roomTypeId === roomTypeFilter)
+    .flatMap((type) =>
       type.dailySummaries.map((summary) => ({
         ...summary,
         key: `${type.roomTypeId}:${summary.date}`,
-        name: type.roomTypeName,
+        name: displayRoomTypeNames.get(type.roomTypeId) ?? type.roomTypeName,
       })),
-    ) ?? []
+    )
 
-  const physical =
-    calendar.data?.roomTypes.flatMap((type) =>
-      type.rooms.map((room) => ({ ...room, typeName: type.roomTypeName })),
-    ) ?? []
+  const physical = roomTypes.flatMap((type) =>
+    type.rooms.map((room) => ({
+      ...room,
+      typeName: displayRoomTypeNames.get(type.roomTypeId) ?? type.roomTypeName,
+    })),
+  )
 
   const openBlock = (block?: RoomBlock) => {
     setEditing(block ?? null)
@@ -149,17 +162,14 @@ export function RoomInventoryPanel({
   }
 
   return (
-    <section className="bg-white rounded-2xl border border-[#dce7e3] p-6 shadow-xs space-y-6">
+    <section className="bg-white rounded-xl border border-[#dce7e3] p-5 sm:p-6 space-y-6">
       {/* Header khu vực Tồn kho */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#dce7e3]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#e8efec]">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#0b5f53]">
-            VẬN HÀNH BUỒNG PHÒNG
-          </span>
-          <h2 className="text-xl sm:text-2xl font-bold text-[#12211d] mt-0.5 mb-1">
+          <h2 className="text-lg font-semibold text-[#13221f] m-0">
             Tồn kho &amp; Lịch phòng
           </h2>
-          <p className="text-xs text-[#5f736e] m-0">
+          <p className="text-xs text-[#556b66] mt-1 mb-0">
             Số phòng khả dụng được cập nhật từ hệ thống lưu trú. Khoảng ngày bao gồm cả ngày kết thúc.
           </p>
         </div>
@@ -169,13 +179,13 @@ export function RoomInventoryPanel({
           icon={<StopOutlined />}
           onClick={() => openBlock()}
           disabled={!physical.length || mutation.isPending}
-          className="!bg-[#0b5f53] hover:!bg-[#08473e] !rounded-lg text-xs font-semibold self-start sm:self-auto"
+          className="!bg-[#0b5f53] hover:!bg-[#08473e] !border-[#0b5f53] !rounded-lg text-xs font-medium self-start sm:self-auto disabled:!bg-[#f0f2f1] disabled:!text-[#8c9e99] disabled:!border-[#dce7e3]"
         >
           Chặn phòng mới
         </Button>
       </div>
 
-      {/* Toolbar lọc khoảng ngày */}
+      {/* Toolbar lọc khoảng ngày & hạng phòng */}
       <form
         onSubmit={dates.handleSubmit((values) => {
           setRange(values)
@@ -187,28 +197,52 @@ export function RoomInventoryPanel({
             void blocks.refetch()
           }
         })}
-        className="bg-[#fafdfc] p-4 rounded-xl border border-[#dce7e3] flex flex-wrap items-center justify-between gap-3"
+        className="bg-[#f7faf9] p-4 rounded-xl border border-[#e8efec] flex flex-col lg:flex-row lg:items-end justify-between gap-3"
       >
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#12211d]">
-            Khoảng ngày tồn kho:
-          </span>
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
-            <Controller name="startDate" control={dates.control} render={({ field }) => <DatePicker value={field.value ? dayjs(field.value) : null} onBlur={field.onBlur} onChange={(date) => field.onChange(date?.format('YYYY-MM-DD') ?? '')} format="DD/MM/YYYY" allowClear={false} aria-label="Từ ngày tồn kho" className="w-full sm:w-40" />} />
-            <span className="text-[#5f736e] font-semibold">→</span>
-            <Controller name="endDate" control={dates.control} render={({ field }) => <DatePicker value={field.value ? dayjs(field.value) : null} onBlur={field.onBlur} onChange={(date) => field.onChange(date?.format('YYYY-MM-DD') ?? '')} format="DD/MM/YYYY" allowClear={false} aria-label="Đến ngày tồn kho" className="w-full sm:w-40" />} />
+        <div className="flex flex-col sm:flex-row sm:items-end gap-3 flex-1 min-w-0">
+          <div>
+            <span className="block text-xs font-semibold text-[#182623] mb-1.5">
+              Khoảng ngày tồn kho
+            </span>
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+              <Controller name="startDate" control={dates.control} render={({ field }) => <DatePicker value={field.value ? dayjs(field.value) : null} onBlur={field.onBlur} onChange={(date) => field.onChange(date?.format('YYYY-MM-DD') ?? '')} format="DD/MM/YYYY" allowClear={false} aria-label="Từ ngày tồn kho" className="w-full sm:w-36" />} />
+              <span className="text-[#556b66] font-medium hidden sm:inline">→</span>
+              <Controller name="endDate" control={dates.control} render={({ field }) => <DatePicker value={field.value ? dayjs(field.value) : null} onBlur={field.onBlur} onChange={(date) => field.onChange(date?.format('YYYY-MM-DD') ?? '')} format="DD/MM/YYYY" allowClear={false} aria-label="Đến ngày tồn kho" className="w-full sm:w-36" />} />
+            </div>
           </div>
+
+          {roomTypes.length > 1 && (
+            <div className="min-w-0 sm:w-56">
+              <span className="block text-xs font-semibold text-[#182623] mb-1.5">
+                Hạng phòng
+              </span>
+              <Select
+                aria-label="Lọc hạng phòng tồn kho"
+                value={roomTypeFilter}
+                onChange={setRoomTypeFilter}
+                style={{ width: '100%' }}
+                options={[
+                  { value: 'all', label: 'Tất cả hạng phòng' },
+                  ...roomTypes.map((type) => ({
+                    value: type.roomTypeId,
+                    label: displayRoomTypeNames.get(type.roomTypeId) ?? type.roomTypeName,
+                  })),
+                ]}
+              />
+            </div>
+          )}
+
           <Button
             htmlType="submit"
             loading={calendar.isFetching || blocks.isFetching}
-            className="!rounded-lg text-xs"
+            className="!rounded-lg text-xs font-medium w-full sm:w-auto"
           >
             Tra cứu tồn kho
           </Button>
         </div>
 
         {Object.entries(dates.formState.errors).map(([field, error]) => (
-          <p role="alert" key={field} className="text-xs text-red-500 m-0 w-full">
+          <p role="alert" key={field} className="text-xs text-rose-600 m-0 w-full">
             {error?.message}
           </p>
         ))}
@@ -226,7 +260,7 @@ export function RoomInventoryPanel({
 
       {/* 1. Bảng số lượng tồn phòng theo ngày */}
       <div className="space-y-3">
-        <h3 className="text-sm font-bold text-[#12211d] m-0 flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-[#13221f] m-0 flex items-center gap-2">
           <CalendarOutlined className="text-[#0b5f53]" />
           <span>Biểu tổng hợp buồng phòng theo ngày</span>
         </h3>
@@ -267,106 +301,158 @@ export function RoomInventoryPanel({
             className="!rounded-xl"
           />
         ) : (
-          <div className="border border-[#dce7e3] rounded-xl overflow-hidden shadow-xs">
-            <Table
-              size="small"
-              rowKey="key"
-              dataSource={rows}
-              scroll={{ x: 700 }}
-              pagination={{ pageSize: 14 }}
-              locale={{
-                emptyText: 'Chưa có dữ liệu tồn kho trong khoảng ngày đã chọn.',
-              }}
-              columns={[
-                {
-                  title: 'Hạng phòng',
-                  dataIndex: 'name',
-                  render: (name: string) => (
-                    <span className="font-semibold text-xs text-[#12211d]">{name}</span>
-                  ),
-                },
-                {
-                  title: 'Ngày',
-                  dataIndex: 'date',
-                  render: (val: string) => <span className="text-xs font-mono">{val}</span>,
-                },
-                {
-                  title: 'Đang phục vụ',
-                  dataIndex: 'operationalRooms',
-                  align: 'center',
-                  render: (val: number) => <span className="text-xs">{val}</span>,
-                },
-                {
-                  title: 'Bị chặn',
-                  dataIndex: 'blockedRooms',
-                  align: 'center',
-                  render: (val: number) => (
-                    <span className={`text-xs ${val > 0 ? 'text-amber-600 font-bold' : ''}`}>
-                      {val}
-                    </span>
-                  ),
-                },
-                {
-                  title: 'Đã giữ / Đặt',
-                  dataIndex: 'reservedRooms',
-                  align: 'center',
-                  render: (val: number) => (
-                    <span className={`text-xs ${val > 0 ? 'text-blue-600 font-bold' : ''}`}>
-                      {val}
-                    </span>
-                  ),
-                },
-                {
-                  title: 'Còn trống',
-                  dataIndex: 'availableRooms',
-                  align: 'center',
-                  render: (val: number) => (
-                    <Tag
-                      color={val > 0 ? 'green' : 'default'}
-                      className="!rounded-md text-xs font-bold"
-                    >
-                      {val}
-                    </Tag>
-                  ),
-                },
-              ]}
-            />
-          </div>
+          <>
+            <div className="hidden sm:block border border-[#dce7e3] rounded-xl overflow-hidden">
+              <Table
+                size="small"
+                rowKey="key"
+                dataSource={rows}
+                scroll={{ x: 640 }}
+                pagination={{ pageSize: 14, hideOnSinglePage: true }}
+                locale={{
+                  emptyText: 'Chưa có dữ liệu tồn kho trong khoảng ngày đã chọn.',
+                }}
+                columns={[
+                  {
+                    title: 'Hạng phòng',
+                    dataIndex: 'name',
+                    render: (name: string) => (
+                      <span className="font-medium text-xs text-[#13221f]">{name}</span>
+                    ),
+                  },
+                  {
+                    title: 'Ngày',
+                    dataIndex: 'date',
+                    render: (val: string) => (
+                      <span className="text-xs font-mono tabular-nums text-[#354c47]">
+                        {dayjs(val).format('DD/MM/YYYY')}
+                      </span>
+                    ),
+                  },
+                  {
+                    title: 'Đang phục vụ',
+                    dataIndex: 'operationalRooms',
+                    align: 'center',
+                    render: (val: number) => <span className="text-xs tabular-nums text-[#13221f]">{val}</span>,
+                  },
+                  {
+                    title: 'Bị chặn',
+                    dataIndex: 'blockedRooms',
+                    align: 'center',
+                    render: (val: number) => (
+                      <span className={`text-xs tabular-nums ${val > 0 ? 'text-amber-600 font-semibold' : 'text-[#556b66]'}`}>
+                        {val}
+                      </span>
+                    ),
+                  },
+                  {
+                    title: 'Đã giữ / Đặt',
+                    dataIndex: 'reservedRooms',
+                    align: 'center',
+                    render: (val: number) => (
+                      <span className={`text-xs tabular-nums ${val > 0 ? 'text-blue-600 font-semibold' : 'text-[#556b66]'}`}>
+                        {val}
+                      </span>
+                    ),
+                  },
+                  {
+                    title: 'Còn trống',
+                    dataIndex: 'availableRooms',
+                    align: 'center',
+                    render: (val: number) => (
+                      <Tag
+                        color={val > 0 ? 'green' : 'default'}
+                        className="!rounded-md !m-0 text-xs font-semibold tabular-nums"
+                      >
+                        {val}
+                      </Tag>
+                    ),
+                  },
+                ]}
+              />
+            </div>
+
+            <div className="sm:hidden space-y-2.5">
+              {rows.length === 0 ? (
+                <div className="rounded-xl border border-dashed border-[#dce7e3] bg-[#f7faf9] p-6 text-center text-xs text-[#556b66]">
+                  Chưa có dữ liệu tồn kho trong khoảng ngày đã chọn.
+                </div>
+              ) : (
+                rows.map((row) => (
+                  <div
+                    key={row.key}
+                    className="rounded-xl border border-[#dce7e3] bg-white p-3.5 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-[#13221f] truncate">{row.name}</span>
+                      <span className="text-xs font-mono tabular-nums text-[#354c47] shrink-0">
+                        {dayjs(row.date).format('DD/MM/YYYY')}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 pt-2 border-t border-[#e8efec] text-center">
+                      <div>
+                        <span className="block text-[11px] text-[#556b66]">Phục vụ</span>
+                        <span className="text-xs font-semibold text-[#13221f] tabular-nums">{row.operationalRooms}</span>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-[#556b66]">Bị chặn</span>
+                        <span className={`text-xs font-semibold tabular-nums ${row.blockedRooms > 0 ? 'text-amber-600' : 'text-[#354c47]'}`}>
+                          {row.blockedRooms}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-[#556b66]">Đã đặt</span>
+                        <span className={`text-xs font-semibold tabular-nums ${row.reservedRooms > 0 ? 'text-blue-600' : 'text-[#354c47]'}`}>
+                          {row.reservedRooms}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[11px] text-[#556b66]">Còn trống</span>
+                        <span className={`text-xs font-semibold tabular-nums ${row.availableRooms > 0 ? 'text-[#0b5f53]' : 'text-[#556b66]'}`}>
+                          {row.availableRooms}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </>
         )}
       </div>
 
       {/* 2. Trạng thái phòng vật lý */}
       {calendar.isSuccess && physical.length > 0 && (
         <div className="space-y-3 pt-2">
-          <h3 className="text-sm font-bold text-[#12211d] m-0">
+          <h3 className="text-sm font-semibold text-[#13221f] m-0">
             Trạng thái phòng vật lý
           </h3>
-          <div className="border border-[#dce7e3] rounded-xl overflow-hidden shadow-xs">
+          <div className="hidden sm:block border border-[#dce7e3] rounded-xl overflow-hidden">
             <Table
               size="small"
               rowKey="roomId"
               dataSource={physical}
               scroll={{ x: 550 }}
-              pagination={{ pageSize: 10 }}
+              pagination={{ pageSize: 10, hideOnSinglePage: true }}
               locale={{ emptyText: 'Chưa có phòng vật lý trong hạng đang bán.' }}
               columns={[
                 {
                   title: 'Số phòng',
                   dataIndex: 'roomNumber',
                   render: (val: string) => (
-                    <span className="font-bold text-xs text-[#12211d]">{val}</span>
+                    <span className="font-semibold text-xs text-[#13221f] tabular-nums">{val}</span>
                   ),
                 },
                 {
                   title: 'Hạng phòng',
                   dataIndex: 'typeName',
-                  render: (val: string) => <span className="text-xs text-[#5f736e]">{val}</span>,
+                  render: (val: string) => <span className="text-xs text-[#354c47]">{val}</span>,
                 },
                 {
                   title: 'Tầng',
                   dataIndex: 'floor',
                   render: (val: string | null) => (
-                    <span className="text-xs text-[#5f736e]">{val ? `Tầng ${val}` : '—'}</span>
+                    <span className="text-xs text-[#354c47] tabular-nums">{val ? `Tầng ${val}` : '—'}</span>
                   ),
                 },
                 {
@@ -377,7 +463,7 @@ export function RoomInventoryPanel({
                       aria-label={`Trạng thái phòng ${room.roomNumber}`}
                       value={room.readiness}
                       disabled={mutation.isPending}
-                      className="w-32 text-xs"
+                      className="w-36 text-xs"
                       options={[
                         { value: 'READY', label: 'Sẵn sàng' },
                         { value: 'DIRTY', label: 'Chưa sẵn sàng' },
@@ -400,13 +486,52 @@ export function RoomInventoryPanel({
               ]}
             />
           </div>
+
+          <div className="sm:hidden space-y-2.5">
+            {physical.map((room) => (
+              <div
+                key={room.roomId}
+                className="rounded-xl border border-[#dce7e3] bg-white p-3.5 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-[#13221f] tabular-nums">
+                    Phòng {room.roomNumber} {room.floor ? `· Tầng ${room.floor}` : ''}
+                  </div>
+                  <div className="text-xs text-[#354c47] truncate mt-0.5">{room.typeName}</div>
+                </div>
+                <Select
+                  size="small"
+                  aria-label={`Trạng thái phòng ${room.roomNumber}`}
+                  value={room.readiness}
+                  disabled={mutation.isPending}
+                  className="w-32 shrink-0 text-xs"
+                  options={[
+                    { value: 'READY', label: 'Sẵn sàng' },
+                    { value: 'DIRTY', label: 'Chưa sẵn sàng' },
+                  ]}
+                  onChange={async (readiness: 'READY' | 'DIRTY') => {
+                    try {
+                      await mutation.mutateAsync({
+                        kind: 'readiness',
+                        roomId: room.roomId,
+                        readiness,
+                      })
+                      void message.success('Đã cập nhật trạng thái phòng.')
+                    } catch {
+                      /* Error is rendered above. */
+                    }
+                  }}
+                />
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
       {/* 3. Lịch chặn phòng */}
       <div className="space-y-3 pt-2">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-[#12211d] m-0">
+          <h3 className="text-sm font-semibold text-[#13221f] m-0">
             Lịch chặn / bảo trì phòng
           </h3>
         </div>
@@ -447,19 +572,19 @@ export function RoomInventoryPanel({
             className="!rounded-xl"
           />
         ) : (
-          <div className="border border-[#dce7e3] rounded-xl overflow-hidden shadow-xs">
+          <div className="border border-[#dce7e3] rounded-xl overflow-hidden">
             <Table
               size="small"
               rowKey="id"
               dataSource={blocks.data}
-              scroll={{ x: 750 }}
-              pagination={{ pageSize: 10 }}
+              scroll={{ x: 640 }}
+              pagination={{ pageSize: 10, hideOnSinglePage: true }}
               locale={{ emptyText: 'Không có lịch chặn trong khoảng ngày đã chọn.' }}
               columns={[
                 {
                   title: 'Phòng',
                   render: (_, block) => (
-                    <span className="font-semibold text-xs text-[#12211d]">
+                    <span className="font-semibold text-xs text-[#13221f] tabular-nums">
                       {physical.find((room) => room.roomId === block.roomId)?.roomNumber ??
                         block.roomId.slice(0, 8)}
                     </span>
@@ -468,24 +593,32 @@ export function RoomInventoryPanel({
                 {
                   title: 'Từ ngày',
                   dataIndex: 'startDate',
-                  render: (val: string) => <span className="text-xs font-mono">{val}</span>,
+                  render: (val: string) => (
+                    <span className="text-xs font-mono tabular-nums text-[#354c47]">
+                      {dayjs(val).format('DD/MM/YYYY')}
+                    </span>
+                  ),
                 },
                 {
                   title: 'Đến ngày',
                   dataIndex: 'endDate',
-                  render: (val: string) => <span className="text-xs font-mono">{val}</span>,
+                  render: (val: string) => (
+                    <span className="text-xs font-mono tabular-nums text-[#354c47]">
+                      {dayjs(val).format('DD/MM/YYYY')}
+                    </span>
+                  ),
                 },
                 {
                   title: 'Lý do',
                   dataIndex: 'reason',
-                  render: (val: string) => <span className="text-xs">{val}</span>,
+                  render: (val: string) => <span className="text-xs text-[#13221f]">{val}</span>,
                 },
                 {
                   title: 'Trạng thái',
                   render: (_, block) => (
                     <Tag
                       color={block.status === 'ACTIVE' ? 'red' : 'default'}
-                      className="!rounded-md text-xs"
+                      className="!rounded-md !m-0 text-xs"
                     >
                       {block.status === 'ACTIVE' ? 'Đang chặn' : 'Đã giải phóng'}
                     </Tag>
