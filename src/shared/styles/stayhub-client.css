@@ -266,6 +266,16 @@
   .stayhub-client .ref-brand > .ref-icon { width: 20px; }
   .stayhub-client .stayhub-icon-link { gap: 2px; padding-inline: 6px; }
 }
+.stayhub-client .ref-toolbar-actions { position: relative; }
+.stayhub-client .ref-sort-trigger,
+.stayhub-client .ref-filter-btn {
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+.stayhub-client .ref-sort-trigger:is(:hover, [aria-expanded="true"]),
+.stayhub-client .ref-filter-btn:is(:hover, [aria-expanded="true"]) {
+  border-color: #d69aab;
+  background: var(--ref-surface-warm);
+}
 @media (prefers-reduced-motion: reduce) {
   .stayhub-client .stayhub-welcome-media { animation: none; }
   .stayhub-client .stayhub-inline-link span,

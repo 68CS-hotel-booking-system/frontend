@@ -15,17 +15,41 @@ export function HotelSalesControls({ hotelId, status }: { hotelId: string; statu
   const { isAdmin, isOwner } = useCurrentUser()
   const [action, setAction] = useState<HotelSalesAction>()
   if (!isAdmin && !isOwner) return null
-  return <section className="surface-card"><h2>Trạng thái mở bán</h2><p className="muted">Tạm ngừng hoặc khóa bán chặn đơn mới. Các đơn đã có vẫn được phục vụ.</p>
-    <Space wrap>
-      {status === 'ACTIVE' && <Button onClick={() => setAction('suspend')}>Tạm ngừng bán</Button>}
-      {status === 'SUSPENDED' && <Button type="primary" onClick={() => setAction('resume')}>Mở bán lại</Button>}
-      {isAdmin && status !== 'LOCKED' && ['DRAFT', 'ACTIVE', 'SUSPENDED'].includes(status) && <Button danger onClick={() => setAction('lock')}>Khóa bán</Button>}
-      {isAdmin && status === 'LOCKED' && <Button onClick={() => setAction('unlock')}>Gỡ khóa bán</Button>}
-    </Space>
-    <Modal open={Boolean(action)} title={action ? labels[action] : ''} onCancel={() => setAction(undefined)} footer={null} destroyOnHidden>
-      {action && <SalesStatusForm key={action} hotelId={hotelId} action={action} onComplete={() => setAction(undefined)} />}
-    </Modal>
-  </section>
+  return (
+    <section className="rounded-2xl border border-[#dce7e3] bg-white p-5 space-y-3 shadow-2xs">
+      <div className="space-y-1">
+        <h2 className="text-base font-bold text-[#12211d] m-0">Trạng thái mở bán</h2>
+        <p className="text-xs text-[#526760] leading-relaxed m-0">
+          Tạm ngừng hoặc khóa bán chặn đơn mới. Các đơn đã có vẫn được phục vụ.
+        </p>
+      </div>
+      <Space wrap>
+        {status === 'ACTIVE' && (
+          <Button className="!rounded-xl font-semibold" onClick={() => setAction('suspend')}>
+            Tạm ngừng bán
+          </Button>
+        )}
+        {status === 'SUSPENDED' && (
+          <Button type="primary" className="!bg-[#0b5f53] hover:!bg-[#08473e] !rounded-xl font-semibold" onClick={() => setAction('resume')}>
+            Mở bán lại
+          </Button>
+        )}
+        {isAdmin && status !== 'LOCKED' && ['DRAFT', 'ACTIVE', 'SUSPENDED'].includes(status) && (
+          <Button danger className="!rounded-xl font-semibold" onClick={() => setAction('lock')}>
+            Khóa bán
+          </Button>
+        )}
+        {isAdmin && status === 'LOCKED' && (
+          <Button className="!rounded-xl font-semibold" onClick={() => setAction('unlock')}>
+            Gỡ khóa bán
+          </Button>
+        )}
+      </Space>
+      <Modal open={Boolean(action)} title={action ? labels[action] : ''} onCancel={() => setAction(undefined)} footer={null} destroyOnHidden>
+        {action && <SalesStatusForm key={action} hotelId={hotelId} action={action} onComplete={() => setAction(undefined)} />}
+      </Modal>
+    </section>
+  )
 }
 function SalesStatusForm({ hotelId, action, onComplete }: { hotelId: string; action: HotelSalesAction; onComplete: () => void }) {
   const client = useQueryClient()

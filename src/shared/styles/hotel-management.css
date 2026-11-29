@@ -37,3 +37,25 @@
   color: #0b5f3b !important;
   background: #e8f4ed !important;
 }
+
+/* Hotel management list page refinements */
+.hotel-management-list-page .ant-tag {
+  margin-inline-end: 0;
+  white-space: nowrap;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 11.5px;
+  line-height: 20px;
+  padding: 1px 10px;
+}
+
+.hotel-management-list-page .ant-segmented-item-selected {
+  color: #0b5f53;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotel-management-list-page .hotel-card-cover-img {
+    transition: none !important;
+  }
+}

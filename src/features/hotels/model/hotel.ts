@@ -114,6 +114,7 @@ export const dailyRoomRateSchema = z.object({
 export type DailyRoomRate = z.infer<typeof dailyRoomRateSchema>
 
 export interface ManagementHotelListQuery {
+  ownerId?: string
   page?: number
   size?: number
   cityId?: string

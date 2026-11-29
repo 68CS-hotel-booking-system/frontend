@@ -40,6 +40,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('management API compatibility with the implemented backend', () => {
+  it('sends the owner filter with server pagination and keeps an empty filtered result', async () => {
+    respond({ content: [], page: 2, size: 12, totalElements: 0, totalPages: 0, first: false, last: true })
+    const { getManagementHotels } = await import('./hotel-management-api')
+    const result = await getManagementHotels({ ownerId: hotel.ownerId, page: 2, size: 12, keyword: 'ignored', status: 'ACTIVE' })
+    expect(fetcher.mock.calls[0][0]).toBe(`/api/v1/management/hotels?page=2&size=12&ownerId=${hotel.ownerId}`)
+    expect(result.content).toEqual([])
+    expect(result.totalElements).toBe(0)
+  })
   it.each([
     ['suspend', 'management', 'SUSPENDED'], ['resume', 'management', 'ACTIVE'],
     ['lock', 'admin', 'LOCKED'], ['unlock', 'admin', 'ACTIVE'],
