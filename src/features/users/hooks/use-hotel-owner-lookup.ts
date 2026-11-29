@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSession } from '@/features/auth'
-import { listAdminUsers } from '../api/users-api'
+import { listHotelOwners } from '../api/users-api'
 import { toAdminUser } from '../model/admin-user-mapping'
 import { userKeys } from './user-query-keys'
 
@@ -14,11 +14,12 @@ export function useHotelOwnerLookup(ownerUserId?: string, enabled = true) {
   const active = Boolean(enabled && session?.accessToken)
 
   const query = useQuery({
-    queryKey: userKeys.list(session?.accessToken, OWNER_LOOKUP_QUERY),
-    queryFn: ({ signal }) => listAdminUsers(OWNER_LOOKUP_QUERY, signal),
+    queryKey: [...userKeys.list(session?.accessToken, OWNER_LOOKUP_QUERY), 'all-pages'],
+    queryFn: ({ signal }) => listHotelOwners(signal),
     enabled: active,
     staleTime: 60_000,
-    select: (data) => data.content.map(toAdminUser),
+    retry: false,
+    select: (data) => data.map(toAdminUser),
   })
 
   const owners = query.data ?? []
@@ -29,5 +30,6 @@ export function useHotelOwnerLookup(ownerUserId?: string, enabled = true) {
     owners,
     isPending: active && query.isPending,
     isError: active && query.isError,
+    refetch: query.refetch,
   }
 }

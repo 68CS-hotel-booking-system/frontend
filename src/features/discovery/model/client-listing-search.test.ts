@@ -9,9 +9,30 @@ it('searches one room using the total of adults and children and ignores old qua
 })
 
 it('rejects invalid deep links instead of fetching a different search silently', () => {
-  for (const value of ['page=-1', 'sort=unknown', 'adults=0', 'children=-1', 'checkIn=2099-01-10', 'checkIn=2099-01-12&checkOut=2099-01-10', 'minPrice=500&maxPrice=100']) {
+  for (const value of ['page=-1', 'sort=unknown', 'adults=-1', 'adults=51', 'children=-1', 'checkIn=2099-01-10', 'checkIn=2099-01-12&checkOut=2099-01-10', 'minPrice=500&maxPrice=100']) {
     expect(parseListingSearch(new URLSearchParams(value)), value).toBeNull()
   }
+})
+
+it('defaults guest counts to zero without sending guests=0 to search or detail links', () => {
+  const result = parseListingSearch(new URLSearchParams())!
+  expect(result.stay.adults).toBe(0)
+  expect(result.stay.children).toBe(0)
+  expect(result.search.guests).toBeUndefined()
+  expect(listingDetailHref('hotel', result.stay)).toBe('/stays/hotel')
+
+  const oneAdult = parseListingSearch(new URLSearchParams('adults=1&children=0'))!
+  expect(oneAdult.search.guests).toBe(1)
+
+  const oneChild = parseListingSearch(new URLSearchParams('adults=0&children=1'))!
+  expect(oneChild.search.guests).toBe(1)
+  expect(listingDetailHref('hotel', oneChild.stay)).toBe('/stays/hotel?adults=1&children=1')
+
+  const cleared = updateListingStay(new URLSearchParams('adults=2&children=1'), {
+    cityId: '', checkIn: '', checkOut: '', adults: 0, children: 0,
+  })
+  expect(cleared.has('adults')).toBe(false)
+  expect(cleared.has('children')).toBe(false)
 })
 
 it('preserves a zero minimum price and backend sort while using zero-based pagination', () => {

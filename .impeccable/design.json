@@ -168,6 +168,34 @@
         "value": "640px"
       }
     ],
+    "hotelOwnerFilter": {
+      "scope": {
+        "feature": "hotel-owner-filter",
+        "designFile": "docs/hotel-owner-filter/DESIGN.md",
+        "artifact": "src/pages/management/HotelManagementListPage.tsx",
+        "authority": "Incumbent green/white Operate extension; owner filter only."
+      },
+      "componentReferences": [
+        "AdminLayout management ConfigProvider",
+        "Ant Design Select: labeled, searchable, clearable owner lookup",
+        "EmptyState: owner-filtered title uses scoped management-title ink"
+      ],
+      "behavior": [
+        "Admin-only owner selection; displayed full name and email are searchable.",
+        "Load all HOTEL_OWNER pages in batches of 100; lookup failure offers explicit retry.",
+        "ownerId participates in the hotel query key and server request with page and size.",
+        "Changing or clearing owner resets pagination; hotel results and totals remain server-owned."
+      ],
+      "review": {
+        "decision": "SHIP",
+        "scope": "Scored filtered-empty title contrast fix only; no whole-screen approval.",
+        "report": ".impeccable/review/owner-filter-finish-review.md",
+        "evidencePrefix": ".impeccable/review/owner-filter-confirm-",
+        "viewports": ["1440", "390"],
+        "surfaces": ["filtered", "empty"],
+        "note": "Existing review evidence; no additional exploratory QA during documentation."
+      }
+    },
     "vouchers": {
       "generatedAt": "2026-11-27T13:38:58.054694+00:00",
       "scope": {

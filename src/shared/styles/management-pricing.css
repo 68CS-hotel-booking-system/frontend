@@ -5,7 +5,7 @@
 .hotel-room-create-page .ant-input-number,
 .hotel-pricing-panel .ant-picker,
 .hotel-room-create-page .ant-input {
-  border-radius: 12px;
+  border-radius: 10px;
 }
 .hotel-room-create-page .ant-input-number { width: 100%; }
 .hotel-pricing-panel input::placeholder,

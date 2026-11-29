@@ -40,7 +40,15 @@ export interface ReviewListQuery { status?: ReviewStatus; hotelId?: string; page
 export const rejectionSchema = z.object({ reason: z.string().trim().min(1, 'Nhập lý do từ chối để Owner biết cần bổ sung gì.') })
 export const reviewStatusLabels: Record<ReviewStatus, string> = { PENDING: 'Chờ duyệt', APPROVED: 'Đã duyệt', REJECTED: 'Bị từ chối' }
 export function reviewDate(value: string | null) {
-  return value ? new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value)) : '—'
+  return value
+    ? new Intl.DateTimeFormat('vi-VN', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }).format(new Date(value))
+    : '—'
 }
 export function reviewErrorMessage(error: unknown) {
   if (error instanceof ApiError) {

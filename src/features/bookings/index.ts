@@ -1,6 +1,7 @@
 export { BookingCheckout } from './components/BookingCheckout'
 export { StayCalendar } from './components/StayCalendar'
 export { BookingList } from './components/BookingList'
+export { useBookings } from './hooks/use-bookings'
 export { CustomerBookingList } from './components/CustomerBookingList'
 export { stayFormSchema, localDate, type StayForm } from './api/booking-api'
 export { ClientBookingCheckout } from './components/ClientBookingCheckout'

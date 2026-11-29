@@ -7,7 +7,7 @@ import type { CreateAdminHotelFormValues, UpdateHotelAmenitiesFormValues } from 
 import type { ManagementHotelDetail, ManagementHotelListQuery, ManagementHotelPage } from '../model/hotel'
 import { managementHotelPageResponseSchema, managementHotelResponseSchema, toManagementHotel } from './hotel-contract'
 
-/** GET /api/v1/management/hotels — BE currently supports pagination only. */
+/** GET /api/v1/management/hotels — pagination and optional admin-only owner filter. */
 export async function getManagementHotels(
   query: ManagementHotelListQuery = {},
   signal?: AbortSignal,
@@ -16,6 +16,7 @@ export async function getManagementHotels(
     page: String(query.page ?? 0),
     size: String(query.size ?? 6),
   })
+  if (query.ownerId) params.set('ownerId', query.ownerId)
   const page = await http.request(`/management/hotels?${params}`, {
     signal,
     schema: managementHotelPageResponseSchema,

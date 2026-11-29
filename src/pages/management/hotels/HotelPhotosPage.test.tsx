@@ -70,4 +70,19 @@ describe('moving existing hotel photos between albums', () => {
     expect(state.success).toHaveBeenCalledWith(`Đã chuyển ảnh vào "${name}".`)
     expect(state.error).not.toHaveBeenCalled()
   })
+
+  it('renders clean layout without duplicate breadcrumbs or redundant cover clutter', () => {
+    const html = renderToStaticMarkup(<MemoryRouter><HotelPhotosPage /></MemoryRouter>)
+
+    expect(html).toContain('THƯ VIỆN HÌNH ẢNH')
+    expect(html).toContain('Hình ảnh &amp; Album')
+    expect(html).toContain('Ảnh bìa đại diện')
+    expect(html).toContain('Xem trước giao diện khách')
+    expect(html).toContain('Tải ảnh lên')
+
+    expect(html).not.toContain('href="/hotels"')
+    expect(html).not.toContain('PHÂN LOẠI ALBUM ẢNH')
+    expect(html).not.toContain('Đã thiết lập ảnh bìa')
+    expect(html).not.toContain('Thêm ảnh vào album này')
+  })
 })

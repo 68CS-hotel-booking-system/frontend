@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Alert, Button, Collapse, Descriptions, Image, Tabs, Tag } from 'antd'
+import { Button, Collapse, Descriptions, Image, Tabs, Tag } from 'antd'
 import { formatCurrencyAmount } from '@/shared/lib/format'
 import { getReviewImageAccess } from '../api/review-requests-api'
 import type { ReviewSnapshot } from '../model/review-request'
@@ -32,14 +32,13 @@ export function ReviewSnapshotView({ snapshot }: { snapshot: ReviewSnapshot }) {
       { key: 'time', label: 'Nhận / trả phòng', children: `${hotel.checkInTime.slice(0, 5)} / ${hotel.checkOutTime.slice(0, 5)}` },
       { key: 'description', label: 'Mô tả', children: <span className="whitespace-pre-wrap break-words">{hotel.description || 'Chưa có mô tả'}</span> },
       { key: 'coordinates', label: 'Tọa độ', children: hotel.latitude != null && hotel.longitude != null ? `${hotel.latitude}, ${hotel.longitude}` : 'Chưa có tọa độ' },
-      { key: 'owner', label: 'Mã Owner', children: <code className="break-all">{hotel.ownerId}</code> },
     ]} /> },
     { key: 'amenities', label: 'Tiện ích', children: <div className="space-y-5">
       <section><h3 className="text-base font-semibold">Tiện ích khách sạn</h3><Amenities items={snapshot.amenities} /></section>
       <section><h3 className="text-base font-semibold">Tiện ích riêng của khách sạn</h3><CustomAmenities items={snapshot.customAmenities} /></section>
     </div> },
     { key: 'rooms', label: `Hạng phòng (${snapshot.roomTypes.length})`, children: <div className="space-y-4">
-      <Alert type="info" showIcon title={`${snapshot.roomTypes.length} hạng phòng · ${snapshot.rooms.length} phòng vật lý trong hồ sơ đã gửi`} />
+      <p className="text-xs text-[#526760] m-0">{snapshot.roomTypes.length} hạng phòng · {snapshot.rooms.length} phòng vật lý trong hồ sơ đã gửi</p>
       {snapshot.roomTypes.length === 0 && <p>Hồ sơ chưa có hạng phòng.</p>}
       <Collapse items={snapshot.roomTypes.map(({ roomType: type, amenities }) => ({ key: type.id, label: type.name, children: <div className="space-y-4">
         <Descriptions column={1} items={[

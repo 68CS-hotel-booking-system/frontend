@@ -22,23 +22,36 @@ export function StayOperations({ booking, hotelId }: { booking: BookingDetail; h
       { onSuccess: () => { void message.success('Đã cập nhật vận hành đơn đặt phòng.') } })
     })()
   }
-  return <section>
-    <h3>Vận hành lưu trú</h3>
-    <Space wrap>
-      <Popconfirm title="Xác nhận khách nhận phòng?" onConfirm={() => run('check-in')}><Button disabled={booking.status !== 'CONFIRMED' || mutation.isPending}>Nhận phòng</Button></Popconfirm>
-      <Popconfirm title="Xác nhận khách trả phòng?" description="Trạng thái phòng sẽ chuyển sang cần dọn." onConfirm={() => run('check-out')}><Button disabled={booking.status !== 'CHECKED_IN' || mutation.isPending}>Trả phòng</Button></Popconfirm>
-      <Popconfirm title="Đánh dấu khách không đến?" onConfirm={() => run('no-show')}><Button danger disabled={booking.status !== 'CONFIRMED' || mutation.isPending}>Khách không đến</Button></Popconfirm>
-    </Space>
-    <Form layout="vertical" disabled={mutation.isPending} style={{ marginTop: 20 }}>
-      <Form.Item label="Lý do / ghi chú" htmlFor="stay-operation-note" validateStatus={errors.reason ? 'error' : undefined} help={errors.reason?.message}>
-        <Controller name="reason" control={control} render={({ field }) => <Input.TextArea {...field} id="stay-operation-note" maxLength={500} />} />
-      </Form.Item>
-      <Form.Item label="Thời gian khách dự kiến đến muộn" htmlFor="late-arrival" validateStatus={errors.expectedArrivalAt ? 'error' : undefined} help={errors.expectedArrivalAt?.message}>
-        <Controller name="expectedArrivalAt" control={control} render={({ field }) => <Input {...field} id="late-arrival" type="datetime-local" />} />
-      </Form.Item>
-      <Button disabled={booking.status !== 'CONFIRMED' || mutation.isPending} onClick={() => run('late-arrival')}>Ghi nhận đến muộn</Button>
-    </Form>
-    {mutation.isError && <Alert type="error" showIcon title="Không thể cập nhật lưu trú" description={errorMessage(mutation.error)} />}
+  const canOperateStay = booking.status === 'CONFIRMED' || booking.status === 'CHECKED_IN'
+  return <section className="space-y-5">
+    <div className="rounded-xl border border-[#dce7e3] bg-[#fafdfc] p-4 space-y-4">
+      <div className="space-y-1">
+        <h3 className="m-0 text-base font-semibold text-[#12211d]">Vận hành lưu trú</h3>
+        {!canOperateStay && (
+          <Alert
+            type="info"
+            showIcon
+            title="Thao tác nhận/trả phòng và gán phòng hiện chưa khả dụng"
+            description="Đơn đặt phòng cần ở trạng thái Đã xác nhận hoặc Đã nhận phòng trước khi thực hiện check-in, check-out hoặc gán phòng vật lý."
+          />
+        )}
+      </div>
+      <Space wrap>
+        <Popconfirm title="Xác nhận khách nhận phòng?" onConfirm={() => run('check-in')}><Button disabled={booking.status !== 'CONFIRMED' || mutation.isPending}>Nhận phòng</Button></Popconfirm>
+        <Popconfirm title="Xác nhận khách trả phòng?" description="Trạng thái phòng sẽ chuyển sang cần dọn." onConfirm={() => run('check-out')}><Button disabled={booking.status !== 'CHECKED_IN' || mutation.isPending}>Trả phòng</Button></Popconfirm>
+        <Popconfirm title="Đánh dấu khách không đến?" onConfirm={() => run('no-show')}><Button danger disabled={booking.status !== 'CONFIRMED' || mutation.isPending}>Khách không đến</Button></Popconfirm>
+      </Space>
+      <Form layout="vertical" disabled={mutation.isPending}>
+        <Form.Item label="Lý do / ghi chú" htmlFor="stay-operation-note" validateStatus={errors.reason ? 'error' : undefined} help={errors.reason?.message}>
+          <Controller name="reason" control={control} render={({ field }) => <Input.TextArea {...field} id="stay-operation-note" maxLength={500} placeholder="Nhập ghi chú vận hành nếu có..." />} />
+        </Form.Item>
+        <Form.Item label="Thời gian khách dự kiến đến muộn" htmlFor="late-arrival" validateStatus={errors.expectedArrivalAt ? 'error' : undefined} help={errors.expectedArrivalAt?.message}>
+          <Controller name="expectedArrivalAt" control={control} render={({ field }) => <Input {...field} id="late-arrival" type="datetime-local" />} />
+        </Form.Item>
+        <Button disabled={booking.status !== 'CONFIRMED' || mutation.isPending} onClick={() => run('late-arrival')}>Ghi nhận đến muộn</Button>
+      </Form>
+      {mutation.isError && <Alert type="error" showIcon title="Không thể cập nhật lưu trú" description={errorMessage(mutation.error)} />}
+    </div>
     <RoomAssignments booking={booking} hotelId={hotelId} />
   </section>
 }
@@ -53,26 +66,37 @@ function RoomAssignments({ booking, hotelId }: { booking: BookingDetail; hotelId
     reason: '', assignments: booking.items.map((item) => ({ bookingItemId: item.id, roomIds: [] as string[] })),
   } })
   const mutation = useBookingAction((values: z.infer<typeof schema>) => assignBookingRooms(hotelId, booking.id, values.assignments, values.reason || undefined))
-  return <Form layout="vertical" component="form" noValidate style={{ marginTop: 28 }} onSubmitCapture={handleSubmit((values) => mutation.mutate(values))} disabled={mutation.isPending}>
-    <h3>Phân công / đổi phòng vật lý</h3>
-    <p className="muted">Chọn đủ phòng cho mỗi hạng. Hệ thống kiểm tra phòng đang sử dụng và xung đột lịch trước khi lưu. Khi đổi phòng, nhập lý do.</p>
-    {booking.items.map((item, index) => <Form.Item key={item.id} label={`${item.roomTypeName} — ${item.quantity} phòng`} validateStatus={errors.assignments?.[index]?.roomIds ? 'error' : undefined} help={errors.assignments?.[index]?.roomIds?.message}>
-      <Controller name={`assignments.${index}.roomIds`} control={control} render={({ field }) => <RoomPicker hotelId={hotelId} roomTypeId={item.roomTypeId} value={field.value} onChange={field.onChange} />} />
-    </Form.Item>)}
-    <Form.Item label="Lý do đổi phòng" htmlFor="room-change-reason" validateStatus={errors.reason ? 'error' : undefined} help={errors.reason?.message}>
-      <Controller name="reason" control={control} render={({ field }) => <Input {...field} id="room-change-reason" maxLength={255} />} />
-    </Form.Item>
-    <Button type="primary" htmlType="submit" loading={mutation.isPending} disabled={!['CONFIRMED', 'CHECKED_IN'].includes(booking.status)}>Lưu phân công phòng</Button>
-    {mutation.isSuccess && <Alert type="success" title="Đã lưu phân công phòng." />}
-    {mutation.isError && <Alert type="error" title="Không thể phân công phòng" description={errorMessage(mutation.error)} />}
-  </Form>
+  return <div className="rounded-xl border border-[#dce7e3] bg-[#fafdfc] p-4">
+    <Form layout="vertical" component="form" noValidate onSubmitCapture={handleSubmit((values) => mutation.mutate(values))} disabled={mutation.isPending}>
+      <h3 className="m-0 text-base font-semibold text-[#12211d]">Phân công / đổi phòng vật lý</h3>
+      <p className="muted mt-1">Chọn đủ phòng cho mỗi hạng. Hệ thống kiểm tra phòng đang sử dụng và xung đột lịch trước khi lưu. Khi đổi phòng, nhập lý do.</p>
+      {booking.items.map((item, index) => <Form.Item key={item.id} label={`${item.roomTypeName} — ${item.quantity} phòng`} validateStatus={errors.assignments?.[index]?.roomIds ? 'error' : undefined} help={errors.assignments?.[index]?.roomIds?.message}>
+        <Controller name={`assignments.${index}.roomIds`} control={control} render={({ field }) => <RoomPicker hotelId={hotelId} roomTypeId={item.roomTypeId} value={field.value} onChange={field.onChange} />} />
+      </Form.Item>)}
+      <Form.Item label="Lý do đổi phòng" htmlFor="room-change-reason" validateStatus={errors.reason ? 'error' : undefined} help={errors.reason?.message}>
+        <Controller name="reason" control={control} render={({ field }) => <Input {...field} id="room-change-reason" maxLength={255} placeholder="Nhập lý do đổi phòng nếu có..." />} />
+      </Form.Item>
+      <Button type="primary" htmlType="submit" loading={mutation.isPending} disabled={!['CONFIRMED', 'CHECKED_IN'].includes(booking.status)}>Lưu phân công phòng</Button>
+      {mutation.isSuccess && <Alert type="success" title="Đã lưu phân công phòng." className="mt-3" />}
+      {mutation.isError && <Alert type="error" title="Không thể phân công phòng" description={errorMessage(mutation.error)} className="mt-3" />}
+    </Form>
+  </div>
 }
 function RoomPicker({ hotelId, roomTypeId, value, onChange }: { hotelId: string; roomTypeId: string; value: string[]; onChange: (value: string[]) => void }) {
   const [page, setPage] = useState(0)
   const query = useManagementRoomsQuery(hotelId, { roomTypeId, page, size: 50 })
   return <Space orientation="vertical" style={{ width: '100%' }}>
-    <Select aria-label="Chọn phòng vật lý" mode="multiple" value={value} onChange={onChange} loading={query.isFetching} style={{ width: '100%' }}
-      options={query.data?.items.map((room) => ({ value: room.id, label: `${room.roomNumber} · ${room.readiness === 'ready' ? 'Sẵn sàng' : 'Cần dọn'}` }))} />
+    <Select
+      aria-label="Chọn phòng vật lý"
+      mode="multiple"
+      placeholder="Chọn phòng vật lý..."
+      notFoundContent="Không có phòng trống phù hợp"
+      value={value}
+      onChange={onChange}
+      loading={query.isFetching}
+      style={{ width: '100%' }}
+      options={query.data?.items.map((room) => ({ value: room.id, label: `${room.roomNumber} · ${room.readiness === 'ready' ? 'Sẵn sàng' : 'Cần dọn'}` }))}
+    />
     {query.data && query.data.totalItems > 50 && <Pagination size="small" current={page + 1} pageSize={50} total={query.data.totalItems} onChange={(next) => setPage(next - 1)} showSizeChanger={false} />}
     {query.isError && <Alert type="error" title={errorMessage(query.error)} action={<Button onClick={() => void query.refetch()}>Thử lại</Button>} />}
   </Space>

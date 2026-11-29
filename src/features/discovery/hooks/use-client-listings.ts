@@ -15,7 +15,7 @@ export function useClientListings() {
   const chosenCity = cities.data?.find(c => c.id === params.get('cityId') || c.slug === params.get('citySlug'))
   const form = useForm<ListingStay>({ resolver: zodResolver(listingStaySchema), values: {
     cityId: chosenCity?.id ?? params.get('cityId') ?? '', checkIn: params.get('checkIn') ?? '', checkOut: params.get('checkOut') ?? '',
-    adults: parsed?.stay.adults ?? 2, children: parsed?.stay.children ?? 0,
+    adults: parsed?.stay.adults ?? 0, children: parsed?.stay.children ?? 0,
   } })
   const query = useQuery({ queryKey: ['discovery', 'search', parsed?.search], queryFn: ({ signal }) => searchHotels(parsed!.search, signal), enabled: Boolean(parsed), retry: false })
   function submit(value: ListingStay) {
