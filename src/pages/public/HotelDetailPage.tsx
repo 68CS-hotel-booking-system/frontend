@@ -222,7 +222,7 @@ export function HotelDetailPage() {
     </div>
     <div className="stay-booking-spacer" aria-hidden="true" />
     <div className="mobile-bar">
-      <div className="mobile-bar-price"><strong>{currentQuote ? money(currentQuote.totalAmount, currentQuote.currency) : 'Chọn ngày lưu trú'}</strong></div>
+      <div className="mobile-bar-price"><strong>{currentQuote ? money(currentQuote.totalAmount, currentQuote.currency) : valid ? `${nights} đêm · Chọn hạng phòng` : 'Chọn ngày lưu trú'}</strong></div>
       <button type="button" aria-expanded={bookingOpen} aria-controls="stay-booking" onClick={event => openBooking(event.currentTarget)}>Đặt phòng</button>
     </div>
     {bookingOpen && <div className="booking-scrim" aria-hidden="true" onClick={closeBooking} />}

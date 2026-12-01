@@ -124,11 +124,13 @@
 .pending-pay :is(.pending-pay-primary, .pending-pay-secondary):disabled { background: var(--ref-border-soft); color: var(--ref-muted); cursor: not-allowed; }
 .pending-pay-status { justify-self: center; background: none; border: 0; min-height: 32px; color: var(--ref-fg); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
 .pending-pay-status:disabled { color: var(--ref-muted); cursor: wait; }
+.pending-pay-side { display: grid; gap: 12px; min-width: 0; }
+.pending-pay-cancel { width: 100%; }
 
 @media (max-width: 1023px) {
   .pending-pay { padding-inline: 24px; }
   .pending-pay-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .pending-pay-card { grid-row: 1; }
+  .pending-pay-card, .pending-pay-side { grid-row: 1; }
 }
 
 @media (max-width: 639px) {

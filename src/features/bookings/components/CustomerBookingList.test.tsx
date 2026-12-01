@@ -24,7 +24,11 @@ afterEach(() => {
   setSession(null)
 })
 
-function renderTrips(bookings: BookingSummary[], identity = userAId) {
+function renderTrips(
+  bookings: BookingSummary[],
+  identity = userAId,
+  options?: { initialTab?: 'upcoming' | 'completed' | 'cancelled'; cancelledBookings?: BookingSummary[] },
+) {
   setSession({ accessToken: `token-${identity}`, expiresAt: '2099-01-01T00:00:00Z', userId: identity })
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
   const params = { page: 0, size: 10, status: 'PENDING_PAYMENT' }
@@ -32,24 +36,77 @@ function renderTrips(bookings: BookingSummary[], identity = userAId) {
     pages: [[{ params, result: { content: bookings, totalElements: bookings.length } }]],
     pageParams: [[params]],
   })
+  const cancelledList = options?.cancelledBookings ?? []
+  const cancelledParams = { page: 0, size: 10, status: 'CANCELLED' }
+  client.setQueryData(bookingKeys.trips(tripGroups.cancelled, identity), {
+    pages: [[{ params: cancelledParams, result: { content: cancelledList, totalElements: cancelledList.length } }]],
+    pageParams: [[cancelledParams]],
+  })
   client.setQueryData(['hotels', 'public-detail', hotelId], { name: 'Khách sạn test', address: 'Hà Nội' })
   client.setQueryData(['hotels', 'public-room-types', hotelId], [])
   return {
     client,
     html: renderToStaticMarkup(<QueryClientProvider client={client}><MemoryRouter>
-      <CustomerBookingList CoverImage={() => <img src="/test-photo.jpg" alt="" />} />
+      <CustomerBookingList CoverImage={() => <img src="/test-photo.jpg" alt="" />} initialTab={options?.initialTab} />
     </MemoryRouter></QueryClientProvider>),
   }
 }
 
-it('renders backend booking data and payment actions in a customer trip card', () => {
+it('renders backend booking data without payment buttons in a customer trip card', () => {
   const { html } = renderTrips([booking])
   expect(html).toContain('SH-TEST-01')
   expect(html).toContain('990.000')
   expect(html).toContain('10/01/2099')
-  expect(html).toContain('Thanh toán qua VNPay')
+  expect(html).toContain('Chờ thanh toán')
+  expect(html).toContain('Sắp tới<span class="tr-count">1</span>')
+  expect(html).toContain('Đã hủy<span class="tr-count">0</span>')
+  expect(html).not.toContain('Thanh toán qua VNPay')
   expect(html).toContain('Hủy đặt phòng')
   expect(html).toContain(`href="/stays/${hotelId}"`)
+})
+
+it('renders cancelled and expired bookings in the cancelled tab as Đã hủy without payment or cancel actions', () => {
+  const { html } = renderTrips([], userAId, {
+    initialTab: 'cancelled',
+    cancelledBookings: [
+      { ...booking, id: '55555555-5555-4555-8555-555555555555', bookingCode: 'SH-CANCELLED', status: 'CANCELLED' },
+      { ...booking, id: '66666666-6666-4666-8666-666666666666', bookingCode: 'SH-EXPIRED', status: 'EXPIRED' },
+    ],
+  })
+  const cardsHtml = html.split('<ul class="tr-list">')[1] ?? ''
+  expect(html).toContain('Đã hủy<span class="tr-count">2</span>')
+  expect(cardsHtml).toContain('SH-CANCELLED')
+  expect(cardsHtml).toContain('SH-EXPIRED')
+  expect(cardsHtml).toContain('Đã hủy')
+  expect(cardsHtml).toContain('is-cancelled')
+  expect(cardsHtml).toContain('tr-badge-danger')
+  expect(cardsHtml).toContain('Theo dõi hoàn tiền')
+  expect(cardsHtml).not.toContain('Hết hạn')
+  expect(cardsHtml).not.toContain('Thanh toán qua VNPay')
+  expect(cardsHtml).not.toContain('Hủy đặt phòng')
+})
+
+it('moves pending bookings past expiresAt out of upcoming into the cancelled tab with updated counts', () => {
+  const expiredPending = { ...booking, status: 'PENDING_PAYMENT' as const, expiresAt: '2000-01-01T00:00:00Z' }
+  const { html: upcomingHtml } = renderTrips([expiredPending])
+  expect(upcomingHtml).toContain('Chưa có đơn đặt phòng sắp tới')
+  expect(upcomingHtml).toContain('Sắp tới<span class="tr-count">0</span>')
+  expect(upcomingHtml).toContain('Đã hủy<span class="tr-count">1</span>')
+  expect(upcomingHtml).not.toContain('SH-TEST-01')
+
+  const { html: cancelledHtml } = renderTrips([expiredPending], userAId, { initialTab: 'cancelled' })
+  const cardsHtml = cancelledHtml.split('<ul class="tr-list">')[1] ?? ''
+  expect(cancelledHtml).toContain('Sắp tới<span class="tr-count">0</span>')
+  expect(cancelledHtml).toContain('Đã hủy<span class="tr-count">1</span>')
+  expect(cardsHtml).toContain('SH-TEST-01')
+  expect(cardsHtml).toContain('Đã hủy')
+  expect(cardsHtml).toContain('is-cancelled')
+  expect(cardsHtml).toContain('tr-badge-danger')
+  expect(cardsHtml).not.toContain('tr-badge-warn')
+  expect(cardsHtml).not.toContain('Chờ thanh toán')
+  expect(cardsHtml).not.toContain('Thanh toán trước')
+  expect(cardsHtml).not.toContain('Thanh toán qua VNPay')
+  expect(cardsHtml).not.toContain('Hủy đặt phòng')
 })
 
 it('renders the upcoming empty state instead of a sample trip', () => {

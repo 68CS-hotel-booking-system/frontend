@@ -17,7 +17,8 @@ export const createAdminHotelFormSchema = z.object({
   ownerUserId: z
     .string()
     .trim()
-    .regex(uuidRegex, 'Owner User ID phải đúng định dạng UUID.'),
+    .min(1, 'Vui lòng chọn chủ sở hữu.')
+    .regex(uuidRegex, 'Chủ sở hữu không hợp lệ.'),
   address: z
     .string()
     .trim()
@@ -54,7 +55,11 @@ export type CreateAdminHotelFormValues = z.infer<typeof createAdminHotelFormSche
 export const createAdminHotelApiFormSchema = createAdminHotelFormSchema.extend({
   name: z.string().trim().min(1, 'Nhập tên khách sạn.').max(255),
   slug: z.string().trim().max(255),
-  cityId: z.string().trim().uuid('City ID phải đúng định dạng UUID.'),
+  cityId: z
+    .string()
+    .trim()
+    .min(1, 'Vui lòng chọn tỉnh/thành phố.')
+    .uuid('Vui lòng chọn tỉnh/thành phố hợp lệ.'),
   address: z.string().trim().min(1, 'Nhập địa chỉ.').max(255),
   description: z.string().optional(),
   latitude: z.number().min(-90).max(90)

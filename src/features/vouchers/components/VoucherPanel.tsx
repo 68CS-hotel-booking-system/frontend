@@ -30,7 +30,7 @@ export function VoucherPanel({ hotelId }: { hotelId: string }) {
       <Button aria-label={v.enabled ? 'Tạm dừng' : 'Bật lại'} loading={toggle.isPending && toggle.variables?.id === v.id} disabled={toggle.isPending || conflict || v.status === 'EXPIRED'} onClick={() => toggle.mutate(v)}>{v.enabled ? 'Tạm dừng' : 'Bật lại'}</Button>
      </li>)}</ul>}
   {query.data && query.data.totalPages > 1 && <Pagination current={page + 1} total={query.data.totalElements} pageSize={10} showSizeChanger={false} onChange={v => { toggle.reset(); setPage(v - 1) }} />}
-  <Modal title="Tạo voucher" open={open} footer={null} width={640} onCancel={() => { if (!creating) setOpen(false) }} closable={!creating} keyboard={!creating} maskClosable={false} destroyOnHidden>
+  <Modal title="Tạo voucher" open={open} footer={null} width={640} onCancel={() => { if (!creating) setOpen(false) }} closable={!creating} keyboard={!creating} mask={{ closable: false }} destroyOnHidden>
    {open && <VoucherForm hotelId={hotelId} onBusy={setCreating} onDone={() => { setOpen(false); setPage(0) }} />}</Modal>
  </section>
 }

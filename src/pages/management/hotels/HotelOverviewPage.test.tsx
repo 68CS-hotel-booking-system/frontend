@@ -18,6 +18,7 @@ vi.mock('@/features/bookings', () => ({
 
 vi.mock('@/features/finance', () => ({
   HotelContractNotice: () => <div data-testid="contract-notice" />,
+  useFinanceDashboard: () => ({ query: { data: undefined }, canView: true, isAdmin: false }),
 }))
 
 vi.mock('@/features/hotel-review-requests', () => ({

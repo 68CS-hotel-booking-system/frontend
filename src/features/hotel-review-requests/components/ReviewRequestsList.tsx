@@ -30,7 +30,7 @@ export function ReviewRequestsList({
           dataSource={rows}
           rowKey="id"
           pagination={false}
-          scroll={{ x: 740 }}
+          scroll={{ x: 'max-content' }}
           onRow={(record) => ({
             onClick: () => onOpen(record.id),
             className: 'cursor-pointer',
@@ -65,7 +65,7 @@ export function ReviewRequestsList({
             {
               title: 'Thời gian gửi',
               dataIndex: 'submittedAt',
-              width: 170,
+              width: 155,
               render: (value: string) => (
                 <span className="text-xs text-[#344a44] tabular-nums whitespace-nowrap">
                   {reviewDate(value)}
@@ -75,7 +75,7 @@ export function ReviewRequestsList({
             {
               title: 'Thời gian duyệt',
               dataIndex: 'reviewedAt',
-              width: 170,
+              width: 155,
               render: (value: string | null) => (
                 <span className="text-xs text-[#5f736e] tabular-nums whitespace-nowrap">
                   {value ? reviewDate(value) : 'Chưa xét duyệt'}
@@ -85,13 +85,14 @@ export function ReviewRequestsList({
             {
               title: 'Trạng thái',
               key: 'status',
-              width: 130,
+              width: 120,
               render: (_, row) => <ReviewStatusTag status={row.status} />,
             },
             {
               title: 'Thao tác',
               key: 'action',
-              width: 135,
+              width: 125,
+              fixed: 'right',
               align: 'right',
               render: (_, row) => (
                 <Button

@@ -43,7 +43,7 @@ function RefundQueue({ management }: { management: boolean }) {
       <p className="muted" aria-live="polite">{query.data ? `${query.data.totalElements} yêu cầu hoàn tiền` : 'Đang tải yêu cầu hoàn tiền…'}</p>
       <p className="refund-mobile-hint">Vuốt ngang để xem đầy đủ thông tin.</p>
       {query.isError ? <ErrorState error={query.error} onRetry={() => void query.refetch()} /> : <Table<Refund> rowKey="id" loading={query.isPending} dataSource={query.data?.content ?? []}
-        scroll={{ x: 780 }} locale={{ emptyText: 'Chưa có yêu cầu hoàn tiền phù hợp.' }}
+        scroll={query.data?.content?.length ? { x: 780 } : undefined} locale={{ emptyText: 'Chưa có yêu cầu hoàn tiền phù hợp.' }}
         pagination={{ current: page + 1, pageSize: 10, total: query.data?.totalElements ?? 0, showSizeChanger: false, onChange: value => setPage(value - 1) }} columns={[
           { title: 'Đơn / Khách sạn', width: 230, render: (_, row) => <><button className="refund-link" type="button" onClick={() => setSelected(row.id)}>{row.bookingCode}</button><div>{row.hotelName}</div></> },
           { title: 'Số tiền hoàn', width: 160, align: 'right', render: (_, row) => <strong className="refund-money">{checkoutMoney(row.amount, row.currency)}</strong> },

@@ -31,40 +31,40 @@ export function HotelPricingPage() {
         description="Điều chỉnh giá phòng theo ngày lưu trú, theo dõi tồn kho và quản lý lịch chặn phòng."
       />
 
-      <div
-        role="tablist"
-        aria-label="Khu vực Giá và Tồn kho"
-        className="flex flex-wrap items-center gap-2"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'rates'}
-          onClick={() => switchTab('rates')}
-          style={{ color: activeTab === 'rates' ? '#ffffff' : '#354c47' }}
-          className={`px-4 py-2 rounded-full text-xs cursor-pointer border ${
-            activeTab === 'rates'
-              ? 'bg-[#0b5f53] border-[#0b5f53] font-semibold'
-              : 'bg-white border-[#dce7e3] font-medium hover:border-[#0b5f53]/50'
-          }`}
+      <div className="border-b border-[#dce7e3]">
+        <div
+          role="tablist"
+          aria-label="Khu vực Giá và Tồn kho"
+          className="flex items-center gap-6"
         >
-          Lịch giá theo ngày
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'rates'}
+            onClick={() => switchTab('rates')}
+            className={`pb-2.5 text-sm border-0 border-b-2 bg-transparent cursor-pointer whitespace-nowrap ${
+              activeTab === 'rates'
+                ? 'border-[#0b5f53] text-[#0b5f53] font-semibold'
+                : 'border-transparent text-[#556b66] hover:text-[#13221f] font-medium'
+            }`}
+          >
+            Lịch giá theo ngày
+          </button>
 
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'inventory'}
-          onClick={() => switchTab('inventory')}
-          style={{ color: activeTab === 'inventory' ? '#ffffff' : '#354c47' }}
-          className={`px-4 py-2 rounded-full text-xs cursor-pointer border ${
-            activeTab === 'inventory'
-              ? 'bg-[#0b5f53] border-[#0b5f53] font-semibold'
-              : 'bg-white border-[#dce7e3] font-medium hover:border-[#0b5f53]/50'
-          }`}
-        >
-          Tồn kho &amp; Lịch phòng
-        </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'inventory'}
+            onClick={() => switchTab('inventory')}
+            className={`pb-2.5 text-sm border-0 border-b-2 bg-transparent cursor-pointer whitespace-nowrap ${
+              activeTab === 'inventory'
+                ? 'border-[#0b5f53] text-[#0b5f53] font-semibold'
+                : 'border-transparent text-[#556b66] hover:text-[#13221f] font-medium'
+            }`}
+          >
+            Tồn kho &amp; Lịch phòng
+          </button>
+        </div>
       </div>
 
       {activeTab === 'rates' ? (

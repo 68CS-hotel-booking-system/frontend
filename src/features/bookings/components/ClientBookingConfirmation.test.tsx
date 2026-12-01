@@ -24,23 +24,27 @@ function renderConfirmation(status: string, actualHotelId = hotelId, expiresAt =
   </MemoryRouter></QueryClientProvider>)
 }
 
-it('lets the customer pay a pending booking from the confirmation page', () => {
+it('lets the customer pay or cancel an active pending booking from the confirmation page', () => {
   const markup = renderConfirmation('PENDING_PAYMENT')
   expect(markup).toContain('aria-label="VNPay"')
   expect(markup).toContain('Đang lấy mã QR từ VNPay')
   expect(markup).not.toContain('Hiện mã QR')
   expect(markup).toContain('Hoàn tất thanh toán')
+  expect(markup).toContain('Hủy đặt phòng')
 })
 
-it('closes both payment options when the hold expires before the booking status updates', () => {
+it('closes payment and cancel options when the hold expires before the booking status updates', () => {
   const markup = renderConfirmation('PENDING_PAYMENT', hotelId, '2000-01-01T00:00:00Z')
   expect(markup).toContain('00:00')
   expect(markup).not.toContain('Hiện mã QR')
   expect(markup).not.toContain('aria-label="VNPay"')
+  expect(markup).not.toContain('Hủy đặt phòng')
 })
 
-it.each(['CONFIRMED', 'CANCELLED', 'EXPIRED'])('does not offer payment for a %s booking', status => {
-  expect(renderConfirmation(status)).not.toContain('aria-label="VNPay"')
+it.each(['CONFIRMED', 'CANCELLED', 'EXPIRED'])('does not offer payment or pending cancellation for a %s booking', status => {
+  const markup = renderConfirmation(status)
+  expect(markup).not.toContain('aria-label="VNPay"')
+  expect(markup).not.toContain('Hủy đặt phòng')
 })
 
 it('does not offer payment when the booking belongs to another hotel', () => {

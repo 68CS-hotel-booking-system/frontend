@@ -17,7 +17,14 @@ export function HotelPoliciesForm({ hotel }: { hotel: ManagementHotelDetail }) {
   const { control, reset, handleSubmit, setError, formState: { errors, isDirty } } = useForm<z.infer<typeof schema>>({ resolver: zodResolver(schema), defaultValues: { checkInTime: hotel.checkInTime.slice(0, 5), checkOutTime: hotel.checkOutTime.slice(0, 5) } })
   useEffect(() => { reset({ checkInTime: hotel.checkInTime.slice(0, 5), checkOutTime: hotel.checkOutTime.slice(0, 5) }) }, [hotel.checkInTime, hotel.checkOutTime, reset])
   return <div className="surface-card space-y-5">
-    <form className="space-y-4" onSubmit={handleSubmit(async (values) => {
+    <form
+      className="space-y-4"
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && (event.target as HTMLElement).closest('.ant-picker')) {
+          event.preventDefault()
+        }
+      }}
+      onSubmit={handleSubmit(async (values) => {
       if (mutation.isPending) return
       try { await mutation.mutateAsync(buildHotelPatch(hotel, values)); reset(values); void message.success('Đã lưu giờ nhận/trả phòng.') }
       catch (error) { applyApiFieldErrors(error, setError); setError('root', { message: errorMessage(error) }) }

@@ -9,6 +9,14 @@ const auth = vi.hoisted(() => ({
   isAdmin: true, isOwner: false, isChecking: false, isAuthorized: true,
 }))
 vi.mock('@/features/auth', () => ({ useCurrentUser: () => auth }))
+vi.mock('@/features/users', () => ({
+  useHotelOwnerLookup: () => ({
+    owners: [{ id: '33333333-3333-4333-8333-333333333333', fullName: 'Chủ KS Demo', email: 'owner@example.test' }],
+    isPending: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
+}))
 
 describe('CreateHotelForm component' , () => {
   it('renders all backend-required fields, photo gallery section, and excludes unsupported fields', () => {
@@ -46,7 +54,8 @@ describe('CreateHotelForm component' , () => {
     expect(markup).toContain('Giờ nhận phòng (Check-in)')
     expect(markup).toContain('Giờ trả phòng (Check-out)')
 
-    expect(markup).toContain('Chủ sở hữu (Owner User ID)')
+    expect(markup).toContain('Chủ sở hữu (HOTEL_OWNER)')
+    expect(markup).toContain('-- Chọn tài khoản chủ khách sạn --')
     expect(markup).toContain('HOTEL_OWNER')
     expect(markup).not.toContain('dữ liệu mẫu')
 
