@@ -215,6 +215,7 @@ function CustomerTripCard({ booking, now, CoverImage, onDetails, onCancel, onRev
           <p className="tr-price-note">Tổng tiền đặt phòng</p>
           {pending && booking.expiresAt && <p className="tr-deadline"><ClockCircleOutlined />Thanh toán trước {tripDateTime.format(new Date(booking.expiresAt))}</p>}
           <div className="tr-buttons">
+            {pending && <Link className="tr-pay-link" to={`/stays/${booking.hotelId}/booking/${booking.id}`}>Tiếp tục thanh toán</Link>}
             <Button onClick={onDetails}>Xem chi tiết</Button>
             {booking.status === 'CHECKED_OUT' && <Button onClick={onReview}>Đánh giá kỳ nghỉ</Button>}
             {(pending || booking.status === 'CONFIRMED') && <button disabled={cancelling} className="tr-link is-danger" type="button" onClick={onCancel}>Hủy đặt phòng</button>}

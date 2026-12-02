@@ -61,6 +61,8 @@ it('renders backend booking data without payment buttons in a customer trip card
   expect(html).toContain('Sắp tới<span class="tr-count">1</span>')
   expect(html).toContain('Đã hủy<span class="tr-count">0</span>')
   expect(html).not.toContain('Thanh toán qua VNPay')
+  expect(html).toContain('Tiếp tục thanh toán')
+  expect(html).toContain(`href="/stays/${hotelId}/booking/${booking.id}"`)
   expect(html).toContain('Hủy đặt phòng')
   expect(html).toContain(`href="/stays/${hotelId}"`)
 })
@@ -83,6 +85,7 @@ it('renders cancelled and expired bookings in the cancelled tab as Đã hủy wi
   expect(cardsHtml).toContain('Theo dõi hoàn tiền')
   expect(cardsHtml).not.toContain('Hết hạn')
   expect(cardsHtml).not.toContain('Thanh toán qua VNPay')
+  expect(cardsHtml).not.toContain('Tiếp tục thanh toán')
   expect(cardsHtml).not.toContain('Hủy đặt phòng')
 })
 
@@ -106,6 +109,7 @@ it('moves pending bookings past expiresAt out of upcoming into the cancelled tab
   expect(cardsHtml).not.toContain('Chờ thanh toán')
   expect(cardsHtml).not.toContain('Thanh toán trước')
   expect(cardsHtml).not.toContain('Thanh toán qua VNPay')
+  expect(cardsHtml).not.toContain('Tiếp tục thanh toán')
   expect(cardsHtml).not.toContain('Hủy đặt phòng')
 })
 
@@ -119,6 +123,7 @@ it('offers a server policy check for confirmed bookings without offering payment
   const { html } = renderTrips([{ ...booking, status: 'CONFIRMED' }])
   expect(html).toContain('Hủy đặt phòng')
   expect(html).not.toContain('Thanh toán qua VNPay')
+  expect(html).not.toContain('Tiếp tục thanh toán')
   expect(html).toContain('Xem chi tiết')
 })
 

@@ -4,6 +4,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert } from 'antd'
 import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
+import {
+  cancellationPolicyLabel,
+  computePolicyDeadlines,
+  describeHotelCancellationPolicy,
+  formatVnDateTime,
+  type CancellationPolicyConfig,
+} from '@/shared/lib/cancellation-policy'
 import { bookerFormSchema, type BookerForm } from '../api/booking-api'
 import { checkoutContacts, checkoutDetailHref, checkoutDate, checkoutMoney, type CheckoutSelection } from '../model/client-checkout'
 import { useClientCheckout } from '../hooks/use-client-checkout'
@@ -20,12 +27,15 @@ interface Props {
   coverUrl?: string
   checkInTime: string
   checkOutTime: string
+  cancellationPolicy?: Partial<CancellationPolicyConfig>
   initialPrice?: { totalAmount: number; currency: string }
 }
-export function ClientBookingCheckout({ selection, user, hotelName, roomName, coverUrl, checkInTime, checkOutTime, initialPrice }: Props) {
+export function ClientBookingCheckout({ selection, user, hotelName, roomName, coverUrl, checkInTime, checkOutTime, cancellationPolicy, initialPrice }: Props) {
   const flow = useClientCheckout(selection, user.id, initialPrice)
   const [changeGuest, setChangeGuest] = useState(false)
   const [failedCover, setFailedCover] = useState<string>()
+  const [now] = useState(Date.now)
+  const policyDeadlines = computePolicyDeadlines(cancellationPolicy, selection.stay.checkIn, checkInTime, now)
   const profile = { fullName: user.fullName, email: user.email, phone: user.phone ?? '' }
   const form = useForm<BookerForm>({ resolver: zodResolver(bookerFormSchema), values: profile, resetOptions: { keepDirtyValues: true } })
   void form.formState.dirtyFields
@@ -99,7 +109,18 @@ export function ClientBookingCheckout({ selection, user, hotelName, roomName, co
         <dl>
           <div><dt>Nhận phòng</dt><dd>Từ {checkInTime.slice(0, 5)}</dd></div>
           <div><dt>Trả phòng</dt><dd>Trước {checkOutTime.slice(0, 5)}</dd></div>
+          <div><dt>Chính sách hủy</dt><dd>{cancellationPolicyLabel(policyDeadlines.config.cancellationPolicy)} — {describeHotelCancellationPolicy(policyDeadlines.config)}</dd></div>
+          {policyDeadlines.freeUntilMs !== null && (
+            <div><dt>Hạn hủy miễn phí 100%</dt><dd>Trước {formatVnDateTime(policyDeadlines.freeUntilMs)}</dd></div>
+          )}
+          {policyDeadlines.partialUntilMs !== null && (
+            <div><dt>Hạn hoàn {policyDeadlines.config.partialRefundPercent}%</dt><dd>Trước {formatVnDateTime(policyDeadlines.partialUntilMs)}</dd></div>
+          )}
+          <div><dt>Hoàn tiền</dt><dd>Hoàn về tài khoản/thẻ VNPay đã thanh toán ban đầu</dd></div>
         </dl>
+        {policyDeadlines.config.cancellationPolicy !== 'NON_REFUNDABLE' && policyDeadlines.isPastFreeWindow && (
+          <Alert type="warning" showIcon title="Đặt sát giờ nhận phòng" description="Đơn này đã qua mốc hủy miễn phí 100%; nếu hủy sau khi thanh toán sẽ áp dụng mức hoàn theo mốc còn lại (hoặc 0%)." />
+        )}
       </section>
     </form>
     <aside id="checkout-price-details" className="checkout-stay-summary" aria-label="Tóm tắt đặt phòng" tabIndex={-1}>

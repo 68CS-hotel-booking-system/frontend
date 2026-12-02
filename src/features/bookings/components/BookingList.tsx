@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import {
   CalendarOutlined,
   EyeOutlined,
@@ -351,7 +352,14 @@ export function BookingList({ hotelId }: { hotelId?: string }) {
 export function BookingDetailsDrawer({ selectedId, onClose, hotelId }: { selectedId?: string; onClose: () => void; hotelId?: string }) {
   const detail = useBooking(selectedId, hotelId)
   return (
-    <Drawer title="Chi tiết đặt phòng" open={Boolean(selectedId)} onClose={onClose} size="min(736px, 100vw)" destroyOnHidden>
+    <Drawer
+      title="Chi tiết đặt phòng"
+      open={Boolean(selectedId)}
+      onClose={onClose}
+      size="min(736px, 100vw)"
+      destroyOnHidden
+      styles={{ wrapper: { background: '#ffffff' }, header: { background: '#ffffff' }, body: { background: '#ffffff' } }}
+    >
       {detail.isPending ? (
         <PageLoading />
       ) : detail.isError ? (
@@ -381,9 +389,8 @@ function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?
   const isCustomerCancelled =
     !hotelId && (booking.status === 'CANCELLED' || booking.status === 'EXPIRED' || expiredHold)
   const displayStatus = isCustomerCancelled ? 'CANCELLED' : booking.status
-  const showPaymentDeadline = hotelId
-    ? true
-    : booking.status === 'PENDING_PAYMENT' && !expiredHold && Boolean(booking.expiresAt)
+  const showPaymentDeadline =
+    booking.status === 'PENDING_PAYMENT' && !expiredHold && Boolean(booking.expiresAt)
 
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
@@ -424,7 +431,48 @@ function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?
           <div className="text-[#344a44] tabular-nums">{booking.guest.phone}</div>
           {showPaymentDeadline && (
             <div className="text-[#5f736e] tabular-nums">
-              Hạn thanh toán: {booking.expiresAt ? new Date(booking.expiresAt).toLocaleString('vi-VN') : 'Không có'}
+              Hạn thanh toán: {booking.expiresAt ? new Date(booking.expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Không có'}
+            </div>
+          )}
+          {!hotelId && booking.status === 'PENDING_PAYMENT' && !expiredHold && (
+            <div className="pt-1">
+              <Link
+                to={`/stays/${booking.hotelId}/booking/${booking.id}`}
+                className="inline-flex items-center justify-center rounded-lg bg-[#ff385c] hover:bg-[#e31c5f] px-4 py-2 text-xs font-semibold text-white no-underline"
+              >
+                Tiếp tục thanh toán
+              </Link>
+            </div>
+          )}
+          {booking.cancellationPolicy && (
+            <div className="space-y-0.5 text-[#5f736e] tabular-nums">
+              <div>
+                Chính sách hủy:{' '}
+                {booking.cancellationPolicy === 'MODERATE'
+                  ? `Hoàn theo bậc (${booking.partialRefundPercent ?? 50}%)`
+                  : booking.cancellationPolicy === 'NON_REFUNDABLE'
+                    ? 'Không hoàn tiền'
+                    : 'Linh hoạt'}
+              </div>
+              {booking.freeCancellationUntil && (
+                <div>
+                  Hủy miễn phí 100% trước:{' '}
+                  {new Date(booking.freeCancellationUntil).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+                </div>
+              )}
+              {booking.cancellationPolicy === 'MODERATE' && booking.partialRefundUntil && (
+                <div>
+                  Hoàn {booking.partialRefundPercent ?? 50}% trước:{' '}
+                  {new Date(booking.partialRefundUntil).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+                </div>
+              )}
+              {booking.status === 'CANCELLED' &&
+                (booking.cancellationFeeAmount !== undefined || booking.refundAmount !== undefined) && (
+                  <div className="font-medium text-[#12211d]">
+                    Phí hủy: {amount(booking.cancellationFeeAmount ?? 0, booking.currency)} · Hoàn tiền:{' '}
+                    {amount(booking.refundAmount ?? 0, booking.currency)}
+                  </div>
+                )}
             </div>
           )}
         </div>
@@ -437,7 +485,7 @@ function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?
           rowKey="id"
           pagination={false}
           size="small"
-          scroll={{ x: 450 }}
+          scroll={{ x: 'max-content' }}
           columns={[
             { title: 'Hạng phòng', dataIndex: 'roomTypeName' },
             { title: 'Số phòng', dataIndex: 'quantity', align: 'center' },

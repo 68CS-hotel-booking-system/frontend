@@ -109,6 +109,10 @@ export interface UpdateHotelPayload {
   starRating?: number
   checkInTime?: string
   checkOutTime?: string
+  cancellationPolicy?: 'FLEXIBLE' | 'MODERATE' | 'NON_REFUNDABLE'
+  freeCancellationHours?: number
+  partialRefundHours?: number
+  partialRefundPercent?: number
 }
 
 export async function updateManagementHotel(hotelId: string, payload: UpdateHotelPayload, signal?: AbortSignal): Promise<ManagementHotelDetail> {

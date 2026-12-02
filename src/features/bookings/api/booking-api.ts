@@ -18,6 +18,12 @@ export const bookingSummarySchema = z.object({
 export const bookingDetailSchema = bookingSummarySchema.omit({ bookerName: true, guestName: true }).extend({
   booker: contactSchema, guest: contactSchema, items: z.array(itemSchema),
   roomSubtotalAmount: money, surchargeAmount: money, discountAmount: money,
+  cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'NON_REFUNDABLE']).optional(),
+  freeCancellationUntil: z.string().nullable().optional(),
+  partialRefundUntil: z.string().nullable().optional(),
+  partialRefundPercent: z.number().int().min(0).max(100).optional(),
+  cancellationFeeAmount: money.optional(),
+  refundAmount: money.optional(),
 })
 export function pageSchema<T extends z.ZodType>(item: T) {
   return z.object({ content: z.array(item), page: z.number().int().nonnegative(), size: z.number().int().positive(),
@@ -99,7 +105,13 @@ export function getBooking(bookingId: string, hotelId?: string, signal?: AbortSi
   return http.request(`${base}/${encodeURIComponent(bookingId)}`, { signal, schema: bookingDetailSchema })
 }
 export const cancellationQuoteSchema = z.object({ canCancel: z.boolean(), message: z.string(), expectedVersion: money,
-  refundAmount: money, currency: z.string(), cutoff: z.iso.datetime({ offset: true }) })
+  refundAmount: money, currency: z.string(), cutoff: z.iso.datetime({ offset: true }),
+  cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'NON_REFUNDABLE']).optional(),
+  refundPercent: z.number().int().min(0).max(100).optional(),
+  cancellationFeeAmount: money.optional(),
+  freeCancellationUntil: z.string().nullable().optional(),
+  partialRefundUntil: z.string().nullable().optional(),
+  refundChannel: z.string().nullable().optional() })
 export function getCancellationQuote(bookingId: string, signal?: AbortSignal) {
   return http.request(`/bookings/${encodeURIComponent(bookingId)}/cancellation`, { signal, schema: cancellationQuoteSchema })
 }

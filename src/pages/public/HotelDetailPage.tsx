@@ -6,6 +6,7 @@ import { checkoutHref } from '@/features/bookings'
 import { PublicGuestReviews } from '@/features/guest-reviews'
 import { PublicRoomTypePhotos } from '@/features/rooms'
 import { AuthModal, useSession } from '@/features/auth'
+import { cancellationPolicyLabel, describeHotelCancellationPolicy } from '@/shared/lib/cancellation-policy'
 import { ClientGuestPicker, ClientStayDatePicker, ClientHotelGallery, HotelDetailActions, HotelDetailIcon, HotelAmenityIcon, useStayQuote, type StayParams } from '@/features/discovery'
 import '@/shared/styles/hotel-stay-detail.css'
 import '@/shared/styles/stay-detail-design.css'
@@ -171,6 +172,7 @@ export function HotelDetailPage() {
           <div className="policy-card">
             <div className="policy-item"><HotelDetailIcon name="checkIn" /><strong className="policy-title">Nhận phòng</strong><p className="policy-text">Từ {hotel.checkInTime.slice(0, 5)} mỗi ngày</p></div>
             <div className="policy-item"><HotelDetailIcon name="checkOut" /><strong className="policy-title">Trả phòng</strong><p className="policy-text">Trước {hotel.checkOutTime.slice(0, 5)}</p></div>
+            <div className="policy-item"><HotelDetailIcon name="checkOut" /><strong className="policy-title">Chính sách hủy · {cancellationPolicyLabel(hotel.cancellationPolicy)}</strong><p className="policy-text">{describeHotelCancellationPolicy(hotel)}</p></div>
           </div>
           <div className="map-block">
             <h3 className="sec-title">Vị trí &amp; chỉ dẫn di chuyển</h3>

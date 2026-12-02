@@ -33,6 +33,7 @@ export function BookingCheckoutPage() {
     coverUrl={cover.data?.url}
     checkInTime={detail.hotel.checkInTime}
     checkOutTime={detail.hotel.checkOutTime}
+    cancellationPolicy={detail.hotel}
     initialPrice={initialPrice}
   />
 }
