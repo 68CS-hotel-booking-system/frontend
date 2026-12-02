@@ -8,7 +8,12 @@ const timestamp = z.iso.datetime({ offset: true })
 export const refundSchema = z.object({ id: z.uuid(), paymentId: z.uuid(), bookingId: z.uuid(), bookingCode: z.string(), hotelId: z.uuid(), hotelName: z.string(),
   bookerName: z.string().nullable(), bookerEmail: z.string().nullable(), bookerPhone: z.string(), amount: count.positive(), currency: z.literal('VND'),
   reason: z.enum(['CUSTOMER_CANCELLATION', 'UNCONFIRMED_PAYMENT']), customerNote: z.string().nullable(), status: z.enum(refundStatuses),
-  settlementReference: z.string().nullable(), note: z.string().nullable(), createdAt: timestamp, updatedAt: timestamp, completedAt: timestamp.nullable(), version: count, canProcess: z.boolean(),
+  settlementReference: z.string().nullable(), note: z.string().nullable(),
+  refundChannel: z.string().nullable().optional(),
+  originalTransactionNo: z.string().nullable().optional(),
+  originalPaidAt: timestamp.nullable().optional(),
+  createdAt: timestamp, updatedAt: timestamp, completedAt: timestamp.nullable(), version: count, canProcess: z.boolean(),
+  canTriggerVnpayRefund: z.boolean().optional(),
   history: z.array(z.object({ id: z.uuid(), fromStatus: z.enum(refundStatuses), toStatus: z.enum(refundStatuses), note: z.string(), settlementReference: z.string().nullable(), createdAt: timestamp, version: count })) })
 const pageSchema = z.object({ content: z.array(refundSchema), page: count, size: count, totalElements: count, totalPages: count, first: z.boolean(), last: z.boolean() })
 export type Refund = z.infer<typeof refundSchema>
@@ -30,4 +35,8 @@ export function getRefund(management: boolean, id: string, signal?: AbortSignal)
 }
 export function processRefund(id: string, values: RefundActionValues, expectedVersion: number) {
   return http.request(`/admin/refunds/${encodeURIComponent(id)}/actions`, { method: 'POST', body: { ...refundActionSchema.parse(values), expectedVersion: count.parse(expectedVersion) }, schema: refundSchema })
+}
+export function triggerVnpayRefund(id: string, note: string, expectedVersion: number) {
+  const cleanNote = note.trim() || 'Đã hoàn tiền về tài khoản/thẻ VNPay ban đầu.'
+  return http.request(`/admin/refunds/${encodeURIComponent(id)}/vnpay-refund`, { method: 'POST', body: { note: cleanNote, expectedVersion: count.parse(expectedVersion) }, schema: refundSchema })
 }

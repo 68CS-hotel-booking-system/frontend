@@ -10,6 +10,10 @@ export const hotelPatchSchema = z.object({
   latitude: z.number().min(-90).max(90).refine((value) => value === Number(value.toFixed(6)), 'Tối đa 6 chữ số thập phân.').optional(),
   longitude: z.number().min(-180).max(180).refine((value) => value === Number(value.toFixed(6)), 'Tối đa 6 chữ số thập phân.').optional(),
   starRating: z.number().int().min(1).max(5).optional(), checkInTime: time.optional(), checkOutTime: time.optional(),
+  cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'NON_REFUNDABLE']).optional(),
+  freeCancellationHours: z.number().int().min(0).max(720).optional(),
+  partialRefundHours: z.number().int().min(0).max(719).optional(),
+  partialRefundPercent: z.number().int().min(0).max(99).optional(),
 }).refine((value) => Object.keys(value).some((key) => key !== 'version'), 'Chưa có thông tin cần cập nhật.')
   .refine((value) => (value.latitude === undefined) === (value.longitude === undefined), { message: 'Cần nhập cả vĩ độ và kinh độ.', path: ['latitude'] })
 export type HotelPatch = z.infer<typeof hotelPatchSchema>
@@ -35,6 +39,18 @@ export function buildHotelPatch(original: ManagementHotelDetail, values: Record<
       ? String(normalized).slice(0, 5) === String(previous).slice(0, 5)
       : normalized === previous || (normalized === '' && previous == null)
     if (!equal) patch[field] = normalized
+  }
+  const policyFields = ['cancellationPolicy', 'freeCancellationHours', 'partialRefundHours', 'partialRefundPercent'] as const
+  const policyChanged = policyFields.some((field) => {
+    if (!(field in values)) return false
+    const defaults = { cancellationPolicy: 'FLEXIBLE', freeCancellationHours: 24, partialRefundHours: 0, partialRefundPercent: 0 }
+    const before = original[field] ?? defaults[field]
+    return values[field] !== before
+  })
+  if (policyChanged) {
+    for (const field of policyFields) {
+      if (values[field] !== undefined) patch[field] = values[field]
+    }
   }
   if (('latitude' in values && values.latitude !== original.latitude) || ('longitude' in values && values.longitude !== original.longitude)) {
     patch.latitude = values.latitude; patch.longitude = values.longitude

@@ -211,6 +211,7 @@ export function CatalogAmenitiesList({
               >
                 <Checkbox
                   id={`amenity-cb-${item.id}`}
+                  aria-label={item.name}
                   checked={isChecked}
                   disabled={isSaving}
                   onChange={(e) => handleToggle(item.id, e.target.checked)}

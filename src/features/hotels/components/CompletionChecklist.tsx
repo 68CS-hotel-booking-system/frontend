@@ -24,6 +24,7 @@ import { HotelStatusBadge } from './HotelStatusBadge'
 export interface CompletionChecklistProps {
   hotel: ManagementHotelDetail
   completion: HotelCompletionStatus
+  acceptingBookings?: boolean
   onRetry?: () => void
 }
 
@@ -36,7 +37,7 @@ interface ChecklistItemConfig {
   icon: typeof ProfileOutlined
 }
 
-export function CompletionChecklist({ hotel, completion, onRetry }: CompletionChecklistProps) {
+export function CompletionChecklist({ hotel, completion, acceptingBookings, onRetry }: CompletionChecklistProps) {
   const navigate = useNavigate()
   const { isAdmin } = useCurrentUser()
   const latestReview = useHotelReviewRequests(hotel.id, 0, 1)
@@ -230,9 +231,15 @@ export function CompletionChecklist({ hotel, completion, onRetry }: CompletionCh
             </span>
           )}
           {isActive && (
-            <span className="text-[#0b5f53] font-medium flex items-center gap-1.5">
-              <CheckCircleFilled /> Cơ sở lưu trú đang mở bán công khai trên StayHub.
-            </span>
+            acceptingBookings === false ? (
+              <span className="text-amber-700 font-medium flex items-center gap-1.5">
+                <ClockCircleOutlined /> Hồ sơ đã được duyệt, nhưng khách sạn chưa mở bán công khai do chưa có hợp đồng hoa hồng còn hiệu lực.
+              </span>
+            ) : (
+              <span className="text-[#0b5f53] font-medium flex items-center gap-1.5">
+                <CheckCircleFilled /> Cơ sở lưu trú đang mở bán công khai trên StayHub.
+              </span>
+            )
           )}
         </div>
 

@@ -72,6 +72,7 @@
     color: var(--fg);
     font: inherit;
     font-size: var(--text-sm);
+    line-height: 38px;
     cursor: pointer;
   }
   .tr-select:focus { outline: none; border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
@@ -155,12 +156,15 @@
   .tr-meta {
     margin-top: 6px;
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 2px 6px;
     font-size: var(--text-sm);
+    line-height: 1.45;
     color: var(--muted);
   }
   .tr-meta svg, .tr-place svg { color: var(--meta); flex: 0 0 auto; }
+  .tr-meta svg { margin-top: 3px; }
   .tr-place {
     margin-top: 10px;
     display: flex;
@@ -197,6 +201,22 @@
     gap: 8px;
   }
   .tr-buttons .ant-btn { min-height: 44px; padding: 0 var(--space-4); font-size: var(--text-sm); }
+  .tr-pay-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--accent, #ff385c);
+    color: #fff;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color var(--motion-fast) var(--ease-standard);
+  }
+  .tr-pay-link:hover { background: #e31c5f; color: #fff; }
+  .tr-pay-link:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
   .tr-link {
     align-self: center;
     margin-top: 2px;
@@ -272,7 +292,7 @@
       padding-top: var(--space-4);
     }
     .tr-buttons { flex-direction: row; flex-wrap: wrap; align-items: center; }
-    .tr-buttons .ant-btn { flex: 1 1 160px; }
+    .tr-buttons .ant-btn, .tr-buttons .tr-pay-link { flex: 1 1 160px; }
     .tr-link { margin-left: auto; }
   }
 
@@ -284,7 +304,7 @@
     .tr-price { font-size: var(--text-xl); }
     .tr-buttons { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
     .tr-buttons .ant-btn { width: auto; flex: 0 1 auto; min-height: 40px; padding: 0 14px; }
-    .tr-buttons .ant-btn-primary { flex: 1 1 100%; width: 100%; min-height: 44px; }
+    .tr-buttons .ant-btn-primary, .tr-buttons .tr-pay-link { flex: 1 1 100%; width: 100%; min-height: 44px; }
     .tr-link { align-self: center; margin-left: 0; text-align: left; padding: 6px 2px; }
     .tr-foot { padding: 12px var(--space-4); }
     .tr-tabs { width: 100%; overflow-x: auto; scrollbar-width: none; }

@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { Alert } from 'antd'
-import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
+import { useCallback, useContext, useState } from 'react'
+import { Alert, Button, Modal } from 'antd'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link, UNSAFE_DataRouterContext, useBlocker } from 'react-router'
 import { errorMessage } from '@/shared/api/api-error'
 import { PendingVnpayPayment } from '@/features/payments'
-import { getBooking } from '../api/booking-api'
+import { cancelCustomerBooking, getBooking } from '../api/booking-api'
+import { CancellationDialog } from './CancellationDialog'
 import { checkoutDate, checkoutMoney } from '../model/client-checkout'
 
 const statusLabels: Record<string, string> = {
@@ -32,6 +33,11 @@ type Props = {
 
 export function ClientBookingConfirmation({ hotelId, bookingId, customerId, coverUrl }: Props) {
   const [failedCover, setFailedCover] = useState<string>()
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [holdResolved, setHoldResolved] = useState(false)
+  const [now] = useState(Date.now)
+  const client = useQueryClient()
+  const handleHoldResolved = useCallback(() => setHoldResolved(true), [])
   const query = useQuery({
     queryKey: ['bookings', 'client-confirmation', customerId, bookingId],
     queryFn: ({ signal }) => getBooking(bookingId, undefined, signal),
@@ -51,6 +57,8 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
   </div>
 
   const pending = booking.status === 'PENDING_PAYMENT'
+  const deadlineMs = booking.expiresAt ? Date.parse(booking.expiresAt) : Number.POSITIVE_INFINITY
+  const activeHold = pending && !holdResolved && (!Number.isFinite(deadlineMs) || deadlineMs > now)
   const status = statusLabels[booking.status] ?? booking.status
   const roomNames = booking.items.map(item => item.roomTypeName).join(', ')
   const stay = `${checkoutDate(booking.checkIn)} – ${checkoutDate(booking.checkOut)} · ${booking.nights} đêm`
@@ -65,7 +73,14 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
     ['Hạn thanh toán', pending && booking.expiresAt ? dateTime.format(new Date(booking.expiresAt)) : null],
   ]
 
+  function handleCancelled() {
+    setHoldResolved(true)
+    void client.invalidateQueries({ queryKey: ['bookings'] })
+    void query.refetch()
+  }
+
   return <div className="pending-pay">
+    <PendingLeaveBlocker active={activeHold && !cancelOpen} bookingId={booking.id} onCancelled={handleCancelled} />
     <Link to="/my-bookings" className="pending-pay-back">← Đặt phòng của tôi</Link>
     <header className="pending-pay-heading">
       <p className="pending-pay-badge" data-status={booking.status}>{status}</p>
@@ -87,19 +102,79 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
           </dl>
         </section>
       </div>
-      {pending ? <PendingVnpayPayment
-        bookingId={booking.id}
-        expiresAt={booking.expiresAt}
-        amount={booking.totalAmount}
-        currency={booking.currency}
-        roomAmount={booking.roomSubtotalAmount}
-        surcharge={booking.surchargeAmount}
-        discount={booking.discountAmount}
-      /> : <aside className="pending-pay-card" aria-label="Tóm tắt đơn">
+      {pending ? <div className="pending-pay-side">
+        <PendingVnpayPayment
+          bookingId={booking.id}
+          expiresAt={booking.expiresAt}
+          amount={booking.totalAmount}
+          currency={booking.currency}
+          roomAmount={booking.roomSubtotalAmount}
+          surcharge={booking.surchargeAmount}
+          discount={booking.discountAmount}
+          onHoldResolved={handleHoldResolved}
+        />
+        {activeHold && (
+          <button type="button" className="pending-pay-secondary pending-pay-cancel" onClick={() => setCancelOpen(true)}>
+            Hủy đặt phòng
+          </button>
+        )}
+      </div> : <aside className="pending-pay-card" aria-label="Tóm tắt đơn">
         <dl className="pending-pay-cost"><div className="pending-pay-total"><dt>Tổng tiền đơn</dt>
           <dd>{checkoutMoney(booking.totalAmount, booking.currency)}</dd></div></dl>
         <Link to="/my-bookings" className="pending-pay-primary">Xem đơn đặt phòng của tôi</Link>
       </aside>}
     </div>
+    {cancelOpen && <CancellationDialog bookingId={booking.id} onClose={() => setCancelOpen(false)} onCancelled={handleCancelled} />}
   </div>
+}
+
+function PendingLeaveBlocker({ active, bookingId, onCancelled }: { active: boolean; bookingId: string; onCancelled: () => void }) {
+  const inDataRouter = Boolean(useContext(UNSAFE_DataRouterContext))
+  if (!inDataRouter) return null
+  return <DataRouterLeaveBlocker active={active} bookingId={bookingId} onCancelled={onCancelled} />
+}
+
+function DataRouterLeaveBlocker({ active, bookingId, onCancelled }: { active: boolean; bookingId: string; onCancelled: () => void }) {
+  const blocker = useBlocker(active)
+  const [leaving, setLeaving] = useState(false)
+  const [leaveError, setLeaveError] = useState<unknown>(null)
+
+  async function leaveAndCancel() {
+    if (leaving) return
+    setLeaving(true)
+    setLeaveError(null)
+    try {
+      await cancelCustomerBooking(bookingId)
+      blocker.proceed?.()
+      onCancelled()
+    } catch (error) {
+      setLeaveError(error)
+    } finally {
+      setLeaving(false)
+    }
+  }
+
+  if (blocker.state !== 'blocked') return null
+  return (
+    <Modal
+      open
+      title="Rời khỏi trang thanh toán?"
+      onCancel={() => { if (!leaving) { setLeaveError(null); blocker.reset?.() } }}
+      closable={!leaving}
+      mask={{ closable: false }}
+      footer={
+        <>
+          <Button disabled={leaving} onClick={() => { setLeaveError(null); blocker.reset?.() }}>
+            Ở lại thanh toán
+          </Button>
+          <Button danger type="primary" loading={leaving} onClick={() => void leaveAndCancel()}>
+            Rời trang &amp; Hủy giữ phòng
+          </Button>
+        </>
+      }
+    >
+      <p>Đơn đặt phòng đang giữ chỗ thanh toán. Nếu rời khỏi màn hình này, hệ thống sẽ hủy giữ phòng để nhả phòng trống.</p>
+      {Boolean(leaveError) && <Alert type="error" showIcon title="Chưa hủy được giữ phòng" description={errorMessage(leaveError)} />}
+    </Modal>
+  )
 }

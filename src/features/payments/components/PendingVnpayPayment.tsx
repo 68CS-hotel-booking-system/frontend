@@ -20,9 +20,10 @@ type Props = {
   roomAmount: number
   surcharge: number
   discount: number
+  onHoldResolved?: () => void
 }
 
-export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, roomAmount, surcharge, discount }: Props) {
+export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, roomAmount, surcharge, discount, onHoldResolved }: Props) {
   const requestedQr = useRef<string>(null)
   const [now, setNow] = useState(Date.now)
   const [lastPayment, setLastPayment] = useState<Payment>()
@@ -65,6 +66,10 @@ export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, ro
   useEffect(() => {
     if (confirmed) void client.invalidateQueries({ queryKey: ['bookings'] })
   }, [confirmed, client])
+
+  useEffect(() => {
+    if (paid || expired) onHoldResolved?.()
+  }, [expired, onHoldResolved, paid])
 
   const countdown = [Math.floor(seconds / 60), seconds % 60].map(value => String(value).padStart(2, '0')).join(':')
   const money = (value: number) => formatCurrencyAmount(value, currency)

@@ -128,3 +128,14 @@ it('does not turn unavailable related-resource data into zero rooms or a partial
   expect(markup).not.toContain('0 loại phòng')
   expect(markup).not.toContain('Hoàn thiện hồ sơ')
 })
+
+it('shows totalElements on the Tất cả quick chip even when paginated content has fewer items', () => {
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  qc.setQueryData(hotelManagementKeys.cities('api'), [])
+  qc.setQueryData(hotelManagementKeys.list('api', { page: 0, size: 12 }), {
+    content: mockHotels, page: 0, size: 12, totalElements: 15, totalPages: 2, first: true, last: false,
+  })
+  const markup = renderToStaticMarkup(<MemoryRouter><QueryClientProvider client={qc}><AntApp><HotelManagementListPage /></AntApp></QueryClientProvider></MemoryRouter>)
+  expect(markup).toContain('Tổng 15 khách sạn')
+  expect(markup).toContain('<span>Tất cả</span><span class="tabular-nums text-[11px] font-semibold text-[#d9f0ea]">15</span>')
+})

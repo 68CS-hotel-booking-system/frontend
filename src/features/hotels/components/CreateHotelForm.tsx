@@ -28,6 +28,7 @@ import {
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
 import { errorMessage } from '@/shared/api/api-error'
 import { useCurrentUser } from '@/features/auth'
+import { useHotelOwnerLookup } from '@/features/users'
 import { useCitiesQuery } from '../hooks/use-cities-query'
 import { useCreateAdminHotelMutation } from '../hooks/use-create-hotel-mutation'
 import { updateHotelGallery, uploadHotelMedia } from '../api/hotel-media-api'
@@ -68,6 +69,7 @@ export function CreateHotelForm({ onSuccess, onCancel, showHeader = true }: Crea
   const formId = useId()
   const { message } = AntApp.useApp()
   const { currentUser, isAdmin, isOwner, isChecking, isAuthorized } = useCurrentUser()
+  const ownerLookup = useHotelOwnerLookup(undefined, isAdmin)
   const citiesQuery = useCitiesQuery()
   const createMutation = useCreateAdminHotelMutation()
   const queryClient = useQueryClient()
@@ -97,7 +99,7 @@ export function CreateHotelForm({ onSuccess, onCancel, showHeader = true }: Crea
       name: '',
       slug: '',
       cityId: '',
-      ownerUserId: isOwner ? (currentUser?.id ?? '') : '',
+      ownerUserId: !isAdmin && isOwner ? (currentUser?.id ?? '') : '',
       address: '',
       contactPhone: '',
       contactEmail: '',
@@ -125,10 +127,10 @@ export function CreateHotelForm({ onSuccess, onCancel, showHeader = true }: Crea
 
   // A self-creating owner uses their real account; an admin assigns a real owner.
   useEffect(() => {
-    if (!currentOwnerUserId && isOwner && currentUser?.id) {
+    if (!currentOwnerUserId && !isAdmin && isOwner && currentUser?.id) {
       setValue('ownerUserId', currentUser.id, { shouldValidate: false })
     }
-  }, [currentUser, currentOwnerUserId, isOwner, setValue])
+  }, [currentUser, currentOwnerUserId, isAdmin, isOwner, setValue])
 
   const selectedCityName = useMemo(() => {
     return cities.find((c) => c.id === currentCityId)?.name
@@ -443,16 +445,38 @@ export function CreateHotelForm({ onSuccess, onCancel, showHeader = true }: Crea
             <div className="flex flex-col gap-4">
               {isAdmin && (
                 <div className="form-group">
-                  <label className="form-label" htmlFor={`${formId}-ownerUserId`}>Chủ sở hữu (Owner User ID) <span className="req">*</span></label>
-                  <input
-                    id={`${formId}-ownerUserId`}
-                    {...register('ownerUserId')}
-                    className={`form-input ${errors.ownerUserId ? 'is-error' : ''}`}
-                    placeholder="UUID tài khoản chủ khách sạn"
-                    disabled={isSubmitting || Boolean(createdHotelId)}
-                    aria-invalid={Boolean(errors.ownerUserId)}
+                  <label className="form-label" htmlFor={`${formId}-ownerUserId`}>Chủ sở hữu (HOTEL_OWNER) <span className="req">*</span></label>
+                  <Controller
+                    name="ownerUserId"
+                    control={control}
+                    render={({ field }) => (
+                      <Select
+                        id={`${formId}-ownerUserId`}
+                        value={field.value || undefined}
+                        onChange={(val) => field.onChange(val ?? '')}
+                        showSearch={{ optionFilterProp: 'label' }}
+                        allowClear
+                        placeholder="-- Chọn tài khoản chủ khách sạn --"
+                        className="w-full !h-11"
+                        loading={ownerLookup.isPending}
+                        disabled={isSubmitting || Boolean(createdHotelId)}
+                        status={errors.ownerUserId ? 'error' : undefined}
+                        aria-invalid={Boolean(errors.ownerUserId)}
+                        options={ownerLookup.owners.map((owner) => ({
+                          value: owner.id,
+                          label: `${owner.fullName} · ${owner.email}`,
+                        }))}
+                        notFoundContent="Không tìm thấy chủ sở hữu"
+                      />
+                    )}
                   />
-                  <span className="form-help">Nhập UUID tài khoản có vai trò HOTEL_OWNER, đang hoạt động và đã xác minh email.</span>
+                  {ownerLookup.isError && (
+                    <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-red-600 mt-1">
+                      <span>Chưa tải được danh sách chủ sở hữu.</span>
+                      <button type="button" className="secondary-btn" onClick={() => void ownerLookup.refetch()}>Thử tải lại</button>
+                    </div>
+                  )}
+                  <span className="form-help">Chọn tài khoản có vai trò HOTEL_OWNER, đang hoạt động và đã xác minh email.</span>
                   {errors.ownerUserId && <span className="form-field-error" role="alert">{errors.ownerUserId.message}</span>}
                 </div>
               )}

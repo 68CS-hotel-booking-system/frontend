@@ -6,6 +6,7 @@ import { checkoutHref } from '@/features/bookings'
 import { PublicGuestReviews } from '@/features/guest-reviews'
 import { PublicRoomTypePhotos } from '@/features/rooms'
 import { AuthModal, useSession } from '@/features/auth'
+import { cancellationPolicyLabel, describeHotelCancellationPolicy } from '@/shared/lib/cancellation-policy'
 import { ClientGuestPicker, ClientStayDatePicker, ClientHotelGallery, HotelDetailActions, HotelDetailIcon, HotelAmenityIcon, useStayQuote, type StayParams } from '@/features/discovery'
 import '@/shared/styles/hotel-stay-detail.css'
 import '@/shared/styles/stay-detail-design.css'
@@ -171,6 +172,7 @@ export function HotelDetailPage() {
           <div className="policy-card">
             <div className="policy-item"><HotelDetailIcon name="checkIn" /><strong className="policy-title">Nhận phòng</strong><p className="policy-text">Từ {hotel.checkInTime.slice(0, 5)} mỗi ngày</p></div>
             <div className="policy-item"><HotelDetailIcon name="checkOut" /><strong className="policy-title">Trả phòng</strong><p className="policy-text">Trước {hotel.checkOutTime.slice(0, 5)}</p></div>
+            <div className="policy-item"><HotelDetailIcon name="checkOut" /><strong className="policy-title">Chính sách hủy · {cancellationPolicyLabel(hotel.cancellationPolicy)}</strong><p className="policy-text">{describeHotelCancellationPolicy(hotel)}</p></div>
           </div>
           <div className="map-block">
             <h3 className="sec-title">Vị trí &amp; chỉ dẫn di chuyển</h3>
@@ -222,7 +224,7 @@ export function HotelDetailPage() {
     </div>
     <div className="stay-booking-spacer" aria-hidden="true" />
     <div className="mobile-bar">
-      <div className="mobile-bar-price"><strong>{currentQuote ? money(currentQuote.totalAmount, currentQuote.currency) : 'Chọn ngày lưu trú'}</strong></div>
+      <div className="mobile-bar-price"><strong>{currentQuote ? money(currentQuote.totalAmount, currentQuote.currency) : valid ? `${nights} đêm · Chọn hạng phòng` : 'Chọn ngày lưu trú'}</strong></div>
       <button type="button" aria-expanded={bookingOpen} aria-controls="stay-booking" onClick={event => openBooking(event.currentTarget)}>Đặt phòng</button>
     </div>
     {bookingOpen && <div className="booking-scrim" aria-hidden="true" onClick={closeBooking} />}

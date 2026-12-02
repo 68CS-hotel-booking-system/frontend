@@ -162,7 +162,7 @@ export function HotelManagementListPage() {
   }
 
   const quickChips: Array<{ value: HotelStatus | 'ALL'; label: string; count: number }> = [
-    { value: 'ALL', label: 'Tất cả', count: rawHotels.length },
+    { value: 'ALL', label: 'Tất cả', count: totalElements },
     { value: 'ACTIVE', label: 'Đang hoạt động', count: statusCounts.ACTIVE },
     { value: 'PENDING_APPROVAL', label: 'Chờ duyệt', count: statusCounts.PENDING_APPROVAL },
     { value: 'DRAFT', label: 'Bản nháp', count: statusCounts.DRAFT },

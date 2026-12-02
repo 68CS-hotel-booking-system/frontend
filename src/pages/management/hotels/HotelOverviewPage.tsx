@@ -18,7 +18,7 @@ import { Button } from 'antd'
 import { useNavigate } from 'react-router'
 import { useCurrentUser } from '@/features/auth'
 import { useBookings } from '@/features/bookings'
-import { HotelContractNotice } from '@/features/finance'
+import { HotelContractNotice, useFinanceDashboard } from '@/features/finance'
 import { HotelReviewResultPanel } from '@/features/hotel-review-requests'
 import {
   CompletionChecklist,
@@ -35,9 +35,12 @@ export function HotelOverviewPage() {
   const navigate = useNavigate()
   const { isAdmin } = useCurrentUser()
   const { canEditProfile } = useHotelProfileAccess(hotel)
+  const finance = useFinanceDashboard()
   const bookingsQuery = useBookings({ page: 0, size: 1 }, hotelId)
 
   if (!hotel) return null
+
+  const contractSummary = finance.query.data?.hotels.find((item) => item.hotelId === hotelId)
 
   const missingCount = CHECKLIST_KEYS.filter(
     (key) => !completion.sections[key] && !completion.resourceStates?.[key as keyof typeof completion.resourceStates],
@@ -312,7 +315,12 @@ export function HotelOverviewPage() {
             </div>
           </section>
 
-          <CompletionChecklist hotel={hotel} completion={completion} onRetry={refetch} />
+          <CompletionChecklist
+            hotel={hotel}
+            completion={completion}
+            acceptingBookings={contractSummary?.acceptingBookings}
+            onRetry={refetch}
+          />
         </div>
 
         {/* Right Operational Sidebar */}

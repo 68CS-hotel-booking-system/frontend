@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import {
   CalendarOutlined,
   EyeOutlined,
@@ -8,7 +9,6 @@ import {
   UserOutlined,
 } from '@ant-design/icons'
 import { Alert, Button, Drawer, Empty, Input, Pagination, Select, Space, Table } from 'antd'
-import { PaymentButton } from '@/features/payments'
 import { ComplaintForm } from '@/features/complaints'
 import { BookingGuestReview } from '@/features/guest-reviews'
 import { ErrorState } from '@/shared/ui/ErrorState'
@@ -352,7 +352,14 @@ export function BookingList({ hotelId }: { hotelId?: string }) {
 export function BookingDetailsDrawer({ selectedId, onClose, hotelId }: { selectedId?: string; onClose: () => void; hotelId?: string }) {
   const detail = useBooking(selectedId, hotelId)
   return (
-    <Drawer title="Chi tiết đặt phòng" open={Boolean(selectedId)} onClose={onClose} size="min(736px, 100vw)" destroyOnHidden>
+    <Drawer
+      title="Chi tiết đặt phòng"
+      open={Boolean(selectedId)}
+      onClose={onClose}
+      size="min(736px, 100vw)"
+      destroyOnHidden
+      styles={{ wrapper: { background: '#ffffff' }, header: { background: '#ffffff' }, body: { background: '#ffffff' } }}
+    >
       {detail.isPending ? (
         <PageLoading />
       ) : detail.isError ? (
@@ -365,6 +372,26 @@ export function BookingDetailsDrawer({ selectedId, onClose, hotelId }: { selecte
 }
 
 function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?: string }) {
+  const [now, setNow] = useState(Date.now)
+  const expiresAtMs = booking.expiresAt ? Date.parse(booking.expiresAt) : Number.NaN
+  const hasPendingDeadline = booking.status === 'PENDING_PAYMENT' && Number.isFinite(expiresAtMs)
+  const expiredHold = hasPendingDeadline && expiresAtMs <= now
+
+  useEffect(() => {
+    if (hotelId || !hasPendingDeadline || expiredHold) return
+    const timer = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.max(0, Math.min(expiresAtMs - Date.now(), 2_147_483_647)),
+    )
+    return () => window.clearTimeout(timer)
+  }, [hotelId, hasPendingDeadline, expiredHold, expiresAtMs])
+
+  const isCustomerCancelled =
+    !hotelId && (booking.status === 'CANCELLED' || booking.status === 'EXPIRED' || expiredHold)
+  const displayStatus = isCustomerCancelled ? 'CANCELLED' : booking.status
+  const showPaymentDeadline =
+    booking.status === 'PENDING_PAYMENT' && !expiredHold && Boolean(booking.expiresAt)
+
   return (
     <Space orientation="vertical" size="large" style={{ width: '100%' }}>
       {/* Summary Header Card */}
@@ -372,7 +399,7 @@ function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-base font-bold text-[#12211d]">{booking.bookingCode}</span>
-            <BookingStatusPill status={booking.status} />
+            <BookingStatusPill status={displayStatus} />
           </div>
           <div className="text-xs text-[#5f736e] flex items-center gap-1.5 tabular-nums">
             <CalendarOutlined className="text-[#0b5f53]" />
@@ -402,9 +429,52 @@ function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?
           <div className="text-[11px] font-bold text-[#5f736e] uppercase tracking-wider">Người nhận phòng &amp; Thanh toán</div>
           <div className="text-sm font-semibold text-[#12211d]">{booking.guest.fullName || 'Chưa có tên'}</div>
           <div className="text-[#344a44] tabular-nums">{booking.guest.phone}</div>
-          <div className="text-[#5f736e] tabular-nums">
-            Hạn thanh toán: {booking.expiresAt ? new Date(booking.expiresAt).toLocaleString('vi-VN') : 'Không có'}
-          </div>
+          {showPaymentDeadline && (
+            <div className="text-[#5f736e] tabular-nums">
+              Hạn thanh toán: {booking.expiresAt ? new Date(booking.expiresAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : 'Không có'}
+            </div>
+          )}
+          {!hotelId && booking.status === 'PENDING_PAYMENT' && !expiredHold && (
+            <div className="pt-1">
+              <Link
+                to={`/stays/${booking.hotelId}/booking/${booking.id}`}
+                className="inline-flex items-center justify-center rounded-lg bg-[#ff385c] hover:bg-[#e31c5f] px-4 py-2 text-xs font-semibold text-white no-underline"
+              >
+                Tiếp tục thanh toán
+              </Link>
+            </div>
+          )}
+          {booking.cancellationPolicy && (
+            <div className="space-y-0.5 text-[#5f736e] tabular-nums">
+              <div>
+                Chính sách hủy:{' '}
+                {booking.cancellationPolicy === 'MODERATE'
+                  ? `Hoàn theo bậc (${booking.partialRefundPercent ?? 50}%)`
+                  : booking.cancellationPolicy === 'NON_REFUNDABLE'
+                    ? 'Không hoàn tiền'
+                    : 'Linh hoạt'}
+              </div>
+              {booking.freeCancellationUntil && (
+                <div>
+                  Hủy miễn phí 100% trước:{' '}
+                  {new Date(booking.freeCancellationUntil).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+                </div>
+              )}
+              {booking.cancellationPolicy === 'MODERATE' && booking.partialRefundUntil && (
+                <div>
+                  Hoàn {booking.partialRefundPercent ?? 50}% trước:{' '}
+                  {new Date(booking.partialRefundUntil).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+                </div>
+              )}
+              {booking.status === 'CANCELLED' &&
+                (booking.cancellationFeeAmount !== undefined || booking.refundAmount !== undefined) && (
+                  <div className="font-medium text-[#12211d]">
+                    Phí hủy: {amount(booking.cancellationFeeAmount ?? 0, booking.currency)} · Hoàn tiền:{' '}
+                    {amount(booking.refundAmount ?? 0, booking.currency)}
+                  </div>
+                )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -415,7 +485,7 @@ function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?
           rowKey="id"
           pagination={false}
           size="small"
-          scroll={{ x: 450 }}
+          scroll={{ x: 'max-content' }}
           columns={[
             { title: 'Hạng phòng', dataIndex: 'roomTypeName' },
             { title: 'Số phòng', dataIndex: 'quantity', align: 'center' },
@@ -443,7 +513,6 @@ function BookingDetails({ booking, hotelId }: { booking: BookingDetail; hotelId?
         <StayOperations booking={booking} hotelId={hotelId} />
       ) : (
         <>
-          {booking.status === 'PENDING_PAYMENT' && <PaymentButton bookingId={booking.id} />}
           {booking.status === 'CHECKED_OUT' && <BookingGuestReview bookingId={booking.id} />}
           <Alert
             type="info"

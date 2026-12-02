@@ -174,3 +174,26 @@ it('offers retry on resource errors without claiming missing configuration', () 
   expect(markup).toContain('Thử lại')
   expect(markup).not.toContain('Chưa chọn tiện ích')
 })
+
+it('warns when an ACTIVE hotel is not accepting bookings due to missing effective contract', () => {
+  const completion: HotelCompletionStatus = {
+    percent: 100,
+    sections: { info: true, photos: true, amenities: true, rooms: true, pricing: true, policies: true, bookings: false, reviews: false },
+  }
+  const activeHotel: ManagementHotelDetail = { ...mockHotel, status: 'ACTIVE' }
+
+  const blockedMarkup = renderToStaticMarkup(
+    <MemoryRouter><QueryClientProvider client={new QueryClient()}><AntApp>
+      <CompletionChecklist hotel={activeHotel} completion={completion} acceptingBookings={false} />
+    </AntApp></QueryClientProvider></MemoryRouter>,
+  )
+  expect(blockedMarkup).toContain('chưa mở bán công khai do chưa có hợp đồng hoa hồng còn hiệu lực')
+  expect(blockedMarkup).not.toContain('Cơ sở lưu trú đang mở bán công khai trên StayHub.')
+
+  const liveMarkup = renderToStaticMarkup(
+    <MemoryRouter><QueryClientProvider client={new QueryClient()}><AntApp>
+      <CompletionChecklist hotel={activeHotel} completion={completion} acceptingBookings />
+    </AntApp></QueryClientProvider></MemoryRouter>,
+  )
+  expect(liveMarkup).toContain('Cơ sở lưu trú đang mở bán công khai trên StayHub.')
+})

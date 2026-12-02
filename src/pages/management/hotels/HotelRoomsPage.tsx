@@ -277,7 +277,7 @@ export function HotelRoomsPage() {
           ) : (
             <div className="bg-white rounded-2xl border border-[#dce7e3] overflow-hidden shadow-xs">
               <Table
-                scroll={{ x: 900 }}
+                scroll={{ x: 'max-content' }}
                 dataSource={physicalRooms}
                 rowKey="id"
                 pagination={{ current: currentPage + 1, pageSize, total: roomPage?.totalItems ?? 0, showSizeChanger: true, onChange: (page, size) => { setCurrentPage(page - 1); setPageSize(size) } }}
@@ -328,6 +328,7 @@ export function HotelRoomsPage() {
                   {
                     title: 'Thao tác',
                     width: 96,
+                    fixed: 'right',
                     key: 'action',
                     align: 'right',
                     render: (_, record) => (
@@ -391,7 +392,7 @@ export function HotelRoomsPage() {
           ) : (
             <div className="bg-white rounded-2xl border border-[#dce7e3] overflow-hidden shadow-xs">
               <Table
-                scroll={{ x: 900 }}
+                scroll={{ x: 'max-content' }}
                 dataSource={roomTypes}
                 rowKey="id"
                 pagination={false}
@@ -443,6 +444,7 @@ export function HotelRoomsPage() {
                   {
                     title: 'Thao tác',
                     width: 96,
+                    fixed: 'right',
                     key: 'action',
                     align: 'right',
                     render: (_, record) => (

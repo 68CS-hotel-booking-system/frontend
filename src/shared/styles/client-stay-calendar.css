@@ -3,8 +3,8 @@
 .hotel-stay-date-trigger > span:first-child { font-size: 9px; line-height: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .45px; }
 .hotel-stay-date-trigger > span:last-child { font-size: 13px; line-height: 19.5px; font-weight: 500; }
 .hotel-stay-date-trigger:focus-visible { outline: 2px solid #222; outline-offset: -3px; border-radius: 6px; }
-.hotel-calendar-modal .ant-modal-container { border: 1px solid #ebebeb; border-radius: 16px; background: #fff; box-shadow: 0 12px 18px rgba(0,0,0,.14), 0 2px 4px rgba(0,0,0,.06); }
-.hotel-calendar { padding: 24px 32px 20px; color: #222; font-family: 'Plus Jakarta Sans', sans-serif; }
+.hotel-calendar-modal :is(.ant-modal-container, .ant-modal-content) { padding: 0; border: 1px solid #ebebeb; border-radius: 16px; background: #ffffff; opacity: 1; box-shadow: 0 12px 24px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08); }
+.hotel-calendar { padding: 24px 32px 20px; border-radius: 16px; background: #ffffff; color: #222; font-family: 'Plus Jakarta Sans', sans-serif; }
 .hotel-calendar button { font-family: inherit; cursor: pointer; }
 .hotel-calendar button:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
 .hotel-calendar button:disabled { cursor: not-allowed; }
