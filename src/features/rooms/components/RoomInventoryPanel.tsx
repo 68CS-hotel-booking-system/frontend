@@ -715,11 +715,18 @@ export function RoomInventoryPanel({
           </div>
 
           <Form.Item label="Lý do chặn phòng" required>
-            <Input.TextArea
-              {...blockForm.register('reason')}
-              maxLength={255}
-              placeholder="VD: Bảo trì điều hòa, sửa chữa đường ống..."
-              rows={3}
+            <Controller
+              name="reason"
+              control={blockForm.control}
+              render={({ field }) => (
+                <Input.TextArea
+                  {...field}
+                  value={field.value ?? ''}
+                  maxLength={255}
+                  placeholder="VD: Bảo trì điều hòa, sửa chữa đường ống..."
+                  rows={3}
+                />
+              )}
             />
           </Form.Item>
 
@@ -771,11 +778,18 @@ export function RoomInventoryPanel({
           })}
         >
           <Form.Item label="Lý do giải phóng" required>
-            <Input.TextArea
-              {...releaseForm.register('reason')}
-              maxLength={255}
-              placeholder="VD: Đã hoàn tất bảo trì trước hạn..."
-              rows={3}
+            <Controller
+              name="reason"
+              control={releaseForm.control}
+              render={({ field }) => (
+                <Input.TextArea
+                  {...field}
+                  value={field.value ?? ''}
+                  maxLength={255}
+                  placeholder="VD: Đã hoàn tất bảo trì trước hạn..."
+                  rows={3}
+                />
+              )}
             />
           </Form.Item>
 
