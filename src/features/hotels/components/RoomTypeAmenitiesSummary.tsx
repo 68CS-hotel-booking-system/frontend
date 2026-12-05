@@ -10,9 +10,38 @@ export function RoomTypeAmenitiesSummary({ hotelId, roomTypeId, compact = false,
   if (query.isPending) return compact ? <p role="status">Tiện ích: Đang tải…</p> : <PageLoading />
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   const href = amenityWorkspaceUrl(hotelId, {scope: 'roomType', id: roomTypeId})
-  const summary = <p className="text-sm text-[#526760]">Tiện ích: {query.data.length} mục · <Link to={href} onClick={event => { if (onManage) { event.preventDefault(); onManage(href) } }}>Quản lý</Link></p>
+  const summary = (
+    <p className="text-sm text-[#526760] m-0">
+      Tiện ích: {query.data.length} mục ·{' '}
+      <Link
+        to={href}
+        className="rooms-inline-link"
+        onClick={event => {
+          if (onManage) {
+            event.preventDefault()
+            onManage(href)
+          }
+        }}
+      >
+        Quản lý
+      </Link>
+    </p>
+  )
   if (compact) return summary
-  return <div>{summary}{query.data.length === 0
-    ? <p className="text-sm text-[#526760]">Chưa chọn tiện ích chung cho hạng phòng này.</p>
-    : <div className="flex flex-wrap gap-2">{query.data.map((item) => <Tag key={item.id} className="!m-0">{item.name}</Tag>)}</div>}</div>
+  return (
+    <div className="space-y-2.5">
+      {summary}
+      {query.data.length === 0 ? (
+        <p className="text-sm text-[#526760] m-0">Chưa chọn tiện ích chung cho hạng phòng này.</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {query.data.map((item) => (
+            <Tag key={item.id} className="!m-0 !rounded-full">
+              {item.name}
+            </Tag>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }

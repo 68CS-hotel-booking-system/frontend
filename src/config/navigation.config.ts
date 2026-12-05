@@ -70,7 +70,6 @@ export const MAIN_NAV_GROUPS: MainNavGroup[] = [
   {
     title: 'Quản lý cơ sở & Vận hành',
     items: [
-      { key: 'staff', label: 'Nhân sự khách sạn', to: '/staff', icon: TeamOutlined, ownerOnly: true },
       {
         key: 'hotels',
         label: 'Khách sạn',

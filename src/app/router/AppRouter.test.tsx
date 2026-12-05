@@ -1,5 +1,5 @@
 import { isValidElement, type ReactElement } from 'react'
-import { matchRoutes, type RouteObject } from 'react-router'
+import { matchRoutes, Navigate, type RouteObject } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { AccountRouteGuard, AdminRouteGuard } from '@/features/auth'
 
@@ -17,16 +17,19 @@ vi.mock('react-router', async (importOriginal) => {
 
 await import('./AppRouter')
 
-describe('staff navigation', () => {
+describe('management navigation', () => {
   it('keeps the real revenue page inside the protected management layout', () => {
     const matches = matchRoutes(captured.routes, '/finance')!
     expect(matches.at(-1)?.route.path).toBe('finance')
     expect(matches.some(({ route }) => isValidElement(route.element)
       && (route.element as ReactElement).type === AdminRouteGuard)).toBe(true)
   })
-  it('keeps /staff inside the protected management layout', () => {
+  it('redirects the retired /staff page to hotels inside the protected management layout', () => {
     const matches = matchRoutes(captured.routes, '/staff')!
-    expect(matches.at(-1)?.route.path).toBe('staff')
+    const element = matches.at(-1)?.route.element as ReactElement<{ to: string; replace: boolean }>
+    expect(element.type).toBe(Navigate)
+    expect(element.props.to).toBe('/hotels')
+    expect(element.props.replace).toBe(true)
     expect(matches.some(({ route }) =>
       isValidElement(route.element) && (route.element as ReactElement).type === AdminRouteGuard,
     )).toBe(true)
@@ -38,6 +41,17 @@ describe('staff navigation', () => {
     expect(matches.some(({ route }) =>
       isValidElement(route.element) && (route.element as ReactElement).type === AdminRouteGuard,
     )).toBe(true)
+  })
+
+  it('keeps /admin/profile inside the protected management layout and out of client account layout', () => {
+    const matches = matchRoutes(captured.routes, '/admin/profile')!
+    expect(matches.at(-1)?.route.path).toBe('admin/profile')
+    expect(matches.some(({ route }) =>
+      isValidElement(route.element) && (route.element as ReactElement).type === AdminRouteGuard,
+    )).toBe(true)
+    expect(matches.some(({ route }) =>
+      isValidElement(route.element) && (route.element as ReactElement).type === AccountRouteGuard,
+    )).toBe(false)
   })
 })
 

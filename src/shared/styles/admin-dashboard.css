@@ -57,6 +57,11 @@
   color: inherit;
 }
 
+.admin-console-shell a.skip-link {
+  color: #ffffff;
+  background-color: var(--teal-dark);
+}
+
 /* Primary CTA button for Admin Console */
 .console-primary-btn {
   background-color: var(--teal) !important;
@@ -107,6 +112,12 @@
   gap: 6px;
   text-decoration: none !important;
   transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+@media (max-width: 640px) {
+  .admin-guest-btn {
+    min-height: 44px;
+  }
 }
 
 .admin-guest-btn:hover {

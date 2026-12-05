@@ -72,7 +72,7 @@ describe('AuthModal and Client Auth Forms', () => {
 
     // Primary action and switch line
     expect(markup).toContain('Đã có tài khoản?')
-    expect(markup).toContain('Mật khẩu cần tối thiểu 15 ký tự theo quy định bảo mật hệ thống.')
+    expect(markup).toContain('Mật khẩu dài 8–128 ký tự. Không bắt buộc chữ hoa, số hay ký tự đặc biệt.')
   })
 
   it('does not render modal content when isOpen is false', () => {

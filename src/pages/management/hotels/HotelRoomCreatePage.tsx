@@ -16,7 +16,13 @@ import {
   Switch,
 } from 'antd'
 import { useNavigate, useSearchParams } from 'react-router'
-import { ArrowLeftOutlined, BuildOutlined, AppstoreAddOutlined, SaveOutlined } from '@ant-design/icons'
+import {
+  AppstoreAddOutlined,
+  ArrowLeftOutlined,
+  BuildOutlined,
+  InfoCircleOutlined,
+  SaveOutlined,
+} from '@ant-design/icons'
 import dayjs from 'dayjs'
 import { useHotelWorkspace } from '@/features/hotels'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -69,11 +75,21 @@ export function HotelRoomCreatePage() {
   const navigate = useNavigate()
   const { createRoom, createRoomType, updateRoomType } = useManagementRoomMutations(hotelId)
   const [searchParams, setSearchParams] = useSearchParams()
-  const initialTab = searchParams.get('tab') === 'room-type' ? 'room-type' : 'room'
-  const [activeTab, setActiveTab] = useState<'room' | 'room-type'>(initialTab)
+  const activeTab: 'room' | 'room-type' =
+    searchParams.get('tab') === 'room-type' ? 'room-type' : 'room'
 
   const roomTypesQuery = useManagementRoomTypesQuery(hotelId)
   const roomTypes = useMemo(() => roomTypesQuery.data ?? [], [roomTypesQuery.data])
+  const activeRoomTypeOptions = useMemo(
+    () =>
+      roomTypes
+        .filter((type) => type.active)
+        .map((rt) => ({
+          value: rt.id,
+          label: `${rt.name} (${rt.maxAdults} người lớn, ${rt.maxChildren} trẻ em)`,
+        })),
+    [roomTypes],
+  )
 
   // Trạng thái theo dõi luồng tạo 2 bước cho loại phòng
   const [createdRoomTypeId, setCreatedRoomTypeId] = useState<string | null>(null)
@@ -167,7 +183,7 @@ export function HotelRoomCreatePage() {
         setCreatedRoomTypeId(created.id)
       }
 
-      // BƯỚC 2: Gọi PATCH cấu hình bổ sung (sức chứa tổng đã duyệt, trạng thái mở bán, giá cơ bản nếu có)
+      // BƯỚC 2: Gọi PATCH cấu hình bổ sung
       const patchPayload: UpdateRoomTypePayload = {
         name: values.name.trim(),
         description: values.description?.trim() || undefined,
@@ -187,9 +203,8 @@ export function HotelRoomCreatePage() {
       })
 
       message.success(`Đã tạo và thiết lập loại phòng "${values.name}" thành công!`)
-      navigate(`/hotels/${hotelId}/rooms/new?tab=room&roomTypeId=${targetRoomTypeId}`)
       roomForm.setValue('roomTypeId', targetRoomTypeId)
-      setActiveTab('room')
+      navigate(`/hotels/${hotelId}/rooms/new?tab=room&roomTypeId=${targetRoomTypeId}`)
     } catch (error) {
       if (targetRoomTypeId) {
         setRoomTypeError(
@@ -204,10 +219,9 @@ export function HotelRoomCreatePage() {
   }
 
   return (
-    <div className="hotel-room-create-page w-full max-w-4xl space-y-6">
+    <div className="hotel-room-create-page w-full max-w-5xl mx-auto space-y-6">
       <PageHeader
         breadcrumbItems={breadcrumbItems}
-        kicker="QUẢN LÝ PHÒNG &amp; HẠNG PHÒNG"
         title={activeTab === 'room' ? 'Thêm phòng vật lý' : 'Tạo hạng phòng'}
         description={
           activeTab === 'room'
@@ -216,9 +230,9 @@ export function HotelRoomCreatePage() {
         }
         extra={
           <Button
-            icon={<ArrowLeftOutlined />}
+            icon={<ArrowLeftOutlined aria-hidden="true" />}
             onClick={() => navigate(`/hotels/${hotelId}/rooms`)}
-            className="!rounded-xl"
+            className="!min-h-[44px] !px-4 !rounded-xl font-semibold"
           >
             Quay lại danh sách
           </Button>
@@ -226,38 +240,79 @@ export function HotelRoomCreatePage() {
       />
 
       <div className="max-w-md">
-        <Segmented block value={activeTab} disabled={isSubmittingRoomType || roomForm.formState.isSubmitting}
-          onChange={(value) => { setActiveTab(value as 'room' | 'room-type'); setSearchParams({ tab: value }) }}
-          options={[{ label: 'Phòng vật lý', value: 'room', icon: <BuildOutlined /> }, { label: 'Hạng phòng', value: 'room-type', icon: <AppstoreAddOutlined /> }]} />
+        <Segmented
+          block
+          aria-label="Chọn loại mục cần tạo"
+          value={activeTab}
+          disabled={isSubmittingRoomType || roomForm.formState.isSubmitting}
+          onChange={(value) => {
+            const next = new URLSearchParams(searchParams)
+            next.set('tab', value as string)
+            setSearchParams(next, { replace: true })
+          }}
+          options={[
+            { label: 'Phòng vật lý', value: 'room', icon: <BuildOutlined aria-hidden="true" /> },
+            { label: 'Hạng phòng', value: 'room-type', icon: <AppstoreAddOutlined aria-hidden="true" /> },
+          ]}
+        />
       </div>
 
       {activeTab === 'room' ? (
-        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#dce7e3]">
-          {roomTypesQuery.isPending ? <p role="status">Đang tải hạng phòng…</p> : roomTypesQuery.isError ? <Alert type="error" title="Chưa tải được hạng phòng" action={<Button onClick={() => void roomTypesQuery.refetch()}>Thử lại</Button>} /> : roomTypes.length === 0 ? (
-            <div className="py-8 text-center bg-[#f7fbfa] rounded-xl border border-dashed border-[#dce7e3]">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#dce7e3] shadow-2xs">
+          {roomTypesQuery.isPending ? (
+            <p role="status" className="text-sm text-[#526760] m-0">Đang tải hạng phòng…</p>
+          ) : roomTypesQuery.isError ? (
+            <Alert
+              type="error"
+              title="Chưa tải được hạng phòng"
+              action={
+                <Button
+                  className="!min-h-[44px] !px-4 !rounded-xl font-semibold"
+                  onClick={() => void roomTypesQuery.refetch()}
+                >
+                  Thử lại
+                </Button>
+              }
+            />
+          ) : roomTypes.length === 0 ? (
+            <div className="py-8 px-4 text-center bg-[#f7fbfa] rounded-xl border border-dashed border-[#dce7e3]">
               <p className="text-sm font-semibold text-[#12211d] mb-1">
                 Khách sạn chưa có loại phòng nào
               </p>
-              <p className="text-xs text-[#5f736e] max-w-md mx-auto mb-4">
+              <p className="text-xs text-[#526760] max-w-md mx-auto mb-4">
                 Bạn cần tạo ít nhất một hạng phòng (ví dụ: Phòng Deluxe, Standard...) trước khi tạo các số phòng vật lý thực tế.
               </p>
               <Button
                 type="primary"
-                onClick={() => {
-                  setActiveTab('room-type')
-                  setSearchParams({ tab: 'room-type' })
-                }}
-                className="!bg-[#0b5f53]"
+                onClick={() => setSearchParams({ tab: 'room-type' }, { replace: true })}
+                className="!min-h-[44px] !px-4 !bg-[#0b5f53] hover:!bg-[#08473e] !rounded-xl font-semibold"
               >
                 Chuyển sang tạo loại phòng ngay
               </Button>
             </div>
           ) : (
             <Form layout="vertical" onFinish={roomForm.handleSubmit(onSubmitRoom)}>
-              {chosenType && <Alert style={{ marginBottom: 20, background: '#eff9f5', borderColor: '#cfe5dd', color: '#12211d' }} type="info" showIcon title={`Tạo phòng thuộc hạng: ${chosenType.name}`} description="Phòng kế thừa giá cơ bản và tiện ích chung của hạng này. Tiện ích riêng có thể bổ sung sau." />}
+              {chosenType && (
+                <div
+                  role="status"
+                  className="rounded-xl border border-[#cfe5dd] bg-[#f4faf8] p-4 mb-5 flex items-start gap-3"
+                >
+                  <InfoCircleOutlined className="text-[#0b5f53] text-base mt-0.5 shrink-0" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#12211d]">
+                      Tạo phòng thuộc hạng: {chosenType.name}
+                    </div>
+                    <p className="text-xs text-[#344a44] m-0 mt-1 leading-relaxed">
+                      Phòng kế thừa giá cơ bản và tiện ích chung của hạng này. Tiện ích riêng có thể bổ sung sau.
+                    </p>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Form.Item
                   label="Hạng phòng"
+                  htmlFor="create-room-type-id"
                   required
                   validateStatus={roomForm.formState.errors.roomTypeId ? 'error' : undefined}
                   help={roomForm.formState.errors.roomTypeId?.message}
@@ -268,11 +323,11 @@ export function HotelRoomCreatePage() {
                     render={({ field }) => (
                       <Select
                         {...field}
+                        id="create-room-type-id"
+                        aria-label="Hạng phòng"
+                        size="large"
                         placeholder="Chọn loại phòng"
-                        options={roomTypes.filter((type) => type.active).map((rt) => ({
-                          value: rt.id,
-                          label: `${rt.name} (${rt.maxAdults} người lớn, ${rt.maxChildren} trẻ em)`,
-                        }))}
+                        options={activeRoomTypeOptions}
                       />
                     )}
                   />
@@ -280,6 +335,7 @@ export function HotelRoomCreatePage() {
 
                 <Form.Item
                   label="Số phòng"
+                  htmlFor="create-room-number"
                   required
                   validateStatus={roomForm.formState.errors.roomNumber ? 'error' : undefined}
                   help={roomForm.formState.errors.roomNumber?.message}
@@ -288,17 +344,62 @@ export function HotelRoomCreatePage() {
                     control={roomForm.control}
                     name="roomNumber"
                     render={({ field }) => (
-                      <Input {...field} placeholder="VD: 101, 102, 201..." maxLength={20} />
+                      <Input
+                        {...field}
+                        id="create-room-number"
+                        size="large"
+                        placeholder="VD: 101, 102, 201..."
+                        maxLength={20}
+                      />
                     )}
                   />
                 </Form.Item>
               </div>
 
-              <Form.Item label="Bắt đầu phục vụ"><Controller control={roomForm.control} name="operationMode" render={({ field }) => <Segmented {...field} options={[{ value: 'now', label: 'Ngay bây giờ' }, { value: 'scheduled', label: 'Lên lịch' }]} />} /></Form.Item>
-              <Form.Item label="Trạng thái phòng" help="Sẵn sàng đón khách độc lập với thời gian đưa phòng vào phục vụ."><Controller control={roomForm.control} name="readiness" render={({ field }) => <Select {...field} options={roomReadinessOptions} />} /></Form.Item>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Form.Item label="Bắt đầu phục vụ">
+                  <Controller
+                    control={roomForm.control}
+                    name="operationMode"
+                    render={({ field }) => (
+                      <Segmented
+                        {...field}
+                        block
+                        aria-label="Thời điểm bắt đầu phục vụ"
+                        options={[
+                          { value: 'now', label: 'Ngay bây giờ' },
+                          { value: 'scheduled', label: 'Lên lịch' },
+                        ]}
+                      />
+                    )}
+                  />
+                </Form.Item>
+
+                <Form.Item
+                  label="Trạng thái phòng"
+                  htmlFor="create-room-readiness"
+                  help="Sẵn sàng đón khách độc lập với thời gian đưa phòng vào phục vụ."
+                >
+                  <Controller
+                    control={roomForm.control}
+                    name="readiness"
+                    render={({ field }) => (
+                      <Select
+                        {...field}
+                        id="create-room-readiness"
+                        aria-label="Trạng thái phòng"
+                        size="large"
+                        options={roomReadinessOptions}
+                      />
+                    )}
+                  />
+                </Form.Item>
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Form.Item
                   label="Tầng"
+                  htmlFor="create-room-floor"
                   validateStatus={roomForm.formState.errors.floor ? 'error' : undefined}
                   help={roomForm.formState.errors.floor?.message}
                 >
@@ -306,33 +407,46 @@ export function HotelRoomCreatePage() {
                     control={roomForm.control}
                     name="floor"
                     render={({ field }) => (
-                      <Input {...field} placeholder="VD: 1, 2, 3..." maxLength={20} />
+                      <Input
+                        {...field}
+                        id="create-room-floor"
+                        size="large"
+                        placeholder="VD: 1, 2, 3..."
+                        maxLength={20}
+                      />
                     )}
                   />
                 </Form.Item>
 
-                {operationMode === 'scheduled' && <Form.Item
-                  label="Thời điểm bắt đầu phục vụ"
-                  required
-                  validateStatus={roomForm.formState.errors.operationalFrom ? 'error' : undefined}
-                  help={roomForm.formState.errors.operationalFrom?.message}
-                >
-                  <Controller
-                    control={roomForm.control}
-                    name="operationalFrom"
-                    render={({ field }) => (
-                      <DatePicker
-                        className="w-full"
-                        showTime format="DD/MM/YYYY HH:mm"
-                        value={field.value}
-                        onChange={(date) => field.onChange(date)}
-                      />
-                    )}
-                  />
-                </Form.Item>}
+                {operationMode === 'scheduled' && (
+                  <Form.Item
+                    label="Thời điểm bắt đầu phục vụ"
+                    htmlFor="create-room-operational-from"
+                    required
+                    validateStatus={roomForm.formState.errors.operationalFrom ? 'error' : undefined}
+                    help={roomForm.formState.errors.operationalFrom?.message}
+                  >
+                    <Controller
+                      control={roomForm.control}
+                      name="operationalFrom"
+                      render={({ field }) => (
+                        <DatePicker
+                          id="create-room-operational-from"
+                          size="large"
+                          className="w-full"
+                          showTime
+                          format="DD/MM/YYYY HH:mm"
+                          value={field.value}
+                          onChange={(date) => field.onChange(date)}
+                        />
+                      )}
+                    />
+                  </Form.Item>
+                )}
 
                 <Form.Item
                   label="Thời điểm kết thúc phục vụ (tùy chọn)"
+                  htmlFor="create-room-operational-until"
                   validateStatus={roomForm.formState.errors.operationalUntil ? 'error' : undefined}
                   help={roomForm.formState.errors.operationalUntil?.message}
                 >
@@ -341,8 +455,11 @@ export function HotelRoomCreatePage() {
                     name="operationalUntil"
                     render={({ field }) => (
                       <DatePicker
+                        id="create-room-operational-until"
+                        size="large"
                         className="w-full"
-                        showTime format="DD/MM/YYYY HH:mm"
+                        showTime
+                        format="DD/MM/YYYY HH:mm"
                         placeholder="Để trống nếu vô thời hạn"
                         value={field.value}
                         onChange={(date) => field.onChange(date)}
@@ -353,16 +470,19 @@ export function HotelRoomCreatePage() {
               </div>
 
               <div className="pt-4 border-t border-[#dce7e3] flex flex-wrap justify-end gap-3">
-                <Button onClick={() => navigate(`/hotels/${hotelId}/rooms`)}>
+                <Button
+                  onClick={() => navigate(`/hotels/${hotelId}/rooms`)}
+                  className="!min-h-[44px] !px-4 !rounded-xl font-semibold"
+                >
                   Hủy
                 </Button>
                 <Button
                   type="primary"
                   htmlType="submit"
                   loading={roomForm.formState.isSubmitting || createRoom.isPending}
-                  icon={<SaveOutlined />}
+                  icon={<SaveOutlined aria-hidden="true" />}
                   disabled={roomTypes.length === 0}
-                  className="!bg-[#0b5f53]"
+                  className="!min-h-[44px] !px-4 !bg-[#0b5f53] hover:!bg-[#08473e] !rounded-xl font-semibold"
                 >
                   Tạo phòng vật lý
                 </Button>
@@ -371,7 +491,7 @@ export function HotelRoomCreatePage() {
           )}
         </div>
       ) : (
-        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#dce7e3]">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#dce7e3] shadow-2xs">
           {roomTypeError && (
             <Alert
               type="error"
@@ -385,9 +505,10 @@ export function HotelRoomCreatePage() {
           )}
 
           <Form layout="vertical" onFinish={roomTypeForm.handleSubmit(onSubmitRoomType)} aria-busy={isSubmittingRoomType}>
-            <h2 className="mb-4 !text-base font-semibold text-[#12211d]">Thông tin & sức chứa</h2>
+            <h2 className="rooms-section-title mb-4">Thông tin &amp; sức chứa</h2>
             <Form.Item
-              label="Tên hạng phòng" htmlFor="create-room-type-name"
+              label="Tên hạng phòng"
+              htmlFor="create-room-type-name"
               required
               validateStatus={roomTypeForm.formState.errors.name ? 'error' : undefined}
               help={roomTypeForm.formState.errors.name?.message}
@@ -398,6 +519,7 @@ export function HotelRoomCreatePage() {
                 render={({ field }) => (
                   <Input
                     {...field}
+                    size="large"
                     placeholder="Ví dụ: Deluxe hướng biển"
                     id="create-room-type-name"
                     aria-label="Tên hạng phòng"
@@ -410,7 +532,8 @@ export function HotelRoomCreatePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Form.Item
-                label="Số người lớn tối đa" htmlFor="create-room-type-adults"
+                label="Số người lớn tối đa"
+                htmlFor="create-room-type-adults"
                 required
                 validateStatus={roomTypeForm.formState.errors.maxAdults ? 'error' : undefined}
                 help={roomTypeForm.formState.errors.maxAdults?.message}
@@ -421,6 +544,7 @@ export function HotelRoomCreatePage() {
                   render={({ field }) => (
                     <InputNumber
                       id="create-room-type-adults"
+                      size="large"
                       min={1}
                       max={32767}
                       className="w-full"
@@ -433,7 +557,8 @@ export function HotelRoomCreatePage() {
               </Form.Item>
 
               <Form.Item
-                label="Số trẻ em tối đa" htmlFor="create-room-type-children"
+                label="Số trẻ em tối đa"
+                htmlFor="create-room-type-children"
                 required
                 validateStatus={roomTypeForm.formState.errors.maxChildren ? 'error' : undefined}
                 help={roomTypeForm.formState.errors.maxChildren?.message}
@@ -444,6 +569,7 @@ export function HotelRoomCreatePage() {
                   render={({ field }) => (
                     <InputNumber
                       id="create-room-type-children"
+                      size="large"
                       min={0}
                       max={32767}
                       className="w-full"
@@ -456,81 +582,94 @@ export function HotelRoomCreatePage() {
               </Form.Item>
             </div>
 
-            {/* Dòng tóm tắt sức chứa tự động theo quy tắc đã được duyệt */}
-            <div className="mb-6 text-sm text-[#5f736e]">
+            {/* Dòng tóm tắt sức chứa tự động */}
+            <div className="mb-6 text-sm text-[#344a44]">
               Tối đa <strong>{watchedAdults} người lớn</strong> và <strong>{watchedChildren} trẻ em</strong> (Sức chứa tổng: {totalOccupancy} khách)
             </div>
 
             <div className="mb-5 border-t border-[#dce7e3] pt-5">
-              <h2 className="mb-1 !text-base font-semibold text-[#12211d]">Giá cơ bản & trạng thái</h2>
-              <p className="mb-4 text-sm leading-relaxed text-[#5f736e]">Giá cho một phòng mỗi đêm. Các ngày chưa đặt giá riêng sẽ dùng mức giá này.</p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Form.Item
-                label="Giá cơ bản (VND / phòng / đêm)" htmlFor="create-room-type-base-price"
-                validateStatus={roomTypeForm.formState.errors.basePrice ? 'error' : undefined}
-                help={
-                  roomTypeForm.formState.errors.basePrice?.message ??
-                  'Bạn có thể chỉnh lại giá cơ bản sau khi tạo hạng phòng.'
-                }
-              >
-                <Controller
-                  control={roomTypeForm.control}
-                  name="basePrice"
-                  render={({ field }) => (
-                    <InputNumber
-                      controls={false}
-                      keyboard={false}
-                      changeOnWheel={false}
-                      inputMode="numeric"
-                      id="create-room-type-base-price"
-                      min={0}
-                      max={Number.MAX_SAFE_INTEGER}
-                      precision={0}
-                      formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                      parser={(val) => (val ? Number(val.replace(/\$\s?|(,*)/g, '')) : (null as unknown as number))}
-                      suffix="VND"
-                      placeholder="Nhập giá cơ bản"
-                      className="w-full"
-                      value={field.value}
-                      onChange={(val) => field.onChange(val)}
-                      disabled={isSubmittingRoomType}
-                    />
-                  )}
-                />
-              </Form.Item>
-
-              <Form.Item label="Trạng thái hạng phòng">
-                <label htmlFor="create-room-type-active" className="inline-flex min-h-11 cursor-pointer items-center gap-3">
+              <h2 className="rooms-section-title mb-1">Giá cơ bản &amp; trạng thái</h2>
+              <p className="mb-4 text-sm leading-relaxed text-[#526760]">
+                Giá cho một phòng mỗi đêm. Các ngày chưa đặt giá riêng sẽ dùng mức giá này.
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Form.Item
+                  label="Giá cơ bản (VND / phòng / đêm)"
+                  htmlFor="create-room-type-base-price"
+                  validateStatus={roomTypeForm.formState.errors.basePrice ? 'error' : undefined}
+                  help={
+                    roomTypeForm.formState.errors.basePrice?.message ??
+                    'Bạn có thể chỉnh lại giá cơ bản sau khi tạo hạng phòng.'
+                  }
+                >
                   <Controller
                     control={roomTypeForm.control}
-                    name="active"
+                    name="basePrice"
                     render={({ field }) => (
-                      <Switch
-                        id="create-room-type-active"
-                        checked={field.value}
-                        onChange={field.onChange}
-                        aria-label="Cho phép mở bán hạng phòng"
+                      <InputNumber
+                        controls={false}
+                        keyboard={false}
+                        changeOnWheel={false}
+                        inputMode="numeric"
+                        id="create-room-type-base-price"
+                        size="large"
+                        min={0}
+                        max={Number.MAX_SAFE_INTEGER}
+                        precision={0}
+                        formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                        parser={(val) => (val ? Number(val.replace(/\$\s?|(,*)/g, '')) : (null as unknown as number))}
+                        suffix="VND"
+                        placeholder="Nhập giá cơ bản"
+                        className="w-full"
+                        value={field.value}
+                        onChange={(val) => field.onChange(val)}
                         disabled={isSubmittingRoomType}
                       />
                     )}
                   />
-                  <span className="text-sm text-[#344a44]">{watchedActive ? 'Mở bán' : 'Tạm ngưng'}</span>
-                </label>
-              </Form.Item>
-            </div>
+                </Form.Item>
 
-            <div className="rounded-xl bg-[#f4f8f7] p-4 text-sm">
-              <div className="flex flex-wrap justify-between gap-2">
-                <span className="font-medium text-[#344a44]">Giá mặc định trên lịch</span>
-                <strong className="tabular-nums text-[#12211d]">{(watchedBasePrice ?? 0) > 0 ? `${formatCurrencyAmount(watchedBasePrice!, 'VND')} / đêm` : 'Chưa thiết lập'}</strong>
+                <Form.Item label="Trạng thái hạng phòng">
+                  <label htmlFor="create-room-type-active" className="inline-flex min-h-11 cursor-pointer items-center gap-3">
+                    <Controller
+                      control={roomTypeForm.control}
+                      name="active"
+                      render={({ field }) => (
+                        <Switch
+                          id="create-room-type-active"
+                          checked={field.value}
+                          onChange={field.onChange}
+                          aria-label="Cho phép mở bán hạng phòng"
+                          disabled={isSubmittingRoomType}
+                        />
+                      )}
+                    />
+                    <span className="text-sm text-[#344a44]">{watchedActive ? 'Mở bán' : 'Tạm ngưng'}</span>
+                  </label>
+                </Form.Item>
               </div>
-              <p className="mb-0 mt-2 leading-relaxed text-[#5f736e]">Sau khi tạo, vào <strong>Giá & Tồn kho</strong> để xem lịch 7 ngày hoặc đặt giá riêng cho ngày lễ, cuối tuần.</p>
-              {watchedActive && !(watchedBasePrice && watchedBasePrice > 0) && <p className="mb-0 mt-2 text-[#8a5a00]">Chưa có giá cơ bản: mỗi đêm muốn bán cần được đặt giá riêng hợp lệ.</p>}
-            </div>
+
+              <div className="rounded-xl bg-[#f4f8f7] border border-[#dce7e3] p-4 text-sm">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span className="font-medium text-[#344a44]">Giá mặc định trên lịch</span>
+                  <strong className="tabular-nums text-[#12211d]">
+                    {(watchedBasePrice ?? 0) > 0 ? `${formatCurrencyAmount(watchedBasePrice!, 'VND')} / đêm` : 'Chưa thiết lập'}
+                  </strong>
+                </div>
+                <p className="mb-0 mt-2 leading-relaxed text-[#526760]">
+                  Sau khi tạo, vào <strong>Giá &amp; Tồn kho</strong> để xem lịch 7 ngày hoặc đặt giá riêng cho ngày lễ, cuối tuần.
+                </p>
+                {watchedActive && !(watchedBasePrice && watchedBasePrice > 0) && (
+                  <p className="mb-0 mt-2 text-[#805100] font-medium">
+                    Chưa có giá cơ bản: mỗi đêm muốn bán cần được đặt giá riêng hợp lệ.
+                  </p>
+                )}
+              </div>
             </div>
 
             <Form.Item
-              label="Mô tả hạng phòng (không bắt buộc)" htmlFor="create-room-type-description"
+              label="Mô tả hạng phòng (không bắt buộc)"
+              htmlFor="create-room-type-description"
               validateStatus={roomTypeForm.formState.errors.description ? 'error' : undefined}
               help={roomTypeForm.formState.errors.description?.message}
             >
@@ -552,14 +691,18 @@ export function HotelRoomCreatePage() {
             </Form.Item>
 
             <div className="pt-4 border-t border-[#dce7e3] flex flex-wrap justify-end gap-3">
-              <Button onClick={() => navigate(`/hotels/${hotelId}/rooms`)} disabled={isSubmittingRoomType}>
+              <Button
+                onClick={() => navigate(`/hotels/${hotelId}/rooms`)}
+                disabled={isSubmittingRoomType}
+                className="!min-h-[44px] !px-4 !rounded-xl font-semibold"
+              >
                 Hủy
               </Button>
               <Button
                 type="primary"
                 htmlType="submit"
                 loading={isSubmittingRoomType}
-                className="!bg-[#0b5f53]"
+                className="!min-h-[44px] !px-4 !bg-[#0b5f53] hover:!bg-[#08473e] !rounded-xl font-semibold"
               >
                 {createdRoomTypeId ? 'Thử lại lưu cấu hình' : 'Tạo hạng phòng'}
               </Button>

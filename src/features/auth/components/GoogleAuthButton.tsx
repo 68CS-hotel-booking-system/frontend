@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
+import { phoneNumberSchema } from '@/shared/lib/phone-number'
 import { getGoogleChallenge } from '../api/auth-api'
 import { useGoogleSignIn } from '../hooks/use-auth-action'
 import { loadGoogleIdentity } from '../model/google-identity'
@@ -121,13 +122,18 @@ export function GoogleAuthButton({ mode, onSuccess, onEnrollmentChange }: Google
       <form className="auth-google-phone" onSubmit={event => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
-        void submit(credential, String(data.get('phone') ?? '').trim())
+        const phone = phoneNumberSchema.safeParse(String(data.get('phone') ?? ''))
+        if (!phone.success) {
+          setMessage(phone.error.issues[0].message)
+          return
+        }
+        void submit(credential, phone.data)
       }}>
         <p>Số điện thoại giúp nơi lưu trú liên hệ với bạn về đơn đặt phòng.</p>
         <div className="auth-field-group">
           <label className="auth-field-label" htmlFor={phoneId}>Số điện thoại</label>
           <input className="auth-input" id={phoneId} name="phone" type="tel" autoComplete="tel"
-            placeholder="0912 345 678" maxLength={20} required readOnly={google.isPending} />
+            placeholder="0912 345 678 hoặc +1 202 555 0123" maxLength={30} required readOnly={google.isPending} />
         </div>
         <button type="submit" className="auth-btn-primary" disabled={google.isPending}>Tạo tài khoản</button>
         <button type="button" className="auth-switch-btn" disabled={google.isPending} onClick={clearEnrollment}>

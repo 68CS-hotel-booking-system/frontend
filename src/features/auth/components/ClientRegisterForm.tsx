@@ -264,7 +264,7 @@ export function ClientRegisterForm({
                 id={`${id}-password`}
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="new-password"
-                placeholder="Tối thiểu 15 ký tự"
+                placeholder="Tối thiểu 8 ký tự"
                 disabled={busy}
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={
@@ -292,7 +292,7 @@ export function ClientRegisterForm({
           </button>
         </div>
         <p className="auth-field-hint" id={`${id}-password-hint`}>
-          Mật khẩu cần tối thiểu 15 ký tự theo quy định bảo mật hệ thống.
+          Mật khẩu dài 8–128 ký tự. Không bắt buộc chữ hoa, số hay ký tự đặc biệt.
         </p>
         {errors.password && (
           <p

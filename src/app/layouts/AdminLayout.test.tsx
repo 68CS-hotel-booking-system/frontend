@@ -16,7 +16,7 @@ describe('AdminLayout component', () => {
     setSession(null)
   })
 
-  it('hides owner-only staff navigation when the account also has ADMIN', () => {
+  it('hides owner-only vouchers navigation when the account also has ADMIN', () => {
     setSession(adminTokens)
     const qc = new QueryClient()
     qc.setQueryData(['auth', 'current-user', 'admin-layout-test-token'], {
@@ -150,7 +150,8 @@ describe('AdminLayout component', () => {
     expect(markup).toContain('href="/hotels"')
     expect(markup).toContain('href="/bookings"')
     expect(markup).toContain('href="/customers"')
-    expect(markup).toContain('href="/staff"')
+    expect(markup).not.toContain('href="/staff"')
+    expect(markup).not.toContain('Nhân sự khách sạn')
     expect(markup).toContain('href="/vouchers"')
     expect(markup).toContain('href="/finance"')
     expect(markup).toContain('href="/reports"')
@@ -163,18 +164,80 @@ describe('AdminLayout component', () => {
     expect(markup).not.toContain('href="/system-status"')
   })
 
-  it('displays exact breadcrumb title for /staff route', () => {
+  it('shows portal profile breadcrumb label by role for /admin/profile', () => {
     setSession(adminTokens)
-    const qc = new QueryClient()
+    const ownerQc = new QueryClient()
+    ownerQc.setQueryData(['auth', 'current-user', 'admin-layout-test-token'], {
+      id: '88888888-8888-4888-8888-888888888888',
+      email: 'owner@stayhub.vn',
+      fullName: 'Phạm Khách Sạn',
+      phone: null,
+      status: 'ACTIVE',
+      emailVerified: true,
+      version: 1,
+      roles: ['HOTEL_OWNER'],
+    })
+
+    const ownerMarkup = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/admin/profile']}>
+        <QueryClientProvider client={ownerQc}>
+          <AdminLayout />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    )
+    expect(ownerMarkup).toContain('Hồ sơ chủ khách sạn')
+    ownerQc.clear()
+
+    const adminQc = new QueryClient()
+    adminQc.setQueryData(['auth', 'current-user', 'admin-layout-test-token'], {
+      id: '99999999-9999-4999-8999-999999999999',
+      email: 'admin@stayhub.vn',
+      fullName: 'Trần Quản Trị',
+      phone: null,
+      status: 'ACTIVE',
+      emailVerified: true,
+      version: 1,
+      roles: ['ADMIN'],
+    })
+
+    const adminMarkup = renderToStaticMarkup(
+      <MemoryRouter initialEntries={['/admin/profile']}>
+        <QueryClientProvider client={adminQc}>
+          <AdminLayout />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    )
+    expect(adminMarkup).toContain('Hồ sơ quản trị')
+    adminQc.clear()
+  })
+
+  it('adds aria-label to collapsed sidebar links on /hotels/:hotelId routes', () => {
+    setSession(adminTokens)
+    const ownerQc = new QueryClient()
+    ownerQc.setQueryData(['auth', 'current-user', 'admin-layout-test-token'], {
+      id: '88888888-8888-4888-8888-888888888888',
+      email: 'owner@stayhub.vn',
+      fullName: 'Phạm Khách Sạn',
+      phone: null,
+      status: 'ACTIVE',
+      emailVerified: true,
+      version: 1,
+      roles: ['HOTEL_OWNER'],
+    })
+
     const markup = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/staff']}>
-        <QueryClientProvider client={qc}>
+      <MemoryRouter initialEntries={['/hotels/h1']}>
+        <QueryClientProvider client={ownerQc}>
           <AdminLayout />
         </QueryClientProvider>
       </MemoryRouter>,
     )
 
-    expect(markup).toContain('Nhân sự khách sạn')
+    expect(markup).toContain('aria-label="Tổng quan"')
+    expect(markup).toContain('aria-label="Khách sạn"')
+    expect(markup).toContain('aria-expanded="false"')
+    ownerQc.clear()
   })
+
 })
 

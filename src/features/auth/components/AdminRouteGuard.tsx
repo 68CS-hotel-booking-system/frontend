@@ -83,7 +83,7 @@ export function AdminRouteGuard({ children }: { children?: ReactNode }) {
   }
 
   // Các phân hệ vận hành riêng của owner vẫn được bảo vệ khi admin nhập URL trực tiếp.
-  const ownerOnlyRoute = ['/staff', '/vouchers'].some(path => location.pathname === path || location.pathname.startsWith(`${path}/`))
+  const ownerOnlyRoute = ['/vouchers'].some(path => location.pathname === path || location.pathname.startsWith(`${path}/`))
   if (isAdmin && ownerOnlyRoute) {
     return <Navigate to="/admin/overview" replace />
   }

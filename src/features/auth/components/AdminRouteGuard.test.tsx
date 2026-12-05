@@ -21,17 +21,17 @@ describe('AdminRouteGuard component', () => {
     { roles: ['ADMIN'], allowed: false },
     { roles: ['ADMIN', 'HOTEL_OWNER'], allowed: false },
     { roles: ['HOTEL_OWNER'], allowed: true },
-  ].flatMap(entry => ['/staff', '/vouchers'].map(path => ({ ...entry, path }))))('limits $path to the owner context: $roles', ({ roles, allowed, path }) => {
+  ].flatMap(entry => ['/vouchers'].map(path => ({ ...entry, path }))))('limits $path to the owner context: $roles', ({ roles, allowed, path }) => {
     setSession(tokens)
     const qc = new QueryClient()
     qc.setQueryData(['auth', 'current-user', 'test-token'], {
-      id: '33333333-3333-4333-8333-333333333333', email: 'staff-scope@stayhub.vn',
+      id: '33333333-3333-4333-8333-333333333333', email: 'owner-scope@stayhub.vn',
       fullName: 'Kiểm thử quyền', phone: null, status: 'ACTIVE', emailVerified: true, version: 1, roles,
     })
-    const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[`${path}?hotelId=test#team`]}>
-      <QueryClientProvider client={qc}><AdminRouteGuard><div data-testid="owner-staff-page">Nhân sự owner</div></AdminRouteGuard></QueryClientProvider>
+    const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[`${path}?hotelId=test#offers`]}>
+      <QueryClientProvider client={qc}><AdminRouteGuard><div data-testid="owner-vouchers-page">Ưu đãi owner</div></AdminRouteGuard></QueryClientProvider>
     </MemoryRouter>)
-    expect(markup.includes('owner-staff-page')).toBe(allowed)
+    expect(markup.includes('owner-vouchers-page')).toBe(allowed)
     qc.clear()
   })
 

@@ -28,7 +28,7 @@ it('shows supported profile fields and removes unavailable sections', () => {
   expect(html.match(/<button[^>]*type="submit"[^>]*>/)?.[0]).toContain('disabled')
 })
 
-it.each([['+84900000000', '+84', '900000000'], ['+442079460000', '', '+442079460000']])(
+it.each([['', '+84', ''], ['0901234567', '+84', '0901234567'], ['+84900000000', '+84', '900000000'], ['+12025550123', '+1', '2025550123'], ['+442079460000', '', '+442079460000']])(
   'displays the phone %s without silently changing the stored number',
   (phone, code, visibleNumber) => {
     const html = renderProfile(phone)

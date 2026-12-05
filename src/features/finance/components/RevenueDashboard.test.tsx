@@ -90,3 +90,27 @@ it('renders SVG donut, cashflow, contract split and hotel sales status charts fr
   expect(html).toContain('<svg')
   client.clear()
 })
+
+it('renders compact overview summary linking to /finance without duplicating accounting tables', () => {
+  const client = new QueryClient()
+  client.setQueryData(['finance-dashboard', 'owner-test'], {
+    bookingCount: 2, bookedAmount: 4000000, collectedAmount: 4000000, completedAmount: 2000000,
+    platformAmount: 200000, ownerAmount: 1800000, missingCommissionCount: 0, pendingRefundAmount: 500000, refundedAmount: 0, netCollectedAmount: 4000000,
+    contracts: [contractRevenue],
+    hotels: [{ hotelId: '11111111-1111-4111-8111-111111111111', hotelName: 'Khách sạn thử',
+      contractStatus: 'EFFECTIVE', endsAt: '2026-12-31T00:00:00Z', acceptingBookings: true }],
+  })
+  const html = renderToStaticMarkup(
+    <MemoryRouter>
+      <QueryClientProvider client={client}>
+        <RevenueDashboard variant="overview" />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  )
+  expect(html).toContain('Doanh thu &amp; hoa hồng')
+  expect(html).toContain('1.800.000')
+  expect(html).toContain('href="/finance"')
+  expect(html).toContain('href="/refunds"')
+  expect(html).not.toContain('<table')
+  client.clear()
+})

@@ -10,13 +10,18 @@ export const voucherSchema = z.object({
  status: z.enum(['ACTIVE', 'SCHEDULED', 'PAUSED', 'EXPIRED', 'EXHAUSTED']), version: money,
 })
 export const voucherCodeSchema = z.string().trim().toUpperCase().regex(/^[A-Z0-9][A-Z0-9_-]{2,29}$/, 'Mã gồm 3–30 chữ cái, số, dấu gạch ngang hoặc gạch dưới.')
-const amount = z.number().int('Nhập số nguyên.').safe().min(1).max(1_000_000_000_000)
+const amount = z
+  .number('Nhập số nguyên hợp lệ.')
+  .int('Nhập số nguyên.')
+  .safe()
+  .min(1, 'Nhập giá trị từ 1 trở lên.')
+  .max(1_000_000_000_000, 'Giá trị tối đa là 1.000.000.000.000.')
 export const voucherFormSchema = z.object({
  code: voucherCodeSchema, name: z.string().trim().min(1, 'Nhập tên chương trình.').max(100),
  discountType: z.enum(['PERCENT', 'FIXED']), discountValue: amount,
- maxDiscountAmount: amount.nullable(), minOrderAmount: z.number().int().min(0).max(1_000_000_000_000),
+ maxDiscountAmount: amount.nullable(), minOrderAmount: z.number('Nhập số nguyên hợp lệ.').int('Nhập số nguyên.').min(0, 'Giá trị tối thiểu là 0.').max(1_000_000_000_000, 'Giá trị vượt quá giới hạn.'),
  startsAt: z.string().min(1, 'Chọn thời gian bắt đầu.'), endsAt: z.string().min(1, 'Chọn thời gian kết thúc.'),
- usageLimit: z.number().int().min(1).max(1_000_000),
+ usageLimit: z.number('Nhập số nguyên hợp lệ.').int('Nhập số nguyên.').min(1, 'Tối thiểu 1 lượt sử dụng.').max(1_000_000, 'Tối đa 1.000.000 lượt.'),
 }).superRefine((v, ctx) => {
  if (v.discountType === 'PERCENT' && v.discountValue > 99) ctx.addIssue({ code: 'custom', path: ['discountValue'], message: 'Phần trăm giảm từ 1 đến 99.' })
  if (v.discountType === 'FIXED' && v.maxDiscountAmount !== null) ctx.addIssue({ code: 'custom', path: ['maxDiscountAmount'], message: 'Mức giảm cố định không dùng giới hạn giảm thêm.' })

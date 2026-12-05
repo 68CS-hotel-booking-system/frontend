@@ -16,7 +16,7 @@ describe('AdminOverviewPage component', () => {
     setSession(null)
   })
 
-  it('renders overview header and operational tasks with truthful data boundaries', () => {
+  it('renders overview header and admin operational links with truthful data boundaries', () => {
     setSession(adminTokens)
     const qc = new QueryClient()
     qc.setQueryData(['auth', 'current-user', 'overview-test-token'], {
@@ -38,33 +38,36 @@ describe('AdminOverviewPage component', () => {
       </MemoryRouter>,
     )
 
-    // Heading
+    // Heading & primary link
     expect(markup).toContain('Tổng quan')
     expect(markup).toContain('Theo dõi nhu cầu, doanh thu và vận hành StayHub trong một màn hình.')
+    expect(markup).toContain('Quản lý tài khoản')
+    expect(markup).toContain('href="/admin/users"')
 
-    // Live verified user data
+    // Live verified user data & avatar link
     expect(markup).toContain('Vũ Quản Trị Hệ Thống')
     expect(markup).toContain('lead.admin@stayhub.vn')
+    expect(markup).toContain('href="/admin/profile"')
 
-    // Real operational & status sections
-    expect(markup).toContain('Quản lý tài khoản')
-    expect(markup).toContain('Khách sạn')
+    // Admin operational links & system status
+    expect(markup).toContain('Xét duyệt khách sạn')
+    expect(markup).toContain('href="/admin/hotel-review-requests"')
+    expect(markup).toContain('Người dùng &amp; Phân quyền')
     expect(markup).toContain('Trạng thái máy chủ')
+    expect(markup).toContain('href="/system-status"')
     expect(markup).toContain('Doanh thu &amp; hoa hồng')
 
-    // All mock data & demo labels removed
+    // Admin must NOT see owner-only vouchers quick link or technical jargon / mock data
+    expect(markup).not.toContain('href="/vouchers"')
+    expect(markup).not.toContain('Endpoint Actuator /health')
+    expect(markup).not.toContain('NO_SHOW')
     expect(markup).not.toContain('Phiên demo')
     expect(markup).not.toContain('Dữ liệu minh họa')
-    expect(markup).not.toContain('dữ liệu mô phỏng')
-    expect(markup).not.toContain('Công việc cần xử lý')
-    expect(markup).not.toContain('đơn chờ xử lý')
-    expect(markup).not.toContain('Chưa kết nối')
-    expect(markup).not.toContain('Lượng đặt phòng theo thời gian')
-    expect(markup).not.toContain('Doanh thu nền tảng theo thời gian')
     expect(markup).not.toContain('Chạy kiểm tra mô phỏng')
+    qc.clear()
   })
 
-  it('adapts header CTA and hides admin-only user module for HOTEL_OWNER', () => {
+  it('adapts overview for HOTEL_OWNER without exposing admin infrastructure or internal jargon', () => {
     setSession(adminTokens)
     const qc = new QueryClient()
     qc.setQueryData(['auth', 'current-user', 'overview-test-token'], {
@@ -87,10 +90,19 @@ describe('AdminOverviewPage component', () => {
     )
 
     expect(markup).toContain('Chủ Khách Sạn')
+    expect(markup).toContain('Quản lý khách sạn')
+    expect(markup).toContain('href="/hotels"')
+    expect(markup).toContain('Voucher &amp; Ưu đãi')
+    expect(markup).toContain('href="/vouchers"')
+    expect(markup).toContain('khách không đến')
+    expect(markup).toContain('Hợp đồng &amp; Đối soát')
+
     expect(markup).not.toContain('Quản lý tài khoản')
     expect(markup).not.toContain('Người dùng &amp; Phân quyền')
+    expect(markup).not.toContain('Trạng thái máy chủ')
+    expect(markup).not.toContain('Spring Boot')
+    expect(markup).not.toContain('NO_SHOW')
     expect(markup).not.toContain('Chạy kiểm tra mô phỏng')
-    expect(markup).toContain('6 phân hệ vận hành đối tác')
+    qc.clear()
   })
 })
-

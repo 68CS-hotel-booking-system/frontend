@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   AppstoreOutlined,
   CheckOutlined,
@@ -29,31 +29,35 @@ interface SwitcherHotelItemProps {
 function SwitcherHotelItem({ hotel, isSelected, onSelect }: SwitcherHotelItemProps) {
   const { data: coverUrl } = useHotelCoverImage(hotel.id, hotel.coverImageUrl)
   const displayImage = coverUrl || hotel.coverImageUrl
+  const [failedUrl, setFailedUrl] = useState<string | null>(null)
+  const showImage = Boolean(displayImage) && failedUrl !== displayImage
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-colors text-xs border cursor-pointer ${
+      className={`w-full min-h-[52px] flex items-center justify-between p-2 rounded-xl text-left transition-colors text-xs border cursor-pointer ${
         isSelected
           ? 'bg-[#eef8f5] text-[#0b5f53] font-semibold border-[#bcd8cf]'
-          : 'bg-transparent text-[#1e293b] hover:bg-[#f1f5f9] border-transparent'
+          : 'bg-transparent text-[#12211d] hover:bg-[#f7fbfa] border-transparent'
       }`}
     >
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200/80 overflow-hidden flex items-center justify-center shrink-0">
-          {displayImage ? (
+        <div className="w-9 h-9 rounded-lg bg-[#eef3f1] border border-[#dce7e3] overflow-hidden flex items-center justify-center shrink-0">
+          {showImage && displayImage ? (
             <img
               src={displayImage}
-              alt={hotel.name}
+              alt=""
               className="w-full h-full object-cover"
               loading="lazy"
+              onError={() => setFailedUrl(displayImage)}
             />
           ) : (
             <div
               className={`w-full h-full flex items-center justify-center ${
-                isSelected ? 'bg-[#0b5f53] text-white' : 'bg-[#eef3f1] text-[#55655f]'
+                isSelected ? 'bg-[#0b5f53] text-white' : 'bg-[#eef3f1] text-[#344a44]'
               }`}
+              aria-hidden="true"
             >
               <ShopOutlined className="text-sm" />
             </div>
@@ -63,23 +67,23 @@ function SwitcherHotelItem({ hotel, isSelected, onSelect }: SwitcherHotelItemPro
           <div className="flex items-center gap-1.5">
             <span
               className={`truncate text-xs ${
-                isSelected ? 'font-bold text-[#08473e]' : 'font-semibold text-slate-800'
+                isSelected ? 'font-bold text-[#08473e]' : 'font-semibold text-[#12211d]'
               }`}
             >
               {hotel.name}
             </span>
             {hotel.status === 'DRAFT' && (
-              <span className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-500 font-medium shrink-0">
+              <span className="text-xs px-1.5 py-0.5 rounded bg-[#eef3f1] text-[#344a44] font-medium shrink-0">
                 Nháp
               </span>
             )}
           </div>
-          <div className="text-[11px] text-[#64748b] truncate font-normal mt-0.5">
+          <div className="text-xs text-[#526760] truncate font-normal mt-0.5">
             {hotel.cityName || hotel.address || 'Cơ sở lưu trú'}
           </div>
         </div>
       </div>
-      {isSelected && <CheckOutlined className="text-[#0b5f53] shrink-0 text-xs ml-2" />}
+      {isSelected && <CheckOutlined className="text-[#0b5f53] shrink-0 text-xs ml-2" aria-hidden="true" />}
     </button>
   )
 }
@@ -87,9 +91,24 @@ function SwitcherHotelItem({ hotel, isSelected, onSelect }: SwitcherHotelItemPro
 export function HotelSwitcher() {
   const [open, setOpen] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [failedTriggerUrl, setFailedTriggerUrl] = useState<string | null>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
   const navigate = useNavigate()
   const location = useLocation()
   const { hotel, hotelId, completion } = useHotelWorkspace()
+
+  useEffect(() => {
+    if (!open) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [open])
 
   // Danh sách khách sạn của owner để switch
   const hotelsQuery = useManagementHotelsQuery({ page: 0, size: 50 })
@@ -105,6 +124,7 @@ export function HotelSwitcher() {
     currentHotel?.coverImageUrl || hotel?.coverImageUrl,
   )
   const triggerCoverImage = currentCoverUrl || currentHotel?.coverImageUrl || hotel?.coverImageUrl
+  const showTriggerImage = Boolean(triggerCoverImage) && failedTriggerUrl !== triggerCoverImage
 
   // Filter theo ô tìm kiếm
   const normalizedKeyword = searchTerm.trim().toLowerCase()
@@ -148,11 +168,11 @@ export function HotelSwitcher() {
   const popoverContent = (
     <div className="w-[340px] max-w-[calc(100vw-32px)] flex flex-col p-1">
       {/* Header Popover: Tiêu đề + Số lượng */}
-      <div className="px-2 pt-1 pb-2 flex items-center justify-between border-b border-slate-100">
-        <span className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">
+      <div className="px-2 pt-1 pb-2 flex items-center justify-between border-b border-[#dce7e3]">
+        <span className="text-xs font-bold text-[#344a44] uppercase tracking-wider">
           Chuyển cơ sở lưu trú
         </span>
-        <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded-full">
+        <span className="text-xs font-semibold text-[#344a44] bg-[#eef3f1] px-2 py-0.5 rounded-full">
           {allHotels.length} cơ sở
         </span>
       </div>
@@ -162,22 +182,23 @@ export function HotelSwitcher() {
         <div className="pt-2 px-1 pb-1">
           <Input
             placeholder="Tìm theo tên hoặc địa chỉ..."
-            prefix={<SearchOutlined className="text-slate-400 text-xs" />}
+            aria-label="Tìm cơ sở theo tên hoặc địa chỉ"
+            prefix={<SearchOutlined className="text-[#526760] text-xs" aria-hidden="true" />}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             allowClear
-            size="small"
-            className="!rounded-lg !text-xs !bg-slate-50/70 hover:!bg-white focus:!bg-white !border-slate-200"
+            size="middle"
+            className="!min-h-[44px] !rounded-xl !text-xs !bg-[#f7fbfa] hover:!bg-white focus:!bg-white !border-[#bfd3cd]"
           />
         </div>
       )}
 
-      {/* Vùng danh sách cuộn độc lập (max-h-72 cuộn mượt không che hết màn hình) */}
+      {/* Vùng danh sách cuộn độc lập */}
       <div className="max-h-[300px] overflow-y-auto px-1 py-1 space-y-1 scrollbar-thin">
         {/* Khách sạn hiện tại (Đang quản lý) */}
         {currentHotel && isCurrentMatching && (
           <div>
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 py-1">
+            <div className="text-xs font-bold text-[#526760] uppercase tracking-wider px-1 py-1">
               Đang quản lý
             </div>
             <SwitcherHotelItem
@@ -194,7 +215,7 @@ export function HotelSwitcher() {
         {/* Các cơ sở khác */}
         {filteredOtherHotels.length > 0 && (
           <div className="pt-1">
-            <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 py-1">
+            <div className="text-xs font-bold text-[#526760] uppercase tracking-wider px-1 py-1">
               Cơ sở khác ({filteredOtherHotels.length})
             </div>
             <div className="space-y-1">
@@ -212,23 +233,23 @@ export function HotelSwitcher() {
 
         {/* Khi tìm kiếm không có kết quả */}
         {!isCurrentMatching && filteredOtherHotels.length === 0 && (
-          <div className="py-6 text-center text-xs text-slate-400">
+          <div className="py-6 text-center text-xs text-[#526760]">
             Không tìm thấy cơ sở phù hợp với &ldquo;{searchTerm}&rdquo;
           </div>
         )}
       </div>
 
       {/* Footer hành động nhanh */}
-      <div className="pt-2 mt-1 border-t border-slate-100 px-1 flex items-center justify-between">
+      <div className="pt-2 mt-1 border-t border-[#dce7e3] px-1 flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => {
             setOpen(false)
             void navigate('/hotels')
           }}
-          className="text-xs text-slate-600 hover:text-[#0b5f53] font-medium flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-slate-50 transition-colors border-0 bg-transparent cursor-pointer"
+          className="min-h-[44px] text-xs text-[#344a44] hover:text-[#0b5f53] font-medium flex items-center gap-1.5 px-3 rounded-lg hover:bg-[#f7fbfa] transition-colors border-0 bg-transparent cursor-pointer"
         >
-          <AppstoreOutlined className="text-xs" />
+          <AppstoreOutlined className="text-xs" aria-hidden="true" />
           <span>Xem tất cả ({allHotels.length})</span>
         </button>
         <button
@@ -237,9 +258,9 @@ export function HotelSwitcher() {
             setOpen(false)
             void navigate('/hotels?create=true')
           }}
-          className="text-xs text-[#0b5f53] hover:text-[#08473e] font-semibold flex items-center gap-1 px-2 py-1 rounded-md hover:bg-[#eef8f5] transition-colors border-0 bg-transparent cursor-pointer"
+          className="min-h-[44px] text-xs text-[#0b5f53] hover:text-[#08473e] font-semibold flex items-center gap-1 px-3 rounded-lg hover:bg-[#eef8f5] transition-colors border-0 bg-transparent cursor-pointer"
         >
-          <PlusOutlined className="text-xs" />
+          <PlusOutlined className="text-xs" aria-hidden="true" />
           <span>Thêm cơ sở</span>
         </button>
       </div>
@@ -256,20 +277,23 @@ export function HotelSwitcher() {
         placement="bottomLeft"
       >
         <button
+          ref={triggerRef}
           type="button"
-          className="inline-flex w-full sm:w-auto min-w-0 items-center gap-2.5 px-3 py-2 rounded-xl border border-[#dce7e3] bg-white hover:bg-[#f7fbfa] hover:border-[#bcd8cf] transition-all cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-[#0b5f53]/20 shadow-2xs"
+          className="inline-flex min-h-[44px] w-full sm:w-auto min-w-0 items-center gap-2.5 px-3 py-1.5 rounded-xl border border-[#dce7e3] bg-white hover:bg-[#f7fbfa] hover:border-[#bcd8cf] transition-colors cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b5f53] shadow-2xs"
           aria-label={`Khách sạn hiện tại: ${hotelName}. Bấm để đổi khách sạn.`}
           aria-expanded={open}
+          aria-haspopup="dialog"
         >
-          <div className="w-8 h-8 rounded-lg bg-[#eef8f5] text-[#0b5f53] border border-slate-200/80 overflow-hidden flex items-center justify-center shrink-0">
-            {triggerCoverImage ? (
+          <div className="w-8 h-8 rounded-lg bg-[#eef8f5] text-[#0b5f53] border border-[#dce7e3] overflow-hidden flex items-center justify-center shrink-0">
+            {showTriggerImage && triggerCoverImage ? (
               <img
                 src={triggerCoverImage}
-                alt={hotelName}
+                alt=""
                 className="w-full h-full object-cover"
+                onError={() => setFailedTriggerUrl(triggerCoverImage)}
               />
             ) : (
-              <ShopOutlined className="text-base" />
+              <ShopOutlined className="text-base" aria-hidden="true" />
             )}
           </div>
           <div className="flex flex-1 flex-col min-w-0">
@@ -286,7 +310,8 @@ export function HotelSwitcher() {
             {Object.values(completion.resourceStates ?? {}).includes('loading') ? 'Đang tải hồ sơ…' : Object.values(completion.resourceStates ?? {}).includes('error') ? 'Chưa tải đủ hồ sơ' : `Hoàn thiện ${completion.percent}%`}
           </span>
           <DownOutlined
-            className={`text-[10px] text-[#5f736e] shrink-0 transition-transform duration-200 ${
+            aria-hidden="true"
+            className={`hotel-switcher-chevron text-xs text-[#526760] shrink-0 transition-transform duration-200 ${
               open ? 'rotate-180' : ''
             }`}
           />
