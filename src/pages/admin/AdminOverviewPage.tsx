@@ -232,7 +232,7 @@ export function AdminOverviewPage() {
             Tác vụ vận hành theo phân hệ
           </h2>
           <span className="text-[12.5px] text-[#5f736e]">
-            {isAdmin ? '7 phân hệ tính năng quản trị' : '6 phân hệ vận hành đối tác'}
+            {isAdmin ? '6 phân hệ tính năng quản trị' : '6 phân hệ vận hành đối tác'}
           </span>
         </div>
 
@@ -320,32 +320,34 @@ export function AdminOverviewPage() {
             </button>
           </div>
 
-          {/* Module 4: Vouchers */}
-          <div className="module-card p-5 flex flex-col justify-between gap-4">
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <div className="w-[42px] h-[42px] rounded-[11px] bg-[#eef8f5] border border-[#d6ebe5] text-[#0b5f53] flex items-center justify-center text-lg">
-                  <TagOutlined />
+          {/* Module 4: Vouchers (Hotel Owner only — /vouchers redirects Admin back to overview) */}
+          {!isAdmin && (
+            <div className="module-card p-5 flex flex-col justify-between gap-4">
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between">
+                  <div className="w-[42px] h-[42px] rounded-[11px] bg-[#eef8f5] border border-[#d6ebe5] text-[#0b5f53] flex items-center justify-center text-lg">
+                    <TagOutlined />
+                  </div>
+                </div>
+                <div>
+                  <h3 className="text-[17.5px] font-semibold tracking-[-0.02em] text-[#12211d] m-0">
+                    Voucher
+                  </h3>
+                  <p className="text-[14.5px] text-[#5f736e] mt-1.5 mb-0 leading-[22px]">
+                    Danh sách mã giảm giá, thiết lập điều kiện áp dụng, hạn mức sử dụng và kích hoạt/tạm dừng.
+                  </p>
                 </div>
               </div>
-              <div>
-                <h3 className="text-[17.5px] font-semibold tracking-[-0.02em] text-[#12211d] m-0">
-                  Voucher
-                </h3>
-                <p className="text-[14.5px] text-[#5f736e] mt-1.5 mb-0 leading-[22px]">
-                  Danh sách mã giảm giá, thiết lập điều kiện áp dụng, hạn mức sử dụng và kích hoạt/tạm dừng.
-                </p>
-              </div>
+              <button
+                type="button"
+                onClick={() => navigate('/vouchers')}
+                className="w-full min-h-[44px] px-4 rounded-[8px] bg-[#eef8f5] hover:bg-[#d9f0ea] text-[#0b5f53] font-semibold text-[13px] flex items-center justify-between cursor-pointer border-0 transition-colors"
+              >
+                <span>Quản lý voucher</span>
+                <ArrowRightOutlined className="module-cta-arrow transition-transform duration-150" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => navigate('/vouchers')}
-              className="w-full min-h-[44px] px-4 rounded-[8px] bg-[#eef8f5] hover:bg-[#d9f0ea] text-[#0b5f53] font-semibold text-[13px] flex items-center justify-between cursor-pointer border-0 transition-colors"
-            >
-              <span>Quản lý voucher</span>
-              <ArrowRightOutlined className="module-cta-arrow transition-transform duration-150" />
-            </button>
-          </div>
+          )}
 
           {/* Module 5: Complaints */}
           <div className="module-card p-5 flex flex-col justify-between gap-4">
@@ -401,8 +403,8 @@ export function AdminOverviewPage() {
             </button>
           </div>
 
-          {/* Module 7: Reports (Centered in desktop 3-col layout when 7 modules) */}
-          <div className={`module-card ${isAdmin ? 'lg:col-start-2 ' : ''}p-5 flex flex-col justify-between gap-4`}>
+          {/* Module 7: Reports */}
+          <div className="module-card p-5 flex flex-col justify-between gap-4">
             <div className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
                 <div className="w-[42px] h-[42px] rounded-[11px] bg-[#eef8f5] border border-[#d6ebe5] text-[#0b5f53] flex items-center justify-center text-lg">

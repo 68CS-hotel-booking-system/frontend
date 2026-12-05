@@ -51,6 +51,8 @@ describe('AdminOverviewPage component', () => {
     expect(markup).toContain('Khách sạn')
     expect(markup).toContain('Trạng thái máy chủ')
     expect(markup).toContain('Doanh thu &amp; hoa hồng')
+    expect(markup).toContain('6 phân hệ tính năng quản trị')
+    expect(markup).not.toContain('Quản lý voucher')
 
     // All mock data & demo labels removed
     expect(markup).not.toContain('Phiên demo')
