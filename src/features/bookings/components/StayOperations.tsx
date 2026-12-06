@@ -96,7 +96,7 @@ export function StayOperations({ booking, hotelId }: { booking: BookingDetail; h
 
         {mutation.isError && <Alert type="error" showIcon title="Không thể cập nhật lưu trú" description={errorMessage(mutation.error)} />}
       </div>
-      <RoomAssignments booking={booking} hotelId={hotelId} />
+      {isConfirmed && <RoomAssignments booking={booking} hotelId={hotelId} />}
     </section>
   )
 }

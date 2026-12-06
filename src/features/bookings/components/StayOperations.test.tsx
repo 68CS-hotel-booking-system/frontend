@@ -82,10 +82,10 @@ describe('StayOperations', () => {
     expect(html).not.toContain('Trả phòng')
   })
 
-  it('shows only check-out and room assignment when status is CHECKED_IN', () => {
+  it('shows only check-out and hides room assignment when status is CHECKED_IN (BK-15)', () => {
     const html = renderOperations('CHECKED_IN')
     expect(html).toContain('Trả phòng')
-    expect(html).toContain('Lưu phân công phòng')
+    expect(html).not.toContain('Lưu phân công phòng')
     expect(html).not.toContain('Nhận phòng')
     expect(html).not.toContain('Khách không đến')
     expect(html).not.toContain('Ghi nhận đến muộn')
