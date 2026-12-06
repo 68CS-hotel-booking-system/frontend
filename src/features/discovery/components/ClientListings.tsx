@@ -60,7 +60,7 @@ export function ClientListings({ showPromotion = true, home = false }: { showPro
           <p>Chọn điểm đến, xem phòng còn trống và đặt kỳ nghỉ tiếp theo cùng StayHub.</p>
           <Link to="/experiences" viewTransition className="stayhub-inline-link">Khám phá điểm đến <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="stayhub-welcome-media"><img src="/assets/resort-warm.jpg" alt="" fetchPriority="high" /></div>
+        <div className="stayhub-welcome-media"><img src="/assets/resort-warm.jpg" alt="" width={1200} height={800} decoding="async" fetchPriority="high" /></div>
       </div>
     </section>}
     <ClientListingSearchBar form={flow.form} cities={flow.cities.data ?? []} onSubmit={flow.submit} />
@@ -98,17 +98,17 @@ export function ClientListings({ showPromotion = true, home = false }: { showPro
           <button type="button" className="ref-filter-btn" aria-haspopup="dialog" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(true)}><ClientReferenceIcon name="filters" size={16} />Bộ lọc{filterCount > 0 && <span className="ref-filter-count">{filterCount}</span>}</button>
         </div>
       </div>
-      {!flow.parsed && <div className="ref-inline-error" role="alert"><p>Thông tin tìm kiếm chưa hợp lệ. Hãy chọn lại ngày, số khách hoặc bộ lọc.</p><button className="ref-btn ref-btn-secondary" onClick={() => flow.setParams({})}>Đặt lại</button></div>}
-      {flow.cities.isError && <div className="ref-inline-error" role="alert"><p>Không tải được thành phố.</p><button className="ref-btn ref-btn-secondary" onClick={() => void flow.cities.refetch()}>Thử lại</button></div>}
+      {!flow.parsed && <div className="ref-inline-error" role="alert"><p>Thông tin tìm kiếm chưa hợp lệ. Hãy chọn lại ngày, số khách hoặc bộ lọc.</p><button type="button" className="ref-btn ref-btn-secondary" onClick={() => flow.setParams({})}>Đặt lại</button></div>}
+      {flow.cities.isError && <div className="ref-inline-error" role="alert"><p>Không tải được thành phố.</p><button type="button" className="ref-btn ref-btn-secondary" onClick={() => void flow.cities.refetch()}>Thử lại</button></div>}
       {flow.parsed && flow.query.isPending && <div className="ref-grid" role="status" aria-label="Đang tải khách sạn">{Array.from({ length: 8 }, (_, i) => <ClientListingSkeleton key={i} />)}</div>}
       {flow.query.isError && <div className="ref-empty" role="alert"><h2 className="ref-empty-title">Không thể tải danh sách chỗ nghỉ</h2><p className="ref-empty-text">Vui lòng kiểm tra kết nối và thử lại.</p><button className="ref-btn ref-btn-secondary" type="button" onClick={() => void flow.query.refetch()}>Thử lại</button></div>}
-      {flow.query.data && !flow.query.isError && flow.parsed && (hotels.length ? <div className="ref-grid" role="list">{hotels.map(hotel => <ClientListingCard key={hotel.id} hotel={hotel} stay={flow.parsed!.stay} saved={savedIds.has(hotel.id)} onToggleSaved={() => toggleSaved(hotel.id)} />)}</div> : <div className="ref-empty">
+      {flow.query.data && !flow.query.isError && flow.parsed && (hotels.length ? <div className="ref-grid" role="list">{hotels.map((hotel, index) => <ClientListingCard key={hotel.id} hotel={hotel} stay={flow.parsed!.stay} saved={savedIds.has(hotel.id)} onToggleSaved={() => toggleSaved(hotel.id)} headingLevel={home ? 'h3' : 'h2'} eager={index < 4} />)}</div> : <div className="ref-empty">
         <ClientReferenceIcon name="search" size={48} /><h2 className="ref-empty-title">Không tìm thấy chỗ nghỉ phù hợp</h2><p className="ref-empty-text">Thử đổi điểm đến, ngày lưu trú hoặc bỏ bớt bộ lọc.</p><button className="ref-btn ref-btn-primary" type="button" onClick={() => flow.setParams({}, { preventScrollReset: true })}>Xóa bộ lọc tìm kiếm</button>
       </div>)}
       {flow.query.data && flow.query.data.totalPages > 1 && <nav className="ref-pagination" aria-label="Phân trang khách sạn"><Pagination current={flow.query.data.page + 1} pageSize={8} total={flow.query.data.totalElements} showSizeChanger={false} onChange={page => { const next = new URLSearchParams(flow.params); next.set('page', String(page - 1)); flow.setParams(next); document.getElementById('stays')?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }) }} /></nav>}
     </section>
     {showPromotion && isAuthorized && <section className="ref-host-section" id="host"><div className="ref-wrap"><div className="ref-host-card">
-      <div className="ref-host-copy"><p className="ref-eyebrow">Dành cho chủ khách sạn</p><h2 className="ref-host-title">Quản lý khách sạn của bạn cùng StayHub.</h2><p className="ref-host-text">Cập nhật thông tin khách sạn, quản lý phòng và bảng giá trên cùng một nền tảng.</p><Link to="/admin/overview" className="ref-btn ref-btn-primary">Khách sạn của tôi</Link></div>
+      <div className="ref-host-copy"><h2 className="ref-host-title">Quản lý khách sạn của bạn cùng StayHub.</h2><p className="ref-host-text">Cập nhật thông tin khách sạn, quản lý phòng và bảng giá trên cùng một nền tảng.</p><Link to="/admin/overview" className="ref-btn ref-btn-primary">Khách sạn của tôi</Link></div>
       <div className="ref-host-media"><img className="ref-od-media ref-od-media-cover" src="/assets/client/hotel-heritage.jpg" alt="" loading="lazy" decoding="async" /></div>
     </div></div></section>}
     {filtersOpen && <ClientFilterDrawer initial={currentFilters} onApply={applyFilters} onClose={() => setFiltersOpen(false)} />}

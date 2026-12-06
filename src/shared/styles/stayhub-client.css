@@ -1,29 +1,30 @@
 .stayhub-client {
-  --ref-bg: #fffcfb;
-  --ref-surface: #fff;
-  --ref-surface-warm: #faf2f3;
-  --ref-fg: #241f20;
-  --ref-muted: #655b5f;
-  --ref-border: #e1d6d9;
-  --ref-border-soft: #eee4e6;
-  --ref-accent: #c91f4b;
-  --ref-accent-hover: #a9183d;
-  --ref-accent-active: #921236;
+  --ref-bg: #ffffff;
+  --ref-surface: #ffffff;
+  --ref-surface-warm: #f7f7f7;
+  --ref-fg: #222222;
+  --ref-muted: #6a6a6a;
+  --ref-border: #dddddd;
+  --ref-border-soft: #ebebeb;
+  --ref-accent: #d90b38;
+  --ref-accent-hover: #b80930;
+  --ref-accent-active: #9e0829;
   --ref-font-display: 'Be Vietnam Pro', system-ui, sans-serif;
   --ref-font-body: var(--ref-font-display);
   --ref-container-max: 1376px;
   --stayhub-ease: cubic-bezier(.16, 1, .3, 1);
-  --stayhub-shadow: 0 14px 36px rgb(55 33 41 / 9%);
-  --focus-ring: #c91f4b;
+  --stayhub-shadow: 0 6px 20px rgb(0 0 0 / 8%);
+  --focus-ring: #222222;
   background: var(--ref-bg);
   color: var(--ref-fg);
   font-family: var(--ref-font-body);
 }
 
-.stayhub-client ::selection { background: #f6d7e0; color: #5b1429; }
+.stayhub-client ::selection { background: #ffe4ea; color: var(--ref-fg); }
 .stayhub-client :where(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--ref-accent);
-  outline-offset: 3px;
+  outline: 2px solid var(--ref-fg);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 .stayhub-client #main:focus { outline: none; }
 .stayhub-client :is(#main, #stays) {
@@ -42,10 +43,10 @@
   transition: color 160ms ease, background-color 160ms ease;
 }
 .stayhub-client .ref-nav-tab[aria-current="page"] {
-  color: var(--ref-accent);
-  background: var(--ref-surface-warm);
+  color: var(--ref-fg);
+  background: transparent;
+  font-weight: 600;
 }
-.stayhub-client .ref-nav-tab[aria-current="page"]::after { content: none; }
 .stayhub-client .ref-user-pill,
 .stayhub-icon-link {
   display: inline-flex;
@@ -68,12 +69,12 @@
 }
 .stayhub-client .ref-user-pill { padding: 4px; }
 .stayhub-client.ref-account-dropdown { background: transparent; }
-.stayhub-client .ref-user-initial { background: var(--ref-surface-warm); color: var(--ref-accent); }
+.stayhub-client .ref-user-initial { background: var(--ref-fg); color: #ffffff; }
 .stayhub-client .ref-user-pill:hover,
 .stayhub-icon-link:is(:hover, [aria-current="page"]) {
-  border-color: #d69aab;
+  border-color: var(--ref-fg);
   background: var(--ref-surface-warm);
-  color: var(--ref-accent);
+  color: var(--ref-fg);
 }
 .stayhub-client .stayhub-mobile-trigger { display: none; }
 .stayhub-client .ref-header-inner { justify-content: space-between; }
@@ -83,9 +84,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   min-height: clamp(290px, 31vw, 390px);
+  border: 1px solid var(--ref-border-soft);
   border-radius: 24px;
   overflow: hidden;
-  background: #f8ecee;
+  background: var(--ref-surface-warm);
 }
 .stayhub-welcome-copy {
   align-self: center;
@@ -111,8 +113,7 @@
   position: relative;
   overflow: hidden;
   min-height: 100%;
-  background: #cba69f;
-  animation: stayhub-photo-reveal 620ms var(--stayhub-ease) both;
+  background: var(--ref-border-soft);
 }
 .stayhub-welcome-media img {
   position: absolute;
@@ -121,10 +122,6 @@
   height: 100%;
   object-fit: cover;
   object-position: center 47%;
-}
-@keyframes stayhub-photo-reveal {
-  from { clip-path: inset(0 0 0 10%); }
-  to { clip-path: inset(0); }
 }
 .stayhub-inline-link {
   display: inline-flex;
@@ -136,7 +133,7 @@
   text-decoration-thickness: 1px;
   text-underline-offset: .28em;
 }
-.stayhub-client .stayhub-inline-link { color: var(--ref-accent-hover); }
+.stayhub-client .stayhub-inline-link { color: var(--ref-fg); }
 .stayhub-inline-link span { transition: transform 180ms var(--stayhub-ease); }
 .stayhub-inline-link:is(:hover, :focus-visible) span { transform: translateX(4px); }
 .stayhub-client .ref-search-bar { background: var(--ref-surface); box-shadow: var(--stayhub-shadow); }
@@ -154,7 +151,7 @@
 .stayhub-client .book-total,
 .stayhub-client .checkout-reference,
 .stayhub-client .pending-pay { font-variant-numeric: tabular-nums; }
-.stayhub-client .ref-site-footer { border-top: 1px solid var(--ref-border); background: #f8f1f2; }
+.stayhub-client .ref-site-footer { border-top: 1px solid var(--ref-border); background: var(--ref-surface-warm); }
 .client-theme.hotel-detail-theme.stayhub-client { background: var(--ref-bg); }
 .stayhub-client :is(.hotel-detail-site-footer, .customer-account-shell) {
   font-family: var(--ref-font-body);
@@ -239,11 +236,11 @@
 ::view-transition-old(root) { animation-duration: 115ms; }
 ::view-transition-new(root) { animation-duration: 225ms; }
 
-@media (max-width: 900px) {
+@media (max-width: 899px) {
   .stayhub-client .ref-main-nav { display: none; }
   .stayhub-client .stayhub-mobile-trigger { display: inline-flex; }
 }
-@media (min-width: 901px) {
+@media (min-width: 900px) {
   .stayhub-client .ref-search-bar .ref-search-go { width: auto; gap: 8px; padding-inline: 16px; }
   .stayhub-client .ref-search-bar .ref-go-label { display: inline; font-size: 14px; }
 }
@@ -273,11 +270,10 @@
 }
 .stayhub-client .ref-sort-trigger:is(:hover, [aria-expanded="true"]),
 .stayhub-client .ref-filter-btn:is(:hover, [aria-expanded="true"]) {
-  border-color: #d69aab;
+  border-color: var(--ref-fg);
   background: var(--ref-surface-warm);
 }
 @media (prefers-reduced-motion: reduce) {
-  .stayhub-client .stayhub-welcome-media { animation: none; }
   .stayhub-client .stayhub-inline-link span,
   .stayhub-client .ref-stay-photo-link:hover .ref-stay-image { transform: none; }
   ::view-transition-group(*),
