@@ -96,7 +96,7 @@ describe('AppLayout navigation', () => {
       </MemoryRouter>,
     )
     expect(markup).toContain('StayHub Admin')
-    expect(markup).toContain('href="/admin/users"')
+    expect(markup).toContain('href="/admin/overview"')
   })
 })
 
