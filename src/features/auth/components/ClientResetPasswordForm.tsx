@@ -208,7 +208,7 @@ export function ClientResetPasswordForm({
           </button>
         </div>
         <p className="text-xs text-[#655b5f] m-0" id={`${id}-newPassword-hint`}>
-          Mật khẩu dài 15–128 ký tự.
+          Mật khẩu dài 8–128 ký tự. Không bắt buộc chữ hoa, số hay ký tự đặc biệt.
         </p>
         {errors.newPassword && (
           <p className="auth-field-error" id={`${id}-newPassword-error`} role="alert">

@@ -1,27 +1,370 @@
-.voucher-panel { color: #12211d; }
-.voucher-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 20px 0 12px; }
-.voucher-toolbar > div { flex: 1 1 300px; }
-.voucher-toolbar h2, .voucher-list h3 { margin: 0 0 8px; }
-.voucher-toolbar p, .voucher-note { color: #52635d; line-height: 1.6; }
-.voucher-note { max-width: 80ch; margin: 12px 0 20px; font-size: 14px; }
-.voucher-list { list-style: none; padding: 0; margin: 16px 0; }
-.voucher-list > li { padding: 24px 0; border-bottom: 1px solid #dce7e3; }
-.voucher-row-title { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
-.voucher-row-title code { font-size: 16px; overflow-wrap: anywhere; }
-.voucher-status { font-size: 14px; white-space: nowrap; }
-.voucher-list dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin: 20px 0; }
-.voucher-list dt { color: #52635d; font-size: 14px; margin-bottom: 4px; }
-.voucher-list dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.voucher-empty { padding: 32px 0; }
-.voucher-form { color: #12211d; }
-.voucher-form > p { line-height: 1.6; margin: 12px 0 20px; }
-.voucher-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-.voucher-form label { display: block; margin-bottom: 8px; font-weight: 600; }
-.voucher-form input, .voucher-form select { width: 100%; min-width: 0; min-height: 42px; border: 1px solid #b7c6c1; border-radius: 8px; padding: 8px 12px; color: #12211d; background: #fff; font: inherit; box-sizing: border-box; }
-.voucher-form input[aria-invalid="true"] { border-color: #a51c30; }
-.voucher-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
-.voucher-error { color: #a51c30; font-size: 14px; line-height: 1.5; margin: 6px 0; }
-.voucher-form :focus-visible, .voucher-panel :focus-visible { outline: 2px solid #0b5f53; outline-offset: 3px; }
+/* ==========================================================================
+   StayHub Partner Portal — Voucher & Offers Management Styles
+   Checkout voucher styles (.checkout-voucher*) remain isolated at bottom.
+   ========================================================================== */
+
+.voucher-page,
+.voucher-modal {
+  --vp-teal: var(--teal, #0b5f53);
+  --vp-teal-dark: var(--teal-dark, #08473e);
+  --vp-teal-soft: var(--teal-soft, #d9f0ea);
+  --vp-teal-tint: var(--teal-tint, #eef8f5);
+  --vp-teal-border: var(--color-admin-teal-border, #cce6de);
+  --vp-surface: var(--surface, #ffffff);
+  --vp-surface-soft: var(--surface-soft, #f7fbfa);
+  --vp-bg: var(--bg, #f4f8f7);
+  --vp-ink: var(--ink, #12211d);
+  --vp-ink-2: var(--ink-2, #344a44);
+  --vp-muted: var(--muted, #5f736e);
+  --vp-border: var(--border, #dce7e3);
+  --vp-border-strong: var(--border-strong, #bfd3cd);
+  --vp-danger: var(--danger, #9b2c22);
+  --vp-danger-soft: var(--color-admin-danger-soft, #fef2f2);
+  --vp-danger-border: var(--color-admin-danger-border, #f5c2c0);
+  --vp-danger-ink: var(--color-admin-danger-ink, #7f1d1d);
+  --vp-success: var(--success, #0f7a5f);
+  caret-color: var(--vp-teal);
+}
+
+.voucher-page ::selection,
+.voucher-modal ::selection {
+  background-color: var(--vp-teal-soft);
+  color: var(--vp-teal-dark);
+}
+
+/* Override unlayered global.css h1/h2/h3 sizes */
+.voucher-page h1.voucher-page-title {
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--vp-ink);
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .voucher-page h1.voucher-page-title {
+    font-size: 30px;
+  }
+}
+
+.voucher-panel h2.voucher-section-title,
+.voucher-modal h2.voucher-section-title {
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--vp-ink);
+  margin: 0;
+}
+
+.voucher-panel h3.voucher-card-title,
+.voucher-modal h3.voucher-form-section-title {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--vp-ink);
+  margin: 0;
+}
+
+.voucher-modal h3.voucher-alert-title {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0;
+  color: var(--vp-danger-ink);
+  margin: 0;
+}
+
+/* Hotel selector control */
+.voucher-select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--vp-border-strong);
+  border-radius: 10px;
+  padding: 0 12px;
+  background-color: var(--vp-surface);
+  color: var(--vp-ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.voucher-select:hover:not(:disabled) {
+  border-color: var(--vp-teal);
+}
+
+.voucher-select:focus-visible {
+  outline: 2px solid var(--vp-teal);
+  outline-offset: 2px;
+}
+
+/* Filter chips */
+.voucher-filter-chip {
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--vp-border);
+  background-color: var(--vp-surface);
+  color: var(--vp-ink-2);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.voucher-filter-chip:hover {
+  border-color: var(--vp-teal);
+  background-color: var(--vp-surface-soft);
+}
+
+.voucher-filter-chip[aria-pressed='true'] {
+  background-color: var(--vp-teal-soft);
+  border-color: var(--vp-teal-border);
+  color: var(--vp-teal-dark);
+}
+
+.voucher-filter-chip:focus-visible {
+  outline: 2px solid var(--vp-teal);
+  outline-offset: 2px;
+}
+
+/* Voucher rows */
+.voucher-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.voucher-item-card {
+  border: 1px solid var(--vp-border);
+  border-radius: 12px;
+  background-color: var(--vp-surface-soft);
+  padding: 18px 20px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.voucher-item-card:hover {
+  border-color: var(--vp-border-strong);
+  box-shadow: 0 3px 10px rgba(8, 36, 31, 0.05);
+}
+
+.voucher-code-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-teal-border);
+  background-color: var(--vp-teal-tint);
+  color: var(--vp-teal-dark);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+
+.voucher-copy-btn {
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--vp-border);
+  background-color: var(--vp-surface);
+  color: var(--vp-ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+
+.voucher-copy-btn:hover {
+  border-color: var(--vp-teal);
+  color: var(--vp-teal-dark);
+  background-color: var(--vp-teal-tint);
+}
+
+.voucher-copy-btn:focus-visible {
+  outline: 2px solid var(--vp-teal);
+  outline-offset: 2px;
+}
+
+/* Usage progress bar */
+.voucher-progress-track {
+  height: 6px;
+  width: 100%;
+  border-radius: 9999px;
+  background-color: var(--vp-border);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.voucher-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--vp-teal);
+  transition: width 220ms ease;
+}
+
+/* Modal scroll region & sticky footer so mobile/desktop never clips submit CTA */
+.voucher-modal .ant-modal-container,
+.voucher-modal .ant-modal-content {
+  background-color: var(--vp-surface) !important;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.voucher-modal-scroll {
+  max-height: min(64dvh, 540px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Discount type radio-cards */
+.voucher-type-card {
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--vp-border);
+  background-color: var(--vp-surface);
+  color: var(--vp-ink);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.voucher-type-card:hover:not(:disabled) {
+  border-color: var(--vp-teal);
+  background-color: var(--vp-surface-soft);
+}
+
+.voucher-type-card.is-selected {
+  border-color: var(--vp-teal);
+  background-color: var(--vp-teal-tint);
+}
+
+.voucher-type-card:focus-visible {
+  outline: 2px solid var(--vp-teal);
+  outline-offset: 2px;
+}
+
+/* Form controls (unified 44px height & >= 4.5:1 placeholder contrast) */
+.voucher-form {
+  color: var(--vp-ink);
+}
+
+.voucher-form fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.voucher-form label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--vp-ink);
+}
+
+.voucher-form input,
+.voucher-form select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  border: 1px solid var(--vp-border-strong);
+  border-radius: 10px;
+  padding: 0 12px;
+  color: var(--vp-ink);
+  background: var(--vp-surface);
+  font: inherit;
+  font-size: 14px;
+  box-sizing: border-box;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.voucher-form input::placeholder {
+  color: var(--vp-muted);
+  opacity: 1;
+}
+
+.voucher-form input:focus-visible,
+.voucher-form select:focus-visible {
+  outline: 2px solid var(--vp-teal);
+  outline-offset: 2px;
+  border-color: var(--vp-teal);
+}
+
+.voucher-form input[aria-invalid='true'] {
+  border-color: var(--vp-danger);
+}
+
+.voucher-form input.voucher-code-input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.voucher-error {
+  color: var(--vp-danger);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  margin: 5px 0 0;
+}
+
+.voucher-error-summary {
+  background-color: var(--vp-danger-soft);
+  border: 1px solid var(--vp-danger-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--vp-danger-ink);
+}
+
+.voucher-error-summary:focus {
+  outline: 2px solid var(--vp-danger);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voucher-select,
+  .voucher-filter-chip,
+  .voucher-item-card,
+  .voucher-copy-btn,
+  .voucher-progress-fill,
+  .voucher-type-card,
+  .voucher-form input,
+  .voucher-form select {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Checkout Voucher (Customer Booking Checkout — Keep Isolated & Unchanged)
+   ========================================================================== */
 .checkout-voucher { padding: 20px 0; border-bottom: 1px solid #e6dadd; margin-bottom: 20px; }
 .checkout-voucher h2 { font-size: 18px; margin: 0 0 16px; }
 .checkout-voucher label { display: block; margin-bottom: 8px; font-size: 14px; }
@@ -30,6 +373,3 @@
 .checkout-voucher button { border: 1px solid #c91f4b; border-radius: 8px; color: #a6173d; background: #fff; padding: 10px 12px; font: inherit; white-space: nowrap; cursor: pointer; }
 .checkout-voucher button:disabled { opacity: .55; cursor: default; }
 .checkout-voucher :focus-visible { outline: 2px solid #c91f4b; outline-offset: 3px; }
-.voucher-page-hotel { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 20px 0; }
-.voucher-page-hotel select { width: min(100%, 400px); min-height: 42px; padding: 8px 12px; border: 1px solid #b7c6c1; border-radius: 8px; background: white; font: inherit; color: #12211d; }
-@media (max-width: 640px) { .voucher-fields, .voucher-list dl { grid-template-columns: 1fr; } .voucher-row-title { flex-wrap: wrap; } .voucher-page-hotel { align-items: stretch; flex-direction: column; } }

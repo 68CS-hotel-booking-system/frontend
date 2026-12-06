@@ -57,7 +57,16 @@
   --color-admin-border: #dce7e3;
   --color-admin-border-strong: #bfd3cd;
   --color-admin-success: #0f7a5f;
+  --color-admin-success-soft: #eaf6f1;
+  --color-admin-success-border: #cde9dc;
+  --color-admin-teal-border: #cce6de;
+  --color-admin-warning-soft: #fffbeb;
+  --color-admin-warning-border: #fde68a;
+  --color-admin-warning-ink: #92400e;
   --color-admin-danger: #9b2c22;
+  --color-admin-danger-soft: #fef7f7;
+  --color-admin-danger-border: #f5c2c0;
+  --color-admin-danger-ink: #7f1d1d;
   --color-admin-chart-pending: #946412;
   --color-admin-chart-confirmed: #4e9b86;
   --color-admin-chart-completed: #0b5f53;

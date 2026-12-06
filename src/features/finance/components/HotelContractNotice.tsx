@@ -12,13 +12,15 @@ import { contractSalesLabels, isContractEndingSoon } from '../model/contract-sta
 export function HotelContractNotice({
   hotelId,
   hideActionLink = false,
+  layout = 'inline',
 }: {
   hotelId: string
   hideActionLink?: boolean
+  layout?: 'inline' | 'stacked'
 }) {
   const { query, canView, isAdmin } = useFinanceDashboard()
   if (!canView) return null
-  if (query.isPending) return <p role="status" className="muted">Đang tải trạng thái hợp đồng…</p>
+  if (query.isPending) return <p role="status" className="text-xs text-[#526760] m-0">Đang tải trạng thái hợp đồng…</p>
   if (query.isError) {
     return (
       <Alert
@@ -26,7 +28,11 @@ export function HotelContractNotice({
         showIcon
         title="Chưa tải được trạng thái hợp đồng"
         action={
-          <Button loading={query.isFetching} onClick={() => void query.refetch()}>
+          <Button
+            className="!min-h-[44px] !rounded-xl font-semibold"
+            loading={query.isFetching}
+            onClick={() => void query.refetch()}
+          >
             Thử lại
           </Button>
         }
@@ -52,23 +58,27 @@ export function HotelContractNotice({
         : `${nextStep} Các đơn đã tạo vẫn được phục vụ theo điều kiện của đơn.`
 
   const isHealthy = hotel.acceptingBookings && !soon
+  const isStacked = layout === 'stacked'
 
   return (
-    <div
-      role="alert"
-      className={
-        isHealthy
-          ? 'rounded-2xl border border-[#cde9dc] border-l-4 border-l-[#0f7a5f] bg-[#f7fbf9] px-5 py-4 shadow-2xs'
-          : 'rounded-2xl border border-[#f2dec0] border-l-4 border-l-[#b45309] bg-[#fffdf8] px-5 py-4 shadow-2xs'
-      }
+    <section
+      role={isHealthy ? 'region' : 'alert'}
+      aria-label="Trạng thái hợp đồng khách sạn"
+      className="rounded-2xl border border-[#dce7e3] bg-white p-5 shadow-2xs space-y-3"
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
+      <div className={isStacked ? 'flex flex-col gap-3' : 'flex flex-col sm:flex-row sm:items-center justify-between gap-3'}>
+        <div
+          className={
+            isHealthy
+              ? 'flex items-start gap-3 min-w-0 flex-1 rounded-xl border border-[#cde9dc] bg-[#f7fbf9] p-3.5'
+              : 'flex items-start gap-3 min-w-0 flex-1 rounded-xl border border-[#f2dec0] bg-[#fffdf8] p-3.5'
+          }
+        >
           <span
             className={
               isHealthy
                 ? 'w-9 h-9 rounded-xl bg-[#eaf6f1] text-[#0f7a5f] flex items-center justify-center text-base shrink-0 mt-0.5'
-                : 'w-9 h-9 rounded-xl bg-[#fef3c7] text-[#b45309] flex items-center justify-center text-base shrink-0 mt-0.5'
+                : 'w-9 h-9 rounded-xl bg-[#fef3c7] text-[#946412] flex items-center justify-center text-base shrink-0 mt-0.5'
             }
             aria-hidden="true"
           >
@@ -76,7 +86,7 @@ export function HotelContractNotice({
           </span>
           <div className="min-w-0">
             <p className="m-0 text-sm font-bold text-[#12211d]">{title}</p>
-            <p className="m-0 mt-1 text-xs sm:text-[13px] text-[#5f736e] leading-relaxed">{description}</p>
+            <p className="m-0 mt-1 text-xs sm:text-[13px] text-[#526760] leading-relaxed">{description}</p>
             {hotel.endsAt && (
               <p className="m-0 mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#344a44] tabular-nums">
                 <ClockCircleOutlined aria-hidden="true" />
@@ -88,13 +98,15 @@ export function HotelContractNotice({
         {!hideActionLink && (
           <Link
             to={`/contracts?hotelId=${hotelId}`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b5f53] hover:text-[#08473e] bg-[#eef8f5] hover:bg-[#d9f0ea] border border-[#cde5dd] px-3.5 py-2 rounded-xl no-underline shrink-0 transition-colors self-start sm:self-center"
+            className={`hotel-ov-btn-secondary inline-flex items-center justify-center gap-1.5 min-h-[44px] text-xs font-semibold text-[#12211d] hover:text-[#0b5f53] bg-white hover:bg-[#eef8f5] border border-[#bfd3cd] hover:border-[#0b5f53] px-4 rounded-xl no-underline transition-colors ${
+              isStacked ? 'w-full' : 'shrink-0 self-start sm:self-center'
+            }`}
           >
             <span>{isAdmin ? 'Quản lý hợp đồng' : 'Xem hợp đồng'}</span>
-            <ArrowRightOutlined className="text-[10px]" aria-hidden="true" />
+            <ArrowRightOutlined className="text-xs" aria-hidden="true" />
           </Link>
         )}
       </div>
-    </div>
+    </section>
   )
 }

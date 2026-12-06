@@ -6,7 +6,7 @@ import { checkoutHref } from '@/features/bookings'
 import { PublicGuestReviews } from '@/features/guest-reviews'
 import { PublicRoomTypePhotos } from '@/features/rooms'
 import { AuthModal, useSession } from '@/features/auth'
-import { cancellationPolicyLabel, describeHotelCancellationPolicy } from '@/shared/lib/cancellation-policy'
+import { cancellationPolicyLabel, getHotelCancellationTiers, summarizeHotelCancellationPolicy } from '@/shared/lib/cancellation-policy'
 import { ClientGuestPicker, ClientStayDatePicker, ClientHotelGallery, HotelDetailActions, HotelDetailIcon, HotelAmenityIcon, useStayQuote, type StayParams } from '@/features/discovery'
 import '@/shared/styles/hotel-stay-detail.css'
 import '@/shared/styles/stay-detail-design.css'
@@ -39,8 +39,25 @@ export function HotelDetailPage() {
   const roomId = url.get('roomTypeId') ?? ''
   const [amenitiesOpen, setAmenitiesOpen] = useState(false)
   const [descriptionOpen, setDescriptionOpen] = useState(false)
-  const activeSection = location.hash.replace(/^#stay-/, '') || 'rooms'
+  const [policyOpen, setPolicyOpen] = useState(false)
+  const [visibleSection, setVisibleSection] = useState('')
+  const activeSection = visibleSection || location.hash.replace(/^#stay-/, '') || 'rooms'
   const detailReady = Boolean(detail.hotel)
+  useEffect(() => {
+    if (!detailReady || typeof IntersectionObserver === 'undefined') return
+    const ids = detailSections.map(([id]) => id)
+    const nodes = ids.map(id => document.getElementById(`stay-${id}`)).filter((el): el is HTMLElement => Boolean(el))
+    if (!nodes.length) return
+    const observer = new IntersectionObserver(entries => {
+      const intersecting = entries.filter(entry => entry.isIntersecting)
+      if (!intersecting.length) return
+      intersecting.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      const next = intersecting[0].target.id.replace(/^stay-/, '')
+      if (next) setVisibleSection(next)
+    }, { rootMargin: '-160px 0px -55% 0px', threshold: 0 })
+    nodes.forEach(node => observer.observe(node))
+    return () => observer.disconnect()
+  }, [detailReady])
   useEffect(() => {
     if (!detailReady || !location.hash.startsWith('#stay-')) return
     const target = document.getElementById(location.hash.slice(1))
@@ -53,7 +70,11 @@ export function HotelDetailPage() {
   const bookingTrigger = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    if (bookingOpen) bookingClose.current?.focus({ preventScroll: true })
+    if (!bookingOpen) return
+    bookingClose.current?.focus({ preventScroll: true })
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prevOverflow }
   }, [bookingOpen])
 
   function openBooking(trigger: HTMLButtonElement) {
@@ -80,11 +101,54 @@ export function HotelDetailPage() {
   }
   const selected = detail.roomTypes.find(room => room.id === roomId)
   const currentQuote = valid && available && !inventory.isFetching && !inventory.isError && !quote.isFetching && !quote.isError ? quote.data : undefined
-  if (!validId) return <div className="p-10">Không tìm thấy khách sạn. <Link to="/">Về trang chủ</Link></div>
-  if (detail.isLoading) return <div className="p-10" role="status">Đang tải khách sạn…</div>
-  if (detail.isError || !detail.hotel) return <div className="p-10" role="alert">Không tìm thấy hoặc không tải được khách sạn. <button onClick={detail.refetch}>Thử lại</button> <Link to="/">Về trang chủ</Link></div>
+  if (!validId) return (
+    <div className="stay-detail-design">
+      <div className="wrap">
+        <section className="stay-state-card" role="status">
+          <h1 className="sec-title">Không tìm thấy khách sạn.</h1>
+          <div className="stay-state-actions">
+            <Link className="stay-detail-outline" to="/">Về trang chủ</Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  )
+  if (detail.isLoading) return (
+    <div className="stay-detail-design">
+      <div className="wrap">
+        <section className="stay-state-card" role="status">
+          <p>Đang tải khách sạn…</p>
+        </section>
+      </div>
+    </div>
+  )
+  if (detail.isError || !detail.hotel) return (
+    <div className="stay-detail-design">
+      <div className="wrap">
+        <section className="stay-state-card" role="alert">
+          <h1 className="sec-title">Không tìm thấy hoặc không tải được khách sạn.</h1>
+          <div className="stay-state-actions">
+            <button type="button" className="stay-detail-outline" onClick={detail.refetch}>Thử lại</button>
+            <Link className="crumb" to="/">Về trang chủ</Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  )
   const hotel = detail.hotel
-  if (!acceptingBookings) return <div className="wrap py-12" role="status"><h1>{hotel.name}</h1><p>Khách sạn tạm ngừng nhận đặt phòng.</p><Link to="/explore">Tìm khách sạn khác</Link></div>
+  if (!acceptingBookings) return (
+    <div className="stay-detail-design">
+      <div className="wrap">
+        <section className="stay-state-card" role="status">
+          <h1 className="sec-title">{hotel.name}</h1>
+          <p className="sec-sub">Khách sạn tạm ngừng nhận đặt phòng.</p>
+          <div className="stay-state-actions">
+            <Link className="stay-detail-outline" to="/explore">Tìm khách sạn khác</Link>
+          </div>
+        </section>
+      </div>
+    </div>
+  )
   const selectedInventory = valid && !inventory.isError && !inventory.isFetching ? inventory.data?.roomTypes.find(r => r.roomTypeId === roomId) : undefined
   return <div className="stay-detail-design">
     <div className="wrap">
@@ -96,7 +160,7 @@ export function HotelDetailPage() {
           <h1 className="pdp-title">{hotel.name}</h1>
           <div className="pdp-meta">
             {hotel.starRating != null && <><span>Khách sạn {hotel.starRating} sao</span><span className="dot-sep" aria-hidden="true">·</span></>}
-            <Link className="meta-loc" to={{ search: location.search, hash: '#stay-policies' }} state={location.state} preventScrollReset>{hotel.address}</Link>
+            <Link className="meta-loc" to={{ search: location.search, hash: '#stay-policies' }} state={location.state} preventScrollReset onClick={() => setVisibleSection('policies')}>{hotel.address}</Link>
           </div>
         </div>
         <div className="pdp-actions"><HotelDetailActions hotelId={hotelId} name={hotel.name} /></div>
@@ -108,6 +172,7 @@ export function HotelDetailPage() {
         {detailSections.map(([id, label]) => (
           <Link key={id} className="pdp-tab" to={{ search: location.search, hash: `#stay-${id}` }}
             state={location.state} preventScrollReset
+            onClick={() => setVisibleSection(id)}
             aria-current={activeSection === id ? 'location' : undefined}>{label}</Link>
         ))}
       </nav>
@@ -124,13 +189,22 @@ export function HotelDetailPage() {
           const state = valid && !inventory.isError ? inventory.data?.roomTypes.find(r => r.roomTypeId === room.id) : undefined
           const capacity = state?.maxOccupancy ?? room.maxOccupancy
           const selectedRoom = roomId === room.id
+          const stockClass = !valid || inventory.isFetching
+            ? 'room-stock'
+            : inventory.isError || (state && !state.isAvailable)
+              ? 'room-stock is-unavailable'
+              : state?.isAvailable && state.availableQuantity <= 2
+                ? 'room-stock is-low'
+                : state?.isAvailable
+                  ? 'room-stock is-available'
+                  : 'room-stock'
+          const stockText = !valid ? 'Chọn ngày để kiểm tra phòng trống' : inventory.isFetching ? 'Đang kiểm tra phòng trống…' : inventory.isError ? 'Chưa xác định tình trạng phòng' : state?.isAvailable ? `Còn ${state.availableQuantity} phòng phù hợp` : 'Không có phòng phù hợp với lựa chọn này'
           return <article key={room.id} className={`hotel-room-card${selectedRoom ? ' is-selected' : ''}`}>
             <div className="hotel-room-content">
             <PublicRoomTypePhotos hotelId={hotelId} roomTypeId={room.id} name={room.name} />
             <div className="hotel-room-info"><div className="hotel-room-title"><h3>{room.name}</h3>{selectedRoom && <span className="hotel-room-selected">Đang chọn</span>}</div>{room.description && <p>{room.description}</p>}
               <ul className="hotel-room-chips" aria-label="Sức chứa"><li><HotelDetailIcon name="guests" /><span>{room.maxAdults} người lớn · {room.maxChildren} trẻ em</span></li>{capacity != null && <li>Tối đa {capacity} khách</li>}</ul>
               {!!room.amenities?.length && <ul className="hotel-room-amenities" aria-label="Tiện ích hạng phòng">{room.amenities.map(a => <li key={a.id}><HotelAmenityIcon code={a.code} />{a.name}</li>)}</ul>}
-              <p className="hotel-room-status">{!valid ? 'Chọn ngày để kiểm tra phòng trống' : inventory.isFetching ? 'Đang kiểm tra phòng trống…' : inventory.isError ? 'Chưa xác định tình trạng phòng' : state?.isAvailable ? `Còn ${state.availableQuantity} phòng phù hợp` : 'Không có phòng phù hợp với lựa chọn này'}</p>
             </div>
             </div>
             <div className="room-buy">
@@ -141,7 +215,7 @@ export function HotelDetailPage() {
                 {valid && !inventory.isFetching && !inventory.isError && state?.totalEstimatedPrice != null && (
                   <small>{money(state.totalEstimatedPrice, state.currency)} / {nights} đêm · tạm tính</small>
                 )}
-                <p className="room-stock">{!valid ? 'Chọn ngày để kiểm tra phòng trống' : inventory.isFetching ? 'Đang kiểm tra phòng trống…' : inventory.isError ? 'Chưa xác định tình trạng phòng' : state?.isAvailable ? `Còn ${state.availableQuantity} phòng phù hợp` : 'Không có phòng phù hợp với lựa chọn này'}</p>
+                <p className={stockClass}>{stockText}</p>
               </div>
               <button type="button" className="room-cta" aria-pressed={selectedRoom} onClick={event => {
                 update({ roomTypeId: room.id })
@@ -169,10 +243,62 @@ export function HotelDetailPage() {
         </section>
         <section id="stay-policies" className="pdp-sec">
           <div className="sec-head"><h2 className="sec-title">Quy định &amp; thông tin lưu trú</h2><p className="sec-sub">Những điều bạn cần biết trước khi đặt và nhận phòng</p></div>
-          <div className="policy-card">
-            <div className="policy-item"><HotelDetailIcon name="checkIn" /><strong className="policy-title">Nhận phòng</strong><p className="policy-text">Từ {hotel.checkInTime.slice(0, 5)} mỗi ngày</p></div>
-            <div className="policy-item"><HotelDetailIcon name="checkOut" /><strong className="policy-title">Trả phòng</strong><p className="policy-text">Trước {hotel.checkOutTime.slice(0, 5)}</p></div>
-            <div className="policy-item"><HotelDetailIcon name="checkOut" /><strong className="policy-title">Chính sách hủy · {cancellationPolicyLabel(hotel.cancellationPolicy)}</strong><p className="policy-text">{describeHotelCancellationPolicy(hotel)}</p></div>
+          <div className="policy-list">
+            <div className="policy-schedule" role="group" aria-label="Giờ nhận và trả phòng">
+              <div className="policy-slot">
+                <HotelDetailIcon name="checkIn" />
+                <div className="policy-slot-body">
+                  <span className="policy-slot-label">Nhận phòng</span>
+                  <strong className="policy-slot-time">Từ {hotel.checkInTime.slice(0, 5)} mỗi ngày</strong>
+                </div>
+              </div>
+              <div className="policy-slot">
+                <HotelDetailIcon name="checkOut" />
+                <div className="policy-slot-body">
+                  <span className="policy-slot-label">Trả phòng</span>
+                  <strong className="policy-slot-time">Trước {hotel.checkOutTime.slice(0, 5)}</strong>
+                </div>
+              </div>
+            </div>
+            <div className="policy-disclosure">
+              <button
+                type="button"
+                className="policy-disclosure-trigger"
+                aria-expanded={policyOpen}
+                aria-controls="stay-cancel-details"
+                onClick={() => setPolicyOpen(open => !open)}
+              >
+                <span className="policy-disclosure-main">
+                  <HotelDetailIcon name="policy" />
+                  <span className="policy-disclosure-copy">
+                    <strong className="policy-cancel-title">Chính sách hủy · {cancellationPolicyLabel(hotel.cancellationPolicy)}</strong>
+                    <span className="policy-cancel-summary">{summarizeHotelCancellationPolicy(hotel)}</span>
+                  </span>
+                </span>
+                <span className="policy-disclosure-cue">
+                  <span>{policyOpen ? 'Thu gọn' : 'Xem chi tiết'}</span>
+                  <HotelDetailIcon name="chevron" />
+                </span>
+              </button>
+              {policyOpen && (
+                <div id="stay-cancel-details" className="policy-disclosure-panel">
+                  <ol className="policy-tiers">
+                    {getHotelCancellationTiers(hotel).map(tier => (
+                      <li key={tier.key} className={`policy-tier policy-tier--${tier.tone}`}>
+                        <span className="policy-tier-head">
+                          <span className="policy-tier-dot" aria-hidden="true" />
+                          <strong className="policy-tier-rate">{tier.refundLabel}</strong>
+                        </span>
+                        <p className="policy-tier-cond">{tier.condition}</p>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="policy-cancel-note">
+                    Mốc thời gian tính theo giờ nhận phòng tiêu chuẩn ({hotel.checkInTime.slice(0, 5)}) của khách sạn.
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
           <div className="map-block">
             <h3 className="sec-title">Vị trí &amp; chỉ dẫn di chuyển</h3>
@@ -183,9 +309,32 @@ export function HotelDetailPage() {
           </div>
         </section>
       </div>
-      <aside id="stay-booking" className={`booking${bookingOpen ? ' is-open' : ''}`} aria-label="Đặt phòng của bạn" onKeyDown={event => {
-        if (event.key === 'Escape' && bookingOpen && !event.defaultPrevented && event.currentTarget.contains(event.target as Node) && !(event.target as HTMLElement).closest('[aria-expanded="true"]')) closeBooking()
-      }}>
+      <aside
+        id="stay-booking"
+        className={`booking${bookingOpen ? ' is-open' : ''}`}
+        role={bookingOpen ? 'dialog' : undefined}
+        aria-modal={bookingOpen ? true : undefined}
+        aria-label="Đặt phòng của bạn"
+        onKeyDown={event => {
+          if (event.key === 'Escape' && bookingOpen && !event.defaultPrevented && event.currentTarget.contains(event.target as Node) && !(event.target as HTMLElement).closest('[aria-expanded="true"]')) {
+            closeBooking()
+            return
+          }
+          if (event.key === 'Tab' && bookingOpen && !event.defaultPrevented) {
+            const focusables = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null || el === document.activeElement)
+            if (!focusables.length) return
+            const first = focusables[0]
+            const last = focusables[focusables.length - 1]
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault()
+              last.focus()
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault()
+              first.focus()
+            }
+          }
+        }}
+      >
         <button ref={bookingClose} className="book-close" type="button" aria-label="Đóng bảng đặt phòng" onClick={closeBooking}>×</button>
         <div className="book-card">
           <div className="book-price-row">
@@ -196,11 +345,11 @@ export function HotelDetailPage() {
             <ClientGuestPicker label="Khách" showRoomCount autoAdjustOverflow value={{ adults: params.adults, children: params.children }} roomTypes={detail.roomTypes.map(room => ({ ...room, maxOccupancy: inventory.data?.roomTypes.find(r => r.roomTypeId === room.id)?.maxOccupancy ?? room.maxOccupancy }))} selectedRoomId={roomId} onChange={guests => update({ adults: String(guests.adults), children: String(guests.children) })} />
           </div>
           {!valid && <p className="book-note">Chọn ngày lưu trú hợp lệ (tối đa 30 đêm) và số khách để xem giá.</p>}
-          {inventory.isError && <p className="book-error" role="alert">Không kiểm tra được giá và phòng trống. <button onClick={() => void inventory.refetch()}>Thử lại</button></p>}
+          {inventory.isError && <p className="book-error" role="alert">Không kiểm tra được giá và phòng trống. <button type="button" onClick={() => void inventory.refetch()}>Thử lại</button></p>}
           <dl className="book-lines" aria-live="polite"><div className="book-line"><dt>Hạng phòng</dt><dd>{selected?.name || 'Chưa chọn hạng phòng'}</dd></div></dl>
           {selected && valid && !inventory.isFetching && !inventory.isError && !available && <p role="status" className="book-error">Hạng phòng đã chọn không còn phù hợp. Hãy đổi ngày, số khách hoặc hạng phòng.</p>}
           {roomId && valid && available && quote.isFetching && <p role="status">Đang lấy báo giá…</p>}
-          {quote.isError && valid && available && <p role="alert" className="book-error">Không lấy được báo giá. <button onClick={() => void quote.refetch()}>Thử lại</button></p>}
+          {quote.isError && valid && available && <p role="alert" className="book-error">Không lấy được báo giá. <button type="button" onClick={() => void quote.refetch()}>Thử lại</button></p>}
           <button type="button" className="hotel-stay-continue book-cta" disabled={!selected || !currentQuote} onClick={() => {
             if (!currentQuote) return
             const checkout = { href: checkoutHref(hotelId, roomId, params), totalAmount: currentQuote.totalAmount, currency: currentQuote.currency }

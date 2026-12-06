@@ -58,6 +58,83 @@ export function formatHourDuration(hours: number): string {
   return `${hours} giờ`
 }
 
+export interface CancellationPolicyTier {
+  key: string
+  refundLabel: string
+  tone: 'full' | 'partial' | 'none'
+  condition: string
+}
+
+export function getHotelCancellationTiers(policy?: Partial<CancellationPolicyConfig> | null): CancellationPolicyTier[] {
+  const cfg = normalizePolicyConfig(policy)
+  switch (cfg.cancellationPolicy) {
+    case 'FLEXIBLE':
+      return [
+        {
+          key: 'full',
+          refundLabel: 'Hoàn 100%',
+          tone: 'full',
+          condition: `Hủy trước giờ nhận phòng ít nhất ${formatHourDuration(cfg.freeCancellationHours)} (hoàn qua VNPay)`,
+        },
+        {
+          key: 'none',
+          refundLabel: 'Hoàn 0%',
+          tone: 'none',
+          condition: 'Sau mốc này hoặc không đến nhận phòng (No-show)',
+        },
+      ]
+    case 'MODERATE':
+      return [
+        {
+          key: 'full',
+          refundLabel: 'Hoàn 100%',
+          tone: 'full',
+          condition: `Trước giờ nhận phòng từ ${formatHourDuration(cfg.freeCancellationHours)}`,
+        },
+        {
+          key: 'partial',
+          refundLabel: `Hoàn ${cfg.partialRefundPercent}%`,
+          tone: 'partial',
+          condition: `Từ ${formatHourDuration(cfg.partialRefundHours)} đến dưới ${formatHourDuration(cfg.freeCancellationHours)} · giữ phí ${100 - cfg.partialRefundPercent}%`,
+        },
+        {
+          key: 'none',
+          refundLabel: 'Hoàn 0%',
+          tone: 'none',
+          condition: `Dưới ${formatHourDuration(cfg.partialRefundHours)} hoặc không đến (No-show)`,
+        },
+      ]
+    case 'NON_REFUNDABLE':
+      return [
+        {
+          key: 'none',
+          refundLabel: 'Hoàn 0%',
+          tone: 'none',
+          condition: 'Không hoàn tiền sau khi thanh toán thành công (ở mọi thời điểm trước khi nhận phòng và khi No-show)',
+        },
+      ]
+  }
+}
+
+export function formatCompactHourDuration(hours: number): string {
+  if (hours >= 48 && hours % 24 === 0) {
+    return `${hours / 24} ngày`
+  }
+  return `${hours} giờ`
+}
+
+export function summarizeHotelCancellationPolicy(policy?: Partial<CancellationPolicyConfig> | null): string {
+  const cfg = normalizePolicyConfig(policy)
+  switch (cfg.cancellationPolicy) {
+    case 'FLEXIBLE':
+      return `Hoàn 100% trước giờ nhận phòng ít nhất ${formatCompactHourDuration(cfg.freeCancellationHours)}`
+    case 'MODERATE':
+      return `Hoàn 100% trước ${formatCompactHourDuration(cfg.freeCancellationHours)} · Hoàn ${cfg.partialRefundPercent}% trước ${formatCompactHourDuration(cfg.partialRefundHours)}`
+    case 'NON_REFUNDABLE':
+      return 'Không hoàn tiền sau khi thanh toán thành công'
+  }
+}
+
 export function describeHotelCancellationPolicy(policy?: Partial<CancellationPolicyConfig> | null): string {
   const cfg = normalizePolicyConfig(policy)
   switch (cfg.cancellationPolicy) {

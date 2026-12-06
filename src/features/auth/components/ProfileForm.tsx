@@ -5,6 +5,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
 import { acceptedImageTypes, imageUploadError } from '@/shared/lib/image-upload'
+import { PHONE_COUNTRY_CODES as phoneCodes, combinePhoneNumber, splitPhoneNumber } from '@/shared/lib/phone-number'
 import { AccountIcon } from '@/shared/ui/AccountIcon'
 import { useProfileMutation } from '../hooks/use-profile'
 import { useCurrentUser } from '../hooks/use-current-user'
@@ -12,14 +13,6 @@ import { useUploadUserAvatar } from '../hooks/use-user-avatar'
 import { UserAvatar } from './UserAvatar'
 import { profileRequestSchema, type CurrentUser, type UpdateProfileRequest } from '../api/auth-contracts'
 import '@/shared/styles/customer-profile.css'
-
-const phoneCodes = [
-  { value: '', label: 'Đầy đủ' },
-  { value: '+84', label: '+84 VN' },
-  { value: '+1', label: '+1 US' },
-  { value: '+82', label: '+82 KR' },
-  { value: '+81', label: '+81 JP' },
-]
 
 export function ProfileForm({ user }: { user: CurrentUser }) {
   const mutation = useProfileMutation()
@@ -35,10 +28,6 @@ export function ProfileForm({ user }: { user: CurrentUser }) {
   })
   const submit = async (values: UpdateProfileRequest) => {
     if (submitting.current) return
-    if (phoneCodes.some(code => code.value === values.phone)) {
-      form.setError('phone', { message: 'Nhập số điện thoại sau mã quốc gia.' }, { shouldFocus: true })
-      return
-    }
     submitting.current = true
     setSaved(false)
     try {
@@ -92,25 +81,24 @@ export function ProfileForm({ user }: { user: CurrentUser }) {
         <div className="account-field">
           <label htmlFor="profile-phone">Số điện thoại<span className="account-sr-only"> (bắt buộc)</span></label>
           <Controller name="phone" control={form.control} render={({ field }) => {
-            const prefix = phoneCodes.find(code => code.value && field.value.startsWith(code.value))?.value ?? ''
-            const number = field.value.slice(prefix.length)
+            const { prefix, number } = splitPhoneNumber(field.value)
             return <div className="profile-phone-row">
               <select className="profile-select" aria-label="Mã quốc gia" value={prefix} autoComplete="tel-country-code" disabled={mutation.isPending}
                 onChange={event => {
                   const code = event.target.value
-                  field.onChange(code && number.startsWith('+') ? code : code + number)
+                  field.onChange(!code ? '+' : number.startsWith('+') ? code : code + number)
                 }}>
                 {phoneCodes.map(code => <option key={code.value} value={code.value}>{code.label}</option>)}
               </select>
               <Input {...field} id="profile-phone" type="tel" inputMode="tel" autoComplete={prefix ? 'tel-national' : 'tel'}
                 value={number} maxLength={30 - prefix.length} onChange={event => {
                   const value = event.target.value
-                  field.onChange(value.startsWith('+') ? value : prefix + value)
-                }} placeholder="Thêm số điện thoại" required readOnly={mutation.isPending}
+                  field.onChange(combinePhoneNumber(prefix, value))
+                }} placeholder={prefix === '+84' ? '0912 345 678' : 'Nhập số điện thoại'} required readOnly={mutation.isPending}
                 status={errors.phone ? 'error' : undefined} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-error' : 'profile-phone-hint'} />
             </div>
           }} />
-          <p id="profile-phone-hint">Dùng để chủ nhà liên hệ khi nhận phòng.</p>
+          <p id="profile-phone-hint">Dùng để chủ nhà liên hệ khi nhận phòng. Số Việt Nam: 0912 345 678 hoặc +84 912 345 678.</p>
           {errors.phone && <p className="account-field-error" id="profile-phone-error" role="alert">{errors.phone.message}</p>}
         </div>
       </div>

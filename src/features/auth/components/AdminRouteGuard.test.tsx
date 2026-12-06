@@ -21,17 +21,17 @@ describe('AdminRouteGuard component', () => {
     { roles: ['ADMIN'], allowed: false },
     { roles: ['ADMIN', 'HOTEL_OWNER'], allowed: false },
     { roles: ['HOTEL_OWNER'], allowed: true },
-  ].flatMap(entry => ['/staff', '/vouchers'].map(path => ({ ...entry, path }))))('limits $path to the owner context: $roles', ({ roles, allowed, path }) => {
+  ].flatMap(entry => ['/vouchers'].map(path => ({ ...entry, path }))))('limits $path to the owner context: $roles', ({ roles, allowed, path }) => {
     setSession(tokens)
     const qc = new QueryClient()
     qc.setQueryData(['auth', 'current-user', 'test-token'], {
-      id: '33333333-3333-4333-8333-333333333333', email: 'staff-scope@stayhub.vn',
+      id: '33333333-3333-4333-8333-333333333333', email: 'owner-scope@stayhub.vn',
       fullName: 'Kiểm thử quyền', phone: null, status: 'ACTIVE', emailVerified: true, version: 1, roles,
     })
-    const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[`${path}?hotelId=test#team`]}>
-      <QueryClientProvider client={qc}><AdminRouteGuard><div data-testid="owner-staff-page">Nhân sự owner</div></AdminRouteGuard></QueryClientProvider>
+    const markup = renderToStaticMarkup(<MemoryRouter initialEntries={[`${path}?hotelId=test#offers`]}>
+      <QueryClientProvider client={qc}><AdminRouteGuard><div data-testid="owner-vouchers-page">Ưu đãi owner</div></AdminRouteGuard></QueryClientProvider>
     </MemoryRouter>)
-    expect(markup.includes('owner-staff-page')).toBe(allowed)
+    expect(markup.includes('owner-vouchers-page')).toBe(allowed)
     qc.clear()
   })
 
@@ -119,7 +119,6 @@ describe('AdminRouteGuard component', () => {
       version: 1,
       roles: ['USER'],
     })
-    qc.setQueryData(['auth', 'workplaces', '11111111-1111-4111-8111-111111111111'], [])
 
     const markup = renderToStaticMarkup(
       <MemoryRouter initialEntries={['/admin/overview']}>
@@ -236,48 +235,6 @@ describe('AdminRouteGuard component', () => {
       </MemoryRouter>,
     )
     expect(markup).not.toContain('admin-content')
-  })
-
-  it('allows hotel staff with active workplace into /bookings while redirecting away from /vouchers', () => {
-    setSession(tokens)
-    const qc = new QueryClient()
-    const staffId = '44444444-4444-4444-8444-444444444444'
-    qc.setQueryData(['auth', 'current-user', 'test-token'], {
-      id: staffId,
-      email: 'letan@stayhub.vn',
-      fullName: 'Lễ Tân',
-      phone: null,
-      status: 'ACTIVE',
-      emailVerified: true,
-      version: 1,
-      roles: ['CUSTOMER'],
-    })
-    qc.setQueryData(['auth', 'workplaces', staffId], [
-      { hotelId: '11111111-1111-4111-8111-111111111111', hotelName: 'Biển Xanh', memberRole: 'RECEPTIONIST' },
-    ])
-
-    const allowedHtml = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/bookings']}>
-        <QueryClientProvider client={qc}>
-          <AdminRouteGuard>
-            <div data-testid="bookings-area">Vận hành đặt phòng</div>
-          </AdminRouteGuard>
-        </QueryClientProvider>
-      </MemoryRouter>,
-    )
-    expect(allowedHtml).toContain('bookings-area')
-
-    const deniedVoucherHtml = renderToStaticMarkup(
-      <MemoryRouter initialEntries={['/vouchers']}>
-        <QueryClientProvider client={qc}>
-          <AdminRouteGuard>
-            <div data-testid="vouchers-area">Voucher</div>
-          </AdminRouteGuard>
-        </QueryClientProvider>
-      </MemoryRouter>,
-    )
-    expect(deniedVoucherHtml).not.toContain('vouchers-area')
-    qc.clear()
   })
 })
 

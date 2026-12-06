@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router'
 import { HotelOverviewPage } from './HotelOverviewPage'
 
+const mockState = vi.hoisted(() => ({
+  coverImageUrl: null as string | null,
+}))
+
 vi.mock('@/features/auth', () => ({
   useCurrentUser: () => ({ isAdmin: false, isOwner: true }),
 }))
@@ -60,7 +64,7 @@ vi.mock('@/features/hotels', () => ({
       amenityIds: ['a1', 'a2', 'a3'],
       roomTypes: [{ id: 'r1' }, { id: 'r2' }, { id: 'r3' }],
       imageCount: 8,
-      coverImageUrl: null,
+      coverImageUrl: mockState.coverImageUrl,
       createdAt: '2026-11-01T00:00:00Z',
       updatedAt: '2026-11-01T00:00:00Z',
     },
@@ -100,5 +104,24 @@ describe('HotelOverviewPage', () => {
 
     expect(html).not.toContain('Chưa thể hiển thị thống kê')
     expect(html).not.toContain('Thống kê vận hành chưa khả dụng')
+    expect(html).toContain('role="progressbar"')
+    expect(html).toContain('aria-valuenow="90"')
+    expect(html).toContain('rel="noopener noreferrer"')
+  })
+})
+
+describe('HotelOverviewPage eager cover image', () => {
+  it('renders hero cover image eagerly with high fetchpriority', () => {
+    mockState.coverImageUrl = 'https://cdn.example/hotel-cover.jpg'
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient()}>
+          <HotelOverviewPage />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    )
+    expect(html).toContain('loading="eager"')
+    expect(html).toMatch(/fetchpriority="high"/i)
+    mockState.coverImageUrl = null
   })
 })

@@ -88,8 +88,8 @@ describe('independent authentication feature', () => {
   it.each([
     ['email-verifications', { token: 'verify-token' }, { accepted: true }, '/api/v1/auth/email-verifications'],
     ['forgot-password', { email: 'a@b.com' }, { accepted: true }, '/api/v1/auth/forgot-password'],
-    ['register', { email: 'a@b.com', password: 'a-long-new-password', fullName: 'Test', phone: '123' }, {
-      id: '11111111-1111-4111-8111-111111111111', email: 'a@b.com', fullName: 'Test', phone: '123',
+    ['register', { email: 'a@b.com', password: 'a-long-new-password', fullName: 'Test', phone: '+84912345678' }, {
+      id: '11111111-1111-4111-8111-111111111111', email: 'a@b.com', fullName: 'Test', phone: '+84912345678',
       status: 'PENDING_VERIFICATION', emailVerified: false, version: 0,
     }, '/api/v1/auth/register'],
   ] as const)('preserves the backend contract for %s', async (action, values, response, path) => {

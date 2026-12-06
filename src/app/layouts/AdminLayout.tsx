@@ -1,6 +1,6 @@
 import '@/shared/styles/admin-dashboard.css'
 import { useEffect, useMemo, useState } from 'react'
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import {
   ArrowLeftOutlined,
   CloseOutlined,
@@ -16,7 +16,7 @@ import {
 } from '@ant-design/icons'
 import { App, ConfigProvider, Dropdown, Tooltip, type MenuProps } from 'antd'
 import { errorMessage } from '@/shared/api/api-error'
-import { useAuthAction, useCurrentUser, useWorkplaces } from '@/features/auth'
+import { UserAvatar, useAuthAction, useCurrentUser } from '@/features/auth'
 import { MAIN_NAV_GROUPS } from '@/config/navigation.config'
 import { formatRoleLabel } from '@/shared/lib/format'
 
@@ -30,30 +30,18 @@ export function AdminLayout() {
   const logout = useAuthAction('logout')
   const { message } = App.useApp()
   const { currentUser, isAdmin, isOwner } = useCurrentUser()
-  const { isStaff, staffRoles } = useWorkplaces()
 
   const isOwnerOnly = Boolean(
     !isAdmin && (isOwner || currentUser?.roles?.includes('HOTEL_OWNER')),
   )
-  const isStaffOnly = Boolean(!isAdmin && !isOwnerOnly && isStaff)
 
   // Danh mục menu điều hướng tùy biến theo vai trò người dùng từ file cấu hình duy nhất
   const navGroups = useMemo(() => {
-    if (isStaffOnly) {
-      return MAIN_NAV_GROUPS.filter((g) => !g.adminOnly)
-        .map((g) => ({
-          ...g,
-          items: g.items.filter((item) =>
-            Boolean(item.staffRoles?.some((role) => staffRoles.includes(role))),
-          ),
-        }))
-        .filter((g) => g.items.length > 0)
-    }
     return MAIN_NAV_GROUPS.filter((g) => (isAdmin ? true : !g.adminOnly)).map((g) => ({
       ...g,
       items: g.items.filter((item) => (!item.adminOnly || isAdmin) && (!item.ownerOnly || isOwnerOnly)),
     }))
-  }, [isAdmin, isOwnerOnly, isStaffOnly, staffRoles])
+  }, [isAdmin, isOwnerOnly])
 
   // Trạng thái đang ở trong ngữ cảnh 1 khách sạn cụ thể (/hotels/:hotelId/*)
   const isHotelWorkspace =
@@ -80,10 +68,10 @@ export function AdminLayout() {
     currentPageTitle = 'Người dùng & Phân quyền'
   } else if (location.pathname.includes('/admin/overview')) {
     currentPageTitle = 'Tổng quan'
+  } else if (location.pathname.includes('/admin/profile')) {
+    currentPageTitle = isOwnerOnly ? 'Hồ sơ chủ khách sạn' : 'Hồ sơ quản trị'
   } else if (location.pathname.startsWith('/hotels')) {
     currentPageTitle = 'Khách sạn'
-  } else if (location.pathname.startsWith('/staff')) {
-    currentPageTitle = 'Nhân sự khách sạn'
   } else if (location.pathname.includes('/bookings')) {
     currentPageTitle = 'Đặt phòng'
   } else if (location.pathname.includes('/customers')) {
@@ -104,15 +92,17 @@ export function AdminLayout() {
     currentPageTitle = 'Trạng thái máy chủ'
   }
 
+  // Sync browser document title with current portal route
+  useEffect(() => {
+    document.title = `${currentPageTitle} — StayHub ${isOwnerOnly ? 'Partner' : 'Admin'} Portal`
+  }, [currentPageTitle, isOwnerOnly])
+
   // Real user display values
   const userFullName =
     currentUser?.fullName || (currentUser?.email ? currentUser.email.split('@')[0] : 'Tài khoản')
   const userEmail = currentUser?.email || ''
-  const userRoles = isStaffOnly
-    ? staffRoles
-    : currentUser?.roles && currentUser.roles.length > 0
-      ? currentUser.roles
-      : ['ADMIN']
+  const userRoles =
+    currentUser?.roles && currentUser.roles.length > 0 ? currentUser.roles : ['ADMIN']
   const userInitials =
     userFullName
       .split(' ')
@@ -159,14 +149,18 @@ export function AdminLayout() {
       key: 'profile-action',
       icon: <UserOutlined />,
       label: isOwnerOnly ? 'Hồ sơ chủ khách sạn' : 'Hồ sơ quản trị',
-      onClick: () => navigate('/account'),
+      onClick: () => navigate('/admin/profile'),
     },
-    {
-      key: 'settings-action',
-      icon: <SettingOutlined />,
-      label: isOwnerOnly ? 'Cài đặt cổng đối tác' : 'Cài đặt cổng quản trị',
-      onClick: () => navigate(isAdmin ? '/system-status' : '/admin/overview'),
-    },
+    ...(isAdmin
+      ? [
+          {
+            key: 'settings-action',
+            icon: <SettingOutlined />,
+            label: 'Cài đặt cổng quản trị',
+            onClick: () => navigate('/system-status'),
+          },
+        ]
+      : []),
     { type: 'divider' },
     {
       key: 'goto-home',
@@ -210,10 +204,6 @@ export function AdminLayout() {
   const isCollapsed =
     !mobileDrawerOpen && (userCollapsed !== null ? userCollapsed : isHotelWorkspace)
 
-  if (isStaffOnly && (location.pathname === '/admin/overview' || location.pathname === '/admin')) {
-    return <Navigate to="/bookings" replace />
-  }
-
   return (
     <ConfigProvider
       theme={{
@@ -222,9 +212,13 @@ export function AdminLayout() {
           colorPrimary: '#0b5f53',
           colorInfo: '#0b5f53',
           colorSuccess: '#0f7a5f',
+          colorSuccessBg: '#eaf6f1',
+          colorSuccessBorder: '#cde9dc',
+          colorSuccessText: '#08473e',
           colorError: '#9b2c22',
           colorText: '#12211d',
           colorTextSecondary: '#5f736e',
+          colorTextPlaceholder: '#5f736e',
           colorBgLayout: '#f4f8f7',
           colorBgContainer: '#ffffff',
           colorBorder: '#dce7e3',
@@ -254,6 +248,9 @@ export function AdminLayout() {
       }}
     >
       <div className="admin-console-shell bg-[#f4f8f7] text-[#12211d] min-h-screen flex">
+      <a href="#admin-main-content" className="skip-link">
+        Bỏ qua đến nội dung chính
+      </a>
       {/* Mobile Backdrop Scrim */}
       {mobileDrawerOpen && (
         <div
@@ -303,24 +300,11 @@ export function AdminLayout() {
               )}
             </NavLink>
 
-            {/* Desktop Collapse Button */}
-            {!isCollapsed && (
-              <button
-                type="button"
-                className="hidden min-[981px]:flex w-7 h-7 rounded-md text-[#5f736e] hover:text-[#0b5f53] hover:bg-[#eef8f5] transition-colors border-0 bg-transparent cursor-pointer items-center justify-center"
-                onClick={toggleCollapsed}
-                title="Thu gọn menu"
-                aria-label="Thu gọn menu"
-              >
-                <MenuFoldOutlined className="text-sm" />
-              </button>
-            )}
-
             {/* Mobile Close Button */}
             {!isCollapsed && (
               <button
                 type="button"
-                className="min-[981px]:hidden w-8 h-8 rounded-md flex items-center justify-center text-[#5f736e] hover:text-[#12211d] hover:bg-[#f7fbfa] transition-colors border-0 bg-transparent cursor-pointer"
+                className="min-[981px]:hidden w-9 h-9 rounded-md flex items-center justify-center text-[#5f736e] hover:text-[#12211d] hover:bg-[#f7fbfa] transition-colors border-0 bg-transparent cursor-pointer"
                 onClick={closeMobileDrawer}
                 aria-label="Đóng thanh điều hướng"
               >
@@ -357,6 +341,7 @@ export function AdminLayout() {
                       <Link
                         key={item.to}
                         to={item.to}
+                        aria-label={isCollapsed ? item.label : undefined}
                         className={`admin-nav-link ${isActive ? 'is-active' : ''} ${
                           isCollapsed ? '!justify-center !px-0 !py-2.5' : ''
                         }`}
@@ -386,34 +371,6 @@ export function AdminLayout() {
           </div>
         </div>
 
-        {/* Sidebar Collapse/Expand Toggle Row */}
-        <div className="pt-2 pb-1 border-t border-[#edf4f1]">
-          {isCollapsed ? (
-            <Tooltip title="Mở rộng menu" placement="right">
-              <button
-                type="button"
-                className="hidden min-[981px]:flex w-full h-8 rounded-lg text-[#5f736e] hover:text-[#0b5f53] hover:bg-[#eef8f5] transition-colors border-0 bg-transparent cursor-pointer items-center justify-center"
-                onClick={toggleCollapsed}
-                aria-label="Mở rộng menu"
-              >
-                <MenuUnfoldOutlined className="text-sm" />
-              </button>
-            </Tooltip>
-          ) : (
-            <button
-              type="button"
-              className="hidden min-[981px]:flex w-full h-8 px-2.5 rounded-lg text-xs font-medium text-[#5f736e] hover:text-[#0b5f53] hover:bg-[#eef8f5] transition-colors border-0 bg-transparent cursor-pointer items-center justify-between"
-              onClick={toggleCollapsed}
-              aria-label="Thu gọn menu"
-            >
-              <span className="flex items-center gap-2">
-                <MenuFoldOutlined className="text-sm shrink-0" />
-                <span>Thu gọn menu</span>
-              </span>
-            </button>
-          )}
-        </div>
-
         {/* Sidebar Footer User Button */}
         <div className="pt-2 border-t border-[#dce7e3]">
           <Dropdown menu={{ items: accountMenuItems }} trigger={['click']} placement="topRight">
@@ -425,8 +382,18 @@ export function AdminLayout() {
               aria-label={`Tài khoản ${isOwnerOnly ? 'chủ khách sạn' : 'quản trị viên'} ${userFullName}`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-full bg-[#0b5f53] text-white flex items-center justify-center text-xs font-semibold shrink-0">
-                  {userInitials}
+                <div className="w-8 h-8 rounded-full overflow-hidden bg-[#0b5f53] text-white flex items-center justify-center text-xs font-semibold shrink-0">
+                  {currentUser?.id ? (
+                    <UserAvatar
+                      userId={currentUser.id}
+                      name={userFullName}
+                      fallback={userInitials}
+                      size={32}
+                      loading="eager"
+                    />
+                  ) : (
+                    userInitials
+                  )}
                 </div>
                 {!isCollapsed && (
                   <div className="flex flex-col min-w-0">
@@ -455,10 +422,12 @@ export function AdminLayout() {
             {/* Desktop Collapse / Expand Toggle Button */}
             <button
               type="button"
-              className="hidden min-[981px]:flex w-8 h-8 rounded-lg border border-[#dce7e3] hover:border-[#0b5f53] hover:text-[#0b5f53] text-[#5f736e] bg-white items-center justify-center cursor-pointer transition-colors shadow-2xs"
+              className="hidden min-[981px]:flex w-11 h-11 rounded-lg border border-[#dce7e3] hover:border-[#0b5f53] hover:text-[#0b5f53] text-[#5f736e] bg-white items-center justify-center cursor-pointer transition-colors shadow-2xs"
               onClick={toggleCollapsed}
               title={isCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
               aria-label={isCollapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+              aria-expanded={!isCollapsed}
+              aria-controls="admin-sidebar"
             >
               {isCollapsed ? (
                 <MenuUnfoldOutlined className="text-sm" />
@@ -470,7 +439,7 @@ export function AdminLayout() {
             {/* Mobile Hamburger Toggle */}
             <button
               type="button"
-              className="min-[981px]:hidden w-9 h-9 rounded-lg border border-[#bfd3cd] hover:border-[#0b5f53] hover:text-[#0b5f53] text-[#344a44] bg-white flex items-center justify-center cursor-pointer transition-colors"
+              className="min-[981px]:hidden w-11 h-11 rounded-lg border border-[#bfd3cd] hover:border-[#0b5f53] hover:text-[#0b5f53] text-[#344a44] bg-white flex items-center justify-center cursor-pointer transition-colors"
               onClick={() => setMobileDrawerOpen(true)}
               aria-label="Mở thanh điều hướng"
             >
@@ -481,7 +450,7 @@ export function AdminLayout() {
             <nav aria-label="Điều hướng phân cấp" className="flex items-center gap-1.5 text-[12.5px] min-w-0">
               <NavLink
                 to="/admin/overview"
-                className="text-[#5f736e] hover:text-[#0b5f53] transition-colors no-underline hidden sm:inline"
+                className="text-[#5f736e] hover:text-[#0b5f53] transition-colors no-underline hidden sm:inline-flex min-h-[32px] items-center px-1.5 -ml-1.5 rounded-md"
               >
                 {isOwnerOnly ? 'Đối tác' : 'Quản trị'}
               </NavLink>

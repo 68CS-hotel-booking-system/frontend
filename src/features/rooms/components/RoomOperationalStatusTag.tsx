@@ -1,6 +1,17 @@
 import { Tag } from 'antd'
 import { roomOperationLabels, type RoomOperationalStatus } from '../model/room-status'
+
+const STATUS_CLASS_MAP: Record<RoomOperationalStatus, string> = {
+  OPERATING: 'rooms-op-tag--operating',
+  SCHEDULED: 'rooms-op-tag--scheduled',
+  STOPPED: 'rooms-op-tag--stopped',
+}
+
 export function RoomOperationalStatusTag({ status }: { status?: RoomOperationalStatus }) {
-  const colors = { OPERATING: { color: '#0b5f3b', background: '#e8f4ed' }, SCHEDULED: { color: '#805100', background: '#fff3d6' }, STOPPED: { color: '#526760', background: '#edf1f0' } }
-  return <Tag style={status ? colors[status] : undefined}>{status ? roomOperationLabels[status] : 'Chưa tải trạng thái vận hành'}</Tag>
+  const statusClass = status ? STATUS_CLASS_MAP[status] : 'rooms-op-tag--unknown'
+  return (
+    <Tag className={`rooms-op-tag ${statusClass}`}>
+      {status ? roomOperationLabels[status] : 'Chưa tải trạng thái vận hành'}
+    </Tag>
+  )
 }

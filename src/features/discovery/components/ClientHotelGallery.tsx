@@ -9,13 +9,13 @@ import { HotelDetailIcon } from './HotelDetailIcon'
 import { HotelDetailActions } from './HotelDetailActions'
 import '@/shared/styles/client-photo-tour.css'
 
-function Photo({ mediaId, alt, large = false }: { mediaId: string; alt: string; large?: boolean }) {
+function Photo({ mediaId, alt, large = false, eager = false }: { mediaId: string; alt: string; large?: boolean; eager?: boolean }) {
   const image = useCover(mediaId)
   const [failed, setFailed] = useState<string | null>(null)
   if (!image.data?.url || failed === image.data.url) return <div className="flex h-full min-h-40 items-center justify-center bg-[#f5f5f5] p-5 text-[#717171]">
     {image.isFetching ? 'Đang tải ảnh…' : <span>Không tải được ảnh. <button type="button" onClick={e => { e.stopPropagation(); setFailed(null); void image.refetch() }}>Thử lại</button></span>}
   </div>
-  return <img className={large ? 'max-h-[75vh] w-full object-contain' : 'h-full w-full object-cover'} src={image.data.url} alt={alt} loading={large ? 'eager' : 'lazy'} onError={() => setFailed(image.data!.url)} />
+  return <img className={large ? 'max-h-[75vh] w-full object-contain' : 'h-full w-full object-cover'} src={image.data.url} alt={alt} loading={large || eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} onError={() => setFailed(image.data!.url)} />
 }
 
 export function ClientTripCover({ hotelId }: { hotelId: string }) {
@@ -40,6 +40,7 @@ export function GalleryView({ data, hotelName }: { data: PublicGallery; hotelNam
   const location = useLocation()
   const touchStart = useRef(0)
   const albumScroller = useRef<HTMLDivElement>(null)
+  const scrollRaf = useRef<number | null>(null)
   const albumId = params.get('albumId')
   const [activeAlbumId, setActiveAlbumId] = useState('')
   const images = [...data.images].sort((a, b) => Number(b.cover) - Number(a.cover) || a.sortOrder - b.sortOrder)
@@ -59,9 +60,11 @@ export function GalleryView({ data, hotelName }: { data: PublicGallery; hotelNam
   }
   useEffect(() => {
     if (!tour || index >= 0 || !albumId) return
-    const frame = requestAnimationFrame(() => albumScroller.current?.querySelector<HTMLElement>(`[data-album-id="${CSS.escape(albumId)}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    const frame = requestAnimationFrame(() => albumScroller.current?.querySelector<HTMLElement>(`[data-album-id="${CSS.escape(albumId)}"]`)?.scrollIntoView({ block: 'start', behavior }))
     return () => cancelAnimationFrame(frame)
   }, [tour, index, albumId])
+  useEffect(() => () => { if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current) }, [])
   const change = (photo?: string) => {
     const next = new URLSearchParams(params)
     next.set('view', 'photos')
@@ -98,7 +101,7 @@ export function GalleryView({ data, hotelName }: { data: PublicGallery; hotelNam
     <div className="gallery">
       {visible.map((photo, index) => (
         <button key={photo.mediaId} type="button" className="gallery-btn" aria-label={`Xem ảnh ${index + 1}`} onClick={() => change(photo.mediaId)}>
-          <Photo mediaId={photo.mediaId} alt={hotelName} />
+          <Photo mediaId={photo.mediaId} alt={hotelName} eager={index === 0} />
         </button>
       ))}
     </div>
@@ -110,19 +113,23 @@ export function GalleryView({ data, hotelName }: { data: PublicGallery; hotelNam
           <HotelDetailActions hotelId={data.hotelId} name={hotelName} />
         </div>
       </header>
-      <div className="photo-tour-scroll" ref={albumScroller} onScroll={e => {
-        const root = e.currentTarget
-        const viewport = root.getBoundingClientRect()
-        const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-album-id]'))
-        const visible = sections.map(section => {
-          const box = section.getBoundingClientRect()
-          return { id: section.dataset.albumId, height: Math.max(0, Math.min(box.bottom, viewport.bottom) - Math.max(box.top, viewport.top + 80)) }
-        }).sort((a, b) => b.height - a.height)
-        setActiveAlbumId(visible[0]?.height ? visible[0].id ?? '' : '')
+      <div className="photo-tour-scroll" ref={albumScroller} onScroll={() => {
+        if (scrollRaf.current != null) cancelAnimationFrame(scrollRaf.current)
+        scrollRaf.current = requestAnimationFrame(() => {
+          const root = albumScroller.current
+          if (!root) return
+          const viewport = root.getBoundingClientRect()
+          const sections = Array.from(root.querySelectorAll<HTMLElement>('[data-album-id]'))
+          const visible = sections.map(section => {
+            const box = section.getBoundingClientRect()
+            return { id: section.dataset.albumId, height: Math.max(0, Math.min(box.bottom, viewport.bottom) - Math.max(box.top, viewport.top + 80)) }
+          }).sort((a, b) => b.height - a.height)
+          setActiveAlbumId(visible[0]?.height ? visible[0].id ?? '' : '')
+        })
       }}>
-        <main className="photo-tour-wrap">
+        <div className="photo-tour-wrap">
           <section className="photo-tour-intro" aria-labelledby="photo-tour-heading">
-            <h1 id="photo-tour-heading">Tham quan qua ảnh</h1>
+            <h2 id="photo-tour-heading">Tham quan qua ảnh</h2>
             <p>{hotelName}</p>
           </section>
           {data.albums.length > 0 && <nav className="photo-tour-albums" aria-label="Chuyển nhanh giữa các album">{groups.map(g => <button type="button" key={g.id} className="photo-tour-album" aria-current={(activeAlbumId || albumId) === g.id ? 'true' : undefined} onClick={() => selectAlbum(g.id)}>
@@ -133,7 +140,7 @@ export function GalleryView({ data, hotelName }: { data: PublicGallery; hotelNam
             <div className="photo-tour-group-heading"><h2>{data.albums.length ? g.name : 'Ảnh khách sạn'}</h2>{g.description && <p>{g.description}</p>}<small>{g.photos.length} ảnh</small></div>
             <div className="photo-tour-group-grid">{g.photos.map((p, n) => <button type="button" key={p.mediaId} className={g.photos.length % 2 === 1 && n === 0 ? 'photo-tour-photo photo-tour-photo--wide' : 'photo-tour-photo'} aria-label={`Xem ảnh ${n + 1} – ${g.name}`} onClick={() => change(p.mediaId)}><Photo mediaId={p.mediaId} alt={`${g.name} – ảnh ${n + 1}`} /></button>)}</div>
           </section>)}
-        </main>
+        </div>
       </div>
     </Modal>
     <Modal title={index >= 0 ? `${groups.find(g => g.photos.some(p => p.mediaId === photoId))?.name ?? hotelName} · ${index + 1} / ${images.length}` : hotelName} open={tour && index >= 0} onCancel={close} footer={null} width="100%" className="client-photo-tour client-photo-lightbox" zIndex={1100} styles={{ container: { padding: 0 }, body: { padding: 0 } }}>

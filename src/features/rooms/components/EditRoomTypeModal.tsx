@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router'
 import { useMemo, useState } from 'react'
-import { Alert, Button, Form, Input, InputNumber, Modal, Switch, Tabs, message } from 'antd'
+import { Alert, App, Button, Form, Input, InputNumber, Modal, Switch, Tabs } from 'antd'
 import { HotelAmenitiesManager, RoomTypeAmenitiesSummary } from '@/features/hotels'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -58,6 +58,7 @@ function EditRoomTypeEditor({
   initialTab = 'info',
 }: EditRoomTypeModalProps) {
   const navigate = useNavigate()
+  const { message, modal } = App.useApp()
   const [tab, setTab] = useState(initialTab)
   const { updateRoomType } = useManagementRoomMutations(hotelId)
   const [apiError, setApiError] = useState<string | null>(null)
@@ -101,9 +102,6 @@ function EditRoomTypeEditor({
     if (watchedValues.maxChildren !== roomType.maxChildren) return true
     if (watchedValues.active !== roomType.active) return true
 
-    // So sánh giá:
-    // Nếu ban đầu có basePrice và giá hiện tại khác ban đầu -> có thay đổi
-    // Nếu ban đầu không có basePrice và hiện tại người dùng nhập số -> có thay đổi
     if (roomType.basePrice !== undefined) {
       if (watchedValues.basePrice !== roomType.basePrice) return true
     } else {
@@ -113,8 +111,10 @@ function EditRoomTypeEditor({
     return false
   }, [roomType, watchedValues])
 
+  const isBusy = isSubmitting || updateRoomType.isPending
+
   const handleClose = () => {
-    if (isSubmitting || updateRoomType.isPending) return
+    if (isBusy) return
     setApiError(null)
     onClose()
   }
@@ -150,9 +150,9 @@ function EditRoomTypeEditor({
     <Modal
       title={
         <div>
-          <div className="text-base font-bold text-[#12211d]">Chỉnh sửa loại phòng</div>
+          <h2 className="rooms-modal-heading">Chỉnh sửa loại phòng</h2>
           {roomType && (
-            <div className="text-xs text-[#5f736e] font-normal mt-0.5">{roomType.name}</div>
+            <div className="text-xs text-[#526760] font-normal mt-0.5">{roomType.name}</div>
           )}
         </div>
       }
@@ -160,203 +160,287 @@ function EditRoomTypeEditor({
       onCancel={handleClose}
       footer={null}
       destroyOnHidden
-      width={800}
-      styles={{ body: { maxHeight: '72vh', overflowY: 'auto' } }}
+      width={720}
       centered
-      className="edit-room-type-modal"
+      className="hotel-rooms-modal edit-room-type-modal"
     >
-      <div className="py-2">
+      <div className="hotel-rooms-modal-scroll">
         {apiError && (
           <Alert
             type="error"
             showIcon
             closable
             onClose={() => setApiError(null)}
-            message="Không thể lưu thay đổi"
+            title="Không thể lưu thay đổi"
             description={apiError}
             className="mb-4"
           />
         )}
 
-        <Tabs activeKey={tab} onChange={(key) => setTab(key as 'info' | 'amenities')} items={[
-          { key: 'info', label: 'Thông tin hạng phòng', children: <Form layout="vertical" onFinish={handleSubmit(onSubmit)}>
-          {roomType && <RoomTypeAmenitiesSummary compact hotelId={hotelId} roomTypeId={roomType.id} onManage={href => {
-            const go = () => { onClose(); navigate(href) }
-            if (hasChanges) Modal.confirm({title:'Chuyển sang quản lý tiện ích?',content:'Thay đổi thông tin hạng phòng chưa lưu sẽ bị bỏ.',okText:'Bỏ thay đổi và chuyển',cancelText:'Ở lại',onOk:go})
-            else go()
-          }} />}
-          <Form.Item
-            label="Tên loại phòng"
-            required
-            validateStatus={errors.name ? 'error' : ''}
-            help={errors.name?.message}
-          >
-            <Controller
-              name="name"
-              control={control}
-              render={({ field }) => (
-                <Input
-                  {...field}
-                  placeholder="VD: Phòng Deluxe Hướng Biển..."
-                  maxLength={100}
-                  disabled={isSubmitting || updateRoomType.isPending}
-                />
-              )}
-            />
-          </Form.Item>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Form.Item
-              label="Số người lớn tối đa"
-              required
-              validateStatus={errors.maxAdults ? 'error' : ''}
-              help={errors.maxAdults?.message}
-            >
-              <Controller
-                name="maxAdults"
-                control={control}
-                render={({ field }) => (
-                  <InputNumber
-                    min={1}
-                    max={32767}
-                    className="w-full"
-                    value={field.value}
-                    onChange={(val) => field.onChange(val ?? 1)}
-                    disabled={isSubmitting || updateRoomType.isPending}
-                  />
-                )}
-              />
-            </Form.Item>
-
-            <Form.Item
-              label="Số trẻ em tối đa"
-              required
-              validateStatus={errors.maxChildren ? 'error' : ''}
-              help={errors.maxChildren?.message}
-            >
-              <Controller
-                name="maxChildren"
-                control={control}
-                render={({ field }) => (
-                  <InputNumber
-                    min={0}
-                    max={32767}
-                    className="w-full"
-                    value={field.value}
-                    onChange={(val) => field.onChange(val ?? 0)}
-                    disabled={isSubmitting || updateRoomType.isPending}
-                  />
-                )}
-              />
-            </Form.Item>
-          </div>
-
-          {/* Dòng tóm tắt sức chứa tự động theo quy tắc đã chốt */}
-          <div className="mb-4 text-xs text-[#0b5f53] bg-[#f0f9f6] p-2.5 rounded-xl border border-[#cce3dc]">
-            Tối đa <strong>{watchedAdults} người lớn</strong> và <strong>{watchedChildren} trẻ em</strong> (Sức chứa tổng: {totalOccupancy} khách)
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Form.Item
-              label="Giá cơ bản mỗi đêm"
-              htmlFor="edit-room-type-base-price"
-              validateStatus={errors.basePrice ? 'error' : ''}
-              help={
-                errors.basePrice?.message ??
-                (roomType?.basePrice === undefined
-                  ? 'Để trống nếu muốn giữ nguyên giá hiện tại trên máy chủ'
-                  : 'Giá phòng tiêu chuẩn mỗi đêm')
-              }
-            >
-              <Controller
-                name="basePrice"
-                control={control}
-                render={({ field }) => (
-                  <InputNumber
-                    controls={false}
-                    keyboard={false}
-                    changeOnWheel={false}
-                    inputMode="numeric"
-                    id="edit-room-type-base-price"
-                    min={0}
-                    precision={0}
-                    formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                    parser={(val) => (val ? Number(val.replace(/\$\s?|(,*)/g, '')) : (null as unknown as number))}
-                    addonAfter="VND/đêm"
-                    placeholder={
-                      roomType?.basePrice !== undefined
-                        ? 'VD: 1,500,000'
-                        : 'Nhập giá cơ bản mới...'
-                    }
-                    className="w-full"
-                    value={field.value}
-                    onChange={(val) => field.onChange(val)}
-                    disabled={isSubmitting || updateRoomType.isPending}
-                  />
-                )}
-              />
-            </Form.Item>
-
-            <Form.Item label="Trạng thái mở bán">
-              <div className="pt-1">
-                <Controller
-                  name="active"
-                  control={control}
-                  render={({ field }) => (
-                    <Switch
-                      checked={field.value}
-                      onChange={field.onChange}
-                      checkedChildren="Mở bán"
-                      unCheckedChildren="Tạm ngưng"
-                      disabled={isSubmitting || updateRoomType.isPending}
-                    />
+        <Tabs
+          activeKey={tab}
+          onChange={(key) => setTab(key as 'info' | 'amenities')}
+          items={[
+            {
+              key: 'info',
+              label: 'Thông tin hạng phòng',
+              children: (
+                <Form id="edit-room-type-form" layout="vertical" onFinish={handleSubmit(onSubmit)} className="space-y-1">
+                  {roomType && (
+                    <div className="mb-4">
+                      <RoomTypeAmenitiesSummary
+                        compact
+                        hotelId={hotelId}
+                        roomTypeId={roomType.id}
+                        onManage={(href) => {
+                          const go = () => {
+                            onClose()
+                            navigate(href)
+                          }
+                          if (hasChanges) {
+                            modal.confirm({
+                              title: 'Chuyển sang quản lý tiện ích?',
+                              content: 'Thay đổi thông tin hạng phòng chưa lưu sẽ bị bỏ.',
+                              okText: 'Bỏ thay đổi và chuyển',
+                              cancelText: 'Ở lại',
+                              okButtonProps: { className: '!min-h-[44px] !rounded-xl font-semibold' },
+                              cancelButtonProps: { className: '!min-h-[44px] !rounded-xl font-semibold' },
+                              onOk: go,
+                            })
+                          } else {
+                            go()
+                          }
+                        }}
+                      />
+                    </div>
                   )}
-                />
-              </div>
-            </Form.Item>
-          </div>
 
-          <Form.Item
-            label="Mô tả loại phòng"
-            validateStatus={errors.description ? 'error' : ''}
-            help={errors.description?.message}
+                  <Form.Item
+                    label="Tên loại phòng"
+                    htmlFor="edit-room-type-name"
+                    required
+                    validateStatus={errors.name ? 'error' : ''}
+                    help={errors.name?.message}
+                  >
+                    <Controller
+                      name="name"
+                      control={control}
+                      render={({ field }) => (
+                        <Input
+                          {...field}
+                          id="edit-room-type-name"
+                          size="large"
+                          placeholder="VD: Phòng Deluxe Hướng Biển..."
+                          maxLength={100}
+                          disabled={isBusy}
+                        />
+                      )}
+                    />
+                  </Form.Item>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Form.Item
+                      label="Số người lớn tối đa"
+                      htmlFor="edit-room-type-adults"
+                      required
+                      validateStatus={errors.maxAdults ? 'error' : ''}
+                      help={errors.maxAdults?.message}
+                    >
+                      <Controller
+                        name="maxAdults"
+                        control={control}
+                        render={({ field }) => (
+                          <InputNumber
+                            id="edit-room-type-adults"
+                            size="large"
+                            min={1}
+                            max={32767}
+                            className="w-full"
+                            value={field.value}
+                            onChange={(val) => field.onChange(val ?? 1)}
+                            disabled={isBusy}
+                          />
+                        )}
+                      />
+                    </Form.Item>
+
+                    <Form.Item
+                      label="Số trẻ em tối đa"
+                      htmlFor="edit-room-type-children"
+                      required
+                      validateStatus={errors.maxChildren ? 'error' : ''}
+                      help={errors.maxChildren?.message}
+                    >
+                      <Controller
+                        name="maxChildren"
+                        control={control}
+                        render={({ field }) => (
+                          <InputNumber
+                            id="edit-room-type-children"
+                            size="large"
+                            min={0}
+                            max={32767}
+                            className="w-full"
+                            value={field.value}
+                            onChange={(val) => field.onChange(val ?? 0)}
+                            disabled={isBusy}
+                          />
+                        )}
+                      />
+                    </Form.Item>
+                  </div>
+
+                  {/* Dòng tóm tắt sức chứa tự động */}
+                  <div className="mb-4 text-xs text-[#0b5f53] bg-[#eef8f5] p-3 rounded-xl border border-[#cfe5dd]">
+                    Tối đa <strong>{watchedAdults} người lớn</strong> và <strong>{watchedChildren} trẻ em</strong> (Sức chứa tổng: {totalOccupancy} khách)
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Form.Item
+                      label="Giá cơ bản mỗi đêm"
+                      htmlFor="edit-room-type-base-price"
+                      validateStatus={errors.basePrice ? 'error' : ''}
+                      help={
+                        errors.basePrice?.message ??
+                        (roomType?.basePrice === undefined
+                          ? 'Để trống nếu muốn giữ nguyên giá hiện tại trên máy chủ'
+                          : 'Giá phòng tiêu chuẩn mỗi đêm')
+                      }
+                    >
+                      <Controller
+                        name="basePrice"
+                        control={control}
+                        render={({ field }) => (
+                          <InputNumber
+                            controls={false}
+                            keyboard={false}
+                            changeOnWheel={false}
+                            inputMode="numeric"
+                            id="edit-room-type-base-price"
+                            size="large"
+                            min={0}
+                            precision={0}
+                            formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                            parser={(val) => (val ? Number(val.replace(/\$\s?|(,*)/g, '')) : (null as unknown as number))}
+                            suffix="VND/đêm"
+                            placeholder={
+                              roomType?.basePrice !== undefined
+                                ? 'VD: 1,500,000'
+                                : 'Nhập giá cơ bản mới...'
+                            }
+                            className="w-full"
+                            value={field.value}
+                            onChange={(val) => field.onChange(val)}
+                            disabled={isBusy}
+                          />
+                        )}
+                      />
+                    </Form.Item>
+
+                    <Form.Item label="Trạng thái mở bán">
+                      <label
+                        htmlFor="edit-room-type-active"
+                        className="inline-flex min-h-[44px] cursor-pointer items-center gap-3"
+                      >
+                        <Controller
+                          name="active"
+                          control={control}
+                          render={({ field }) => (
+                            <Switch
+                              id="edit-room-type-active"
+                              checked={field.value}
+                              onChange={field.onChange}
+                              aria-label="Cho phép mở bán hạng phòng"
+                              checkedChildren="Mở bán"
+                              unCheckedChildren="Tạm ngưng"
+                              disabled={isBusy}
+                            />
+                          )}
+                        />
+                        <span className="text-sm text-[#344a44]">
+                          {watchedValues.active ? 'Mở bán' : 'Tạm ngưng'}
+                        </span>
+                      </label>
+                    </Form.Item>
+                  </div>
+
+                  <Form.Item
+                    label="Mô tả loại phòng"
+                    htmlFor="edit-room-type-description"
+                    validateStatus={errors.description ? 'error' : ''}
+                    help={errors.description?.message}
+                    className="!mb-0"
+                  >
+                    <Controller
+                      name="description"
+                      control={control}
+                      render={({ field }) => (
+                        <Input.TextArea
+                          {...field}
+                          id="edit-room-type-description"
+                          rows={3}
+                          placeholder="Mô tả không gian, diện tích và các đặc điểm nổi bật..."
+                          maxLength={1000}
+                          showCount
+                          disabled={isBusy}
+                        />
+                      )}
+                    />
+                  </Form.Item>
+                </Form>
+              ),
+            },
+            {
+              key: 'amenities',
+              label: 'Tiện ích hạng phòng',
+              children: roomType && (
+                <div className="pt-2">
+                  <p className="text-sm text-[#526760] mb-4">
+                    Các tiện ích này áp dụng chung cho mọi phòng thuộc hạng. Lưu mục này bằng nút “Lưu tiện ích hạng phòng”.
+                  </p>
+                  <HotelAmenitiesManager hotelId={hotelId} roomTypeId={roomType.id} roomTypeName={roomType.name} />
+                </div>
+              ),
+            },
+          ]}
+        />
+      </div>
+
+      <div className="hotel-rooms-modal-footer">
+        {tab === 'amenities' ? (
+          <Button
+            onClick={handleClose}
+            disabled={isBusy}
+            className="!min-h-[44px] !px-4 !rounded-xl font-semibold"
           >
-            <Controller
-              name="description"
-              control={control}
-              render={({ field }) => (
-                <Input.TextArea
-                  {...field}
-                  rows={3}
-                  placeholder="Mô tả không gian, diện tích và các đặc điểm nổi bật..."
-                  maxLength={1000}
-                  showCount
-                  disabled={isSubmitting || updateRoomType.isPending}
-                />
-              )}
-            />
-          </Form.Item>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#dce7e3]">
-            <Button onClick={handleClose} disabled={isSubmitting || updateRoomType.isPending}>
+            Đóng
+          </Button>
+        ) : (
+          <>
+            {!hasChanges && (
+              <span className="text-xs text-[#526760] mr-auto">Chưa có thay đổi mới</span>
+            )}
+            <Button
+              onClick={handleClose}
+              disabled={isBusy}
+              className="!min-h-[44px] !px-4 !rounded-xl font-semibold"
+            >
               Hủy
             </Button>
             <Button
               type="primary"
               htmlType="submit"
-              loading={isSubmitting || updateRoomType.isPending}
+              form="edit-room-type-form"
+              loading={isBusy}
               disabled={!hasChanges}
-              className="font-medium"
+              className={`!min-h-[44px] !px-4 !rounded-xl font-semibold ${
+                hasChanges ? '!bg-[#0b5f53] hover:!bg-[#08473e]' : ''
+              }`}
             >
               Lưu thay đổi
             </Button>
-          </div>
-        </Form> },
-          { key: 'amenities', label: 'Tiện ích hạng phòng', children: roomType && <div>
-            <p className="text-sm text-[#526760] mb-4">Các tiện ích này áp dụng chung cho mọi phòng thuộc hạng. Lưu mục này bằng nút “Lưu tiện ích hạng phòng”.</p>
-            <HotelAmenitiesManager hotelId={hotelId} roomTypeId={roomType.id} roomTypeName={roomType.name} />
-          </div> },
-        ]} />
+          </>
+        )}
       </div>
     </Modal>
   )

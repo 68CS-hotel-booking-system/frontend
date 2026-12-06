@@ -27,7 +27,6 @@ const AdminLayout = lazy(() => import('@/app/layouts/AdminLayout').then(module =
 const HotelWorkspaceLayout = lazy(() => import('@/app/layouts/HotelWorkspaceLayout').then(module => ({ default: module.HotelWorkspaceLayout })))
 const ProfilePage = lazy(() => import('@/pages/customer/ProfilePage').then(module => ({ default: module.ProfilePage })))
 const PaymentReturnPage = lazy(() => import('@/pages/customer/PaymentReturnPage').then(module => ({ default: module.PaymentReturnPage })))
-const HotelStaffPage = lazy(() => import('@/pages/management/HotelStaffPage').then(module => ({ default: module.HotelStaffPage })))
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then(module => ({ default: module.LoginPage })))
 const AdminLoginPage = lazy(() => import('@/pages/auth/AdminLoginPage').then(module => ({ default: module.AdminLoginPage })))
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage').then(module => ({ default: module.RegisterPage })))
@@ -38,6 +37,7 @@ const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage').then(mo
 const ComplaintsPage = lazy(() => import('@/pages/management/ComplaintsPage').then(module => ({ default: module.ComplaintsPage })))
 const CustomersPage = lazy(() => import('@/pages/management/CustomersPage').then(module => ({ default: module.CustomersPage })))
 const AdminHotelReviewRequestsPage = lazy(() => import('@/pages/admin/AdminHotelReviewRequestsPage').then(module => ({ default: module.AdminHotelReviewRequestsPage })))
+const AdminProfilePage = lazy(() => import('@/pages/admin/AdminProfilePage').then(module => ({ default: module.AdminProfilePage })))
 const HotelReviewRequestsPage = lazy(() => import('@/pages/management/hotels/HotelReviewRequestsPage').then(module => ({ default: module.HotelReviewRequestsPage })))
 const HotelProfileEditGuard = lazy(() => import('@/pages/management/hotels/HotelProfileEditGuard').then(module => ({ default: module.HotelProfileEditGuard })))
 const AdminOverviewPage = lazy(() => import('@/pages/admin/AdminOverviewPage').then(module => ({ default: module.AdminOverviewPage })))
@@ -74,6 +74,7 @@ const router = createBrowserRouter(createRoutesFromElements(<>
         >
           <Route path="admin" element={<Navigate to="/admin/overview" replace />} />
           <Route path="admin/overview" element={<AdminOverviewPage />} />
+          <Route path="admin/profile" element={<AdminProfilePage />} />
           <Route path="admin/hotel-review-requests" element={<AdminHotelReviewRequestsPage />} />
           <Route path="admin/users" element={<AdminUsersPage />} />
           <Route path="system-status" element={<SystemStatusPage />} />
@@ -103,7 +104,7 @@ const router = createBrowserRouter(createRoutesFromElements(<>
 
           {/* CẤP 1: Các phân hệ toàn hệ thống */}
           <Route path="bookings" element={<HotelModulePage module="bookings" />} />
-          <Route path="staff" element={<HotelStaffPage />} />
+          <Route path="staff" element={<Navigate to="/hotels" replace />} />
           <Route path="customers" element={<CustomersPage />} />
           <Route path="vouchers" element={<VouchersPage />} />
           <Route path="complaints" element={<ComplaintsPage />} />

@@ -8,8 +8,8 @@ import { HotelPhotosPage } from './HotelPhotosPage'
 const state = vi.hoisted(() => ({
   selects: [] as ComponentProps<typeof Select>[],
   images: [
-    { mediaId: 'photo-1', albumId: null as string | null, sortOrder: 0, cover: true },
-    { mediaId: 'photo-2', albumId: 'kitchen' as string | null, sortOrder: 1, cover: false },
+    { mediaId: 'photo-1', albumId: null as string | null, sortOrder: 0, cover: true, url: undefined as string | undefined },
+    { mediaId: 'photo-2', albumId: 'kitchen' as string | null, sortOrder: 1, cover: false, url: undefined as string | undefined },
   ],
   saved: [] as unknown[],
   upload: vi.fn(),
@@ -21,9 +21,12 @@ vi.mock('antd', async (importOriginal) => {
   const actual = await importOriginal<typeof import('antd')>()
   return {
     ...actual,
+    App: Object.assign(actual.App, {
+      useApp: () => ({ message: { success: state.success, error: state.error } }),
+    }),
     Select: (props: ComponentProps<typeof Select>) => {
       state.selects.push(props)
-      return <span>{props['aria-label']}</span>
+      return <span id={props.id}>{props['aria-label']}</span>
     },
     message: { success: state.success, error: state.error },
   }
@@ -50,6 +53,7 @@ describe('moving existing hotel photos between albums', () => {
     state.selects = []
     state.saved = []
     state.images[0].albumId = null
+    state.images[0].url = undefined
     vi.clearAllMocks()
   })
 
@@ -71,18 +75,25 @@ describe('moving existing hotel photos between albums', () => {
     expect(state.error).not.toHaveBeenCalled()
   })
 
-  it('renders clean layout without duplicate breadcrumbs or redundant cover clutter', () => {
+  it('renders clean layout without kicker, inline pill styles, or duplicate upload CTA', () => {
+    state.images[0].url = 'https://cdn.example/hotel-photo-1.jpg'
     const html = renderToStaticMarkup(<MemoryRouter><HotelPhotosPage /></MemoryRouter>)
 
-    expect(html).toContain('THƯ VIỆN HÌNH ẢNH')
+    expect(html).not.toContain('THƯ VIỆN HÌNH ẢNH')
     expect(html).toContain('Hình ảnh &amp; Album')
     expect(html).toContain('Ảnh bìa đại diện')
     expect(html).toContain('Xem trước giao diện khách')
     expect(html).toContain('Tải ảnh lên')
+    expect(html).toContain('photos-album-pill is-active')
+    expect(html).toContain('aria-pressed="true"')
+    expect(html).toContain('for="upload-target-album"')
+    expect(html).toContain('id="upload-target-album"')
+    expect(html).toContain('loading="lazy"')
 
     expect(html).not.toContain('href="/hotels"')
     expect(html).not.toContain('PHÂN LOẠI ALBUM ẢNH')
     expect(html).not.toContain('Đã thiết lập ảnh bìa')
     expect(html).not.toContain('Thêm ảnh vào album này')
+    expect(html).not.toContain('style="color:#ffffff"')
   })
 })

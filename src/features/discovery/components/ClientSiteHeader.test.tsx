@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { ClientSiteHeader } from './ClientSiteHeader'
+import { ClientMobileMenu } from './ClientMobileMenu'
 
 const state = vi.hoisted(() => ({
   session: null as null | { accessToken: string },
@@ -110,4 +111,18 @@ it('routes signed-in saved stays to account area and admin entry to /admin/overv
   expect(adminItem).toBeDefined()
   adminItem?.onClick?.()
   expect(state.navigate).toHaveBeenCalledWith('/admin/overview')
+})
+
+it('applies stayhub-client theme and synced account/admin routes in mobile menu', () => {
+  state.session = { accessToken: 'test' }
+  state.isAdmin = true
+  const html = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/']}>
+      <ClientMobileMenu isOpen={false} onClose={vi.fn()} />
+    </MemoryRouter>,
+  )
+  expect(html).toContain('stayhub-client')
+  expect(html).toContain('href="/account/saved-stays"')
+  expect(html).toContain('href="/admin/overview"')
+  expect(html).not.toContain('href="/admin/users"')
 })

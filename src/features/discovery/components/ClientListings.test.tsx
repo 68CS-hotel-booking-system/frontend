@@ -4,10 +4,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { ClientListings } from './ClientListings'
 
+import type { SearchHotel } from '../api/search-api'
+
 const state = vi.hoisted(() => ({
   params: new URLSearchParams(),
   setParams: vi.fn(),
   items: [] as { key: string; label?: ReactNode; onClick?: () => void }[],
+  hotels: [] as SearchHotel[],
+  isAuthorized: false,
 }))
 
 vi.mock('../hooks/use-client-listings', () => ({
@@ -20,7 +24,7 @@ vi.mock('../hooks/use-client-listings', () => ({
     },
     chosenCity: undefined,
     cities: { data: [], isError: false, refetch: vi.fn() },
-    query: { data: { content: [], page: 0, totalPages: 1, totalElements: 0 }, isPending: false, isError: false, refetch: vi.fn() },
+    query: { data: { content: state.hotels, page: 0, totalPages: 1, totalElements: state.hotels.length }, isPending: false, isError: false, refetch: vi.fn() },
     form: { register: vi.fn(), handleSubmit: vi.fn(), setValue: vi.fn(), watch: vi.fn() },
     submit: vi.fn(),
     selectCity: vi.fn(),
@@ -35,7 +39,11 @@ vi.mock('../hooks/use-client-home-context', () => ({
 }))
 
 vi.mock('@/features/auth', () => ({
-  useCurrentUser: () => ({ isAuthorized: false }),
+  useCurrentUser: () => ({ isAuthorized: state.isAuthorized }),
+}))
+
+vi.mock('../hooks/use-public-discovery', () => ({
+  useCover: (mediaId?: string) => ({ data: mediaId ? { url: `https://example.test/${mediaId}.jpg` } : undefined, isPending: false, refetch: vi.fn() }),
 }))
 
 vi.mock('./ClientListingSearchBar', () => ({
@@ -60,6 +68,8 @@ describe('ClientListings sort dropdown', () => {
     state.params = new URLSearchParams()
     state.setParams.mockReset()
     state.items = []
+    state.hotels = []
+    state.isAuthorized = false
   })
 
   it('renders a custom pill dropdown trigger instead of a native select', () => {
@@ -92,5 +102,35 @@ describe('ClientListings sort dropdown', () => {
     const [nextParams, options] = state.setParams.mock.calls[0] as [URLSearchParams, { preventScrollReset?: boolean }]
     expect(nextParams.get('sort')).toBe('price')
     expect(options).toEqual({ preventScrollReset: true })
+  })
+
+  it('uses h3 card headings, single card focus stop, eager first-row cover images, and no host eyebrow on home', () => {
+    state.isAuthorized = true
+    state.hotels = [
+      {
+        id: 'hotel-1',
+        name: 'Khách sạn Biển Xanh',
+        address: '12 Trần Phú',
+        city: { id: 'c1', name: 'Đà Nẵng' },
+        starRating: 4,
+        coverImage: { mediaId: 'media-1' },
+        minNightlyPrice: 1200000,
+        totalPrice: 2400000,
+        currency: 'VND',
+      } as SearchHotel,
+    ]
+    const html = renderToStaticMarkup(
+      <MemoryRouter>
+        <ClientListings home />
+      </MemoryRouter>,
+    )
+
+    expect(html).toContain('<h1 id="stayhub-welcome-title"')
+    expect(html).toContain('<h2 class="ref-results-title"')
+    expect(html).toContain('<h3 class="ref-stay-name">')
+    expect(html).toContain('class="ref-stay-photo-link" tabindex="-1" aria-hidden="true"')
+    expect(html).toContain('loading="eager"')
+    expect(html).toContain('Quản lý khách sạn của bạn cùng StayHub.')
+    expect(html).not.toContain('ref-eyebrow')
   })
 })
