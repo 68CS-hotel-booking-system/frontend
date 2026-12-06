@@ -19,7 +19,8 @@ it('shows room cards and server prices while ignoring multiple-room links', () =
   expect(markup).toContain('Phòng có ban công')
   expect(markup).toContain('Wi-Fi')
   expect(markup).toContain('Bãi đỗ xe miễn phí')
-  expect(markup).toContain('anticon-car')
+  expect(markup).toContain('data-amenity-icon="parking"')
+  expect(markup).toContain('data-amenity-icon="wifi"')
   expect(markup).not.toContain('AirCover')
   expect(markup).not.toContain('Phí vệ sinh')
   expect(markup).not.toContain('Miễn phí hủy phòng')
@@ -29,8 +30,11 @@ it('shows room cards and server prices while ignoring multiple-room links', () =
   expect(markup).toContain('Chọn phòng')
   expect(markup).toContain('1 phòng')
   expect(markup).not.toContain('Số phòng')
-  expect(markup.indexOf('id="stay-rooms"')).toBeLessThan(markup.indexOf('id="stay-about"'))
-  const roomSection = markup.slice(markup.indexOf('id="stay-rooms"'), markup.indexOf('id="stay-amenities"'))
+  expect(markup.indexOf('id="stay-about"')).toBeLessThan(markup.indexOf('id="stay-amenities"'))
+  expect(markup.indexOf('id="stay-amenities"')).toBeLessThan(markup.indexOf('id="stay-rooms"'))
+  expect(markup.indexOf('id="stay-rooms"')).toBeLessThan(markup.indexOf('id="stay-reviews"'))
+  expect(markup.indexOf('id="stay-reviews"')).toBeLessThan(markup.indexOf('id="stay-policies"'))
+  const roomSection = markup.slice(markup.indexOf('id="stay-rooms"'), markup.indexOf('id="stay-reviews"'))
   const policySection = markup.slice(markup.indexOf('id="stay-policies"'), markup.indexOf('<aside id="stay-booking"'))
   const priceCard = markup.slice(markup.indexOf('<aside id="stay-booking"'), markup.indexOf('</aside>'))
   expect(roomSection.match(/Còn 3 phòng phù hợp/g)).toHaveLength(1)
@@ -47,6 +51,43 @@ it('shows room cards and server prices while ignoring multiple-room links', () =
   expect(markup).toContain('aria-controls="stay-booking"')
   expect(markup).toContain('Đánh giá từ khách lưu trú')
   expect(markup).toContain('Lọc theo điểm')
+  expect(markup).not.toContain('Làm mới đánh giá')
+})
+
+it('shows hero rating summary link when reviews exist and omits it when totalReviews is zero', () => {
+  const withReviews = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+  withReviews.setQueryData(['hotels', 'public-detail', hotelId], { id: hotelId, name: 'Khách sạn Test', address: 'Huế', starRating: 5, checkInTime: '14:00', checkOutTime: '12:00', description: 'Mô tả' })
+  withReviews.setQueryData(['hotels', 'public-room-types', hotelId], [])
+  withReviews.setQueryData(['guest-reviews', 'public', hotelId, { page: 0, size: 5, rating: undefined }], {
+    reviews: { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0, first: true, last: true },
+    summary: { totalReviews: 3, averageRating: 4.7, ratingCounts: [{ rating: 5, count: 2 }, { rating: 4, count: 1 }] },
+  })
+  const markupWithReviews = renderToStaticMarkup(
+    <QueryClientProvider client={withReviews}>
+      <MemoryRouter initialEntries={[`/stays/${hotelId}`]}>
+        <Routes><Route path="/stays/:hotelId" element={<HotelDetailPage />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  expect(markupWithReviews).toContain('href="/stays/11111111-1111-4111-8111-111111111111#stay-reviews"')
+  expect(markupWithReviews).toContain('4,7')
+  expect(markupWithReviews).toContain('3 đánh giá')
+
+  const withoutReviews = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity, retry: false } } })
+  withoutReviews.setQueryData(['hotels', 'public-detail', hotelId], { id: hotelId, name: 'Khách sạn Mới', address: 'Huế', starRating: 4, checkInTime: '14:00', checkOutTime: '12:00', description: 'Mô tả' })
+  withoutReviews.setQueryData(['hotels', 'public-room-types', hotelId], [])
+  withoutReviews.setQueryData(['guest-reviews', 'public', hotelId, { page: 0, size: 5, rating: undefined }], {
+    reviews: { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0, first: true, last: true },
+    summary: { totalReviews: 0, averageRating: null, ratingCounts: [] },
+  })
+  const markupWithoutReviews = renderToStaticMarkup(
+    <QueryClientProvider client={withoutReviews}>
+      <MemoryRouter initialEntries={[`/stays/${hotelId}`]}>
+        <Routes><Route path="/stays/:hotelId" element={<HotelDetailPage />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>,
+  )
+  expect(markupWithoutReviews).not.toContain('class="meta-rating"')
 })
 
 it('shows an invalid hotel ID without falling back to a sample hotel', () => {

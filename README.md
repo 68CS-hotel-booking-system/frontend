@@ -52,7 +52,7 @@ Chỉ copy env khi chưa có `.env.local`. Backend dev mặc định ở http://
 - Tạo người dùng từ admin đã nối API, không cấp mật khẩu dùng chung. Người nhận xác minh email rồi dùng Quên mật khẩu để đặt mật khẩu riêng; cần cấu hình SMTP ở backend.
   Modal chi tiết dùng dữ liệu từ danh sách, chưa có API chi tiết người dùng riêng.
 - `/account` sửa tên/số điện thoại với `expectedVersion`, hiển thị mã tài khoản và dùng lại luồng đổi mật khẩu.
-- `/staff` nằm trong layout quản trị dành cho ADMIN/HOTEL_OWNER và hiển thị thông báo tính năng đang được hoàn thiện, cùng mẫu với các phân hệ chưa khả dụng khác.
+- Đã bỏ giao diện quản lý nhân sự khách sạn. Đường dẫn cũ `/staff` chuyển về `/hotels`.
 - `/system-status` gọi `GET /actuator/health` thật; backend dừng sẽ hiện lỗi, không tự chuyển sang mock.
 
 ## Xác thực
@@ -62,7 +62,7 @@ Chỉ copy env khi chưa có `.env.local`. Backend dev mặc định ở http://
 Access token giữ trong memory. Refresh token của trình duyệt nằm trong cookie HttpOnly; khi tải trang, session manager gọi refresh để khôi phục phiên. Remember me điều khiển thời hạn cookie phía server. Các menu đăng xuất dùng API logout và broadcast xoá phiên/cache cho các tab. Không tự gửi lại mutation.
 Login/refresh không hiển thị token trong kết quả. Logout thành công, đổi/reset mật khẩu xóa phiên local và cache; logout lỗi giữ phiên.
 
-Link email chứa `?token=...` được đọc vào form rồi loại token khỏi URL. Mật khẩu mới dài 15–128 ký tự. Quyền ADMIN/HOTEL_OWNER luôn được backend kiểm tra.
+Link email chứa `?token=...` được đọc vào form rồi loại token khỏi URL. Mật khẩu mới dài 8–128 ký tự, không chỉ chứa khoảng trắng; không bắt buộc chữ hoa, số hay ký tự đặc biệt. Quyền ADMIN/HOTEL_OWNER luôn được backend kiểm tra.
 
 ## HTTP contract
 

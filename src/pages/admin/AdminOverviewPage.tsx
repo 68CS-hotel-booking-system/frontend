@@ -1,12 +1,13 @@
 import '@/shared/styles/admin-overview.css'
 import type { CSSProperties, ComponentType } from 'react'
 import { Link } from 'react-router'
-import { Button } from 'antd'
+import { Button, Tag } from 'antd'
 import {
   ArrowRightOutlined,
   AuditOutlined,
   CalendarOutlined,
   CloudServerOutlined,
+  ExclamationCircleOutlined,
   FileProtectOutlined,
   MessageOutlined,
   ReloadOutlined,
@@ -16,7 +17,9 @@ import {
   UserAddOutlined,
 } from '@ant-design/icons'
 import { UserAvatar, useCurrentUser } from '@/features/auth'
-import { RevenueDashboard } from '@/features/finance'
+import { useManagedComplaints } from '@/features/complaints'
+import { contractSalesLabels, isContractEndingSoon, useFinanceDashboard } from '@/features/finance'
+import { reviewDate, useAdminReviewRequests } from '@/features/hotel-review-requests'
 import { useBackendHealth } from '@/features/system-status'
 import { formatRoleLabel } from '@/shared/lib/format'
 
@@ -90,9 +93,27 @@ const PARTNER_QUICK_TILES: QuickNavTile[] = [
   },
 ]
 
+const money = (value: number) =>
+  new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
+    maximumFractionDigits: 0,
+  }).format(value)
+
 export function AdminOverviewPage() {
   const { currentUser, isChecking, isAdmin } = useCurrentUser()
   const health = useBackendHealth(60)
+  const finance = useFinanceDashboard()
+  const pendingReviews = useAdminReviewRequests(
+    { status: 'PENDING', page: 0, size: 4 },
+    Boolean(currentUser && isAdmin),
+  )
+  const openComplaints = useManagedComplaints(currentUser?.id ?? '', {
+    page: 0,
+    size: 4,
+    status: 'OPEN',
+    keyword: '',
+  })
 
   const userFullName =
     currentUser?.fullName || (currentUser?.email ? currentUser.email.split('@')[0] : 'Tài khoản')
@@ -122,11 +143,46 @@ export function AdminOverviewPage() {
         ? { label: 'Đang hoạt động', tone: 'live' as const }
         : { label: health.data?.status ?? 'Không xác định', tone: 'neutral' as const }
 
+  const financeData = finance.query.data
+  const hotels = financeData?.hotels ?? []
+  const openHotelsCount = hotels.filter((hotel) => hotel.acceptingBookings).length
+  const pausedHotelsCount = hotels.length - openHotelsCount
+  const contractAttentionHotels = hotels.filter(
+    (hotel) =>
+      hotel.contractStatus !== 'EFFECTIVE' ||
+      isContractEndingSoon(hotel.endsAt, finance.query.dataUpdatedAt) ||
+      !hotel.acceptingBookings,
+  )
+
+  const pendingReviewItems = pendingReviews.data?.content ?? []
+  const pendingReviewTotal = pendingReviews.data?.totalElements ?? 0
+  const openComplaintItems = openComplaints.data?.content ?? []
+  const openComplaintTotal = openComplaints.data?.totalElements ?? 0
+
+  const missingCommissionCount = financeData?.missingCommissionCount ?? 0
+  const pendingRefundAmount = financeData?.pendingRefundAmount ?? 0
+
+  const totalActionItems =
+    (isAdmin ? pendingReviewTotal : contractAttentionHotels.length) +
+    openComplaintTotal +
+    (missingCommissionCount > 0 ? 1 : 0) +
+    (pendingRefundAmount > 0 ? 1 : 0)
+
+  const hasOperationalQueue =
+    (isAdmin && pendingReviewItems.length > 0) ||
+    openComplaintItems.length > 0 ||
+    missingCommissionCount > 0 ||
+    pendingRefundAmount > 0 ||
+    (!isAdmin && contractAttentionHotels.length > 0)
+
+  const queueStillLoading =
+    (isAdmin && pendingReviews.isPending) || openComplaints.isPending || finance.query.isPending
+
   const quickTiles = isAdmin ? ADMIN_QUICK_TILES : PARTNER_QUICK_TILES
 
   return (
     <div className="admin-overview-page flex flex-col gap-6 w-full max-w-6xl mx-auto">
-      {/* 1. Page Header */}
+      {/* 1. Command Header */}
       <div
         className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-admin-border dash-enter"
         style={{ '--dash-delay': '0ms' } as CSSProperties}
@@ -155,83 +211,431 @@ export function AdminOverviewPage() {
         </Link>
       </div>
 
-      {/* 2. Executive Revenue & Hotel Sales Summary (tables stay on /finance) */}
-      <div className="dash-enter" style={{ '--dash-delay': '50ms' } as CSSProperties}>
-        <RevenueDashboard variant="overview" />
-      </div>
+      {/* 2. Operational Pulse Strip (compact live workload counters; full finance charts/tables live on /finance) */}
+      <section
+        aria-label="Chỉ số điều hành hiện tại"
+        className="console-card overflow-hidden dash-enter"
+        style={{ '--dash-delay': '40ms' } as CSSProperties}
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-admin-border">
+          <Link to="/hotels" className="overview-pulse-cell">
+            <span className="text-xs font-medium text-admin-muted">Cơ sở đang mở bán</span>
+            <strong className="text-2xl font-bold tabular-nums text-admin-ink mt-1.5">
+              {financeData ? `${openHotelsCount}/${hotels.length}` : '—'}
+            </strong>
+            <span className="text-xs text-admin-muted mt-1">
+              {financeData
+                ? pausedHotelsCount > 0
+                  ? `${pausedHotelsCount} cơ sở tạm ngừng bán`
+                  : 'Tất cả đang nhận đặt phòng'
+                : 'Đang đồng bộ danh mục'}
+            </span>
+          </Link>
 
-      {/* 3. Secondary Band: Operational Quick Access + Session & Role Rail */}
+          {isAdmin ? (
+            <Link to="/admin/hotel-review-requests" className="overview-pulse-cell">
+              <span className="text-xs font-medium text-admin-muted">Hồ sơ chờ duyệt</span>
+              <strong
+                className={`text-2xl font-bold tabular-nums mt-1.5 ${
+                  pendingReviewTotal > 0 ? 'text-admin-warning-ink' : 'text-admin-ink'
+                }`}
+              >
+                {pendingReviews.data ? pendingReviewTotal : '—'}
+              </strong>
+              <span className="text-xs text-admin-teal font-medium mt-1 inline-flex items-center gap-1">
+                <span>{pendingReviewTotal > 0 ? 'Cần phê duyệt mở bán' : 'Hàng đợi xét duyệt'}</span>
+                <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+              </span>
+            </Link>
+          ) : (
+            <Link to="/contracts" className="overview-pulse-cell">
+              <span className="text-xs font-medium text-admin-muted">Hợp đồng cần chú ý</span>
+              <strong
+                className={`text-2xl font-bold tabular-nums mt-1.5 ${
+                  contractAttentionHotels.length > 0 ? 'text-admin-warning-ink' : 'text-admin-ink'
+                }`}
+              >
+                {financeData ? contractAttentionHotels.length : '—'}
+              </strong>
+              <span className="text-xs text-admin-teal font-medium mt-1 inline-flex items-center gap-1">
+                <span>
+                  {contractAttentionHotels.length > 0
+                    ? 'Hết hạn, ngừng bán hoặc sắp gia hạn'
+                    : 'Hợp đồng đang ổn định'}
+                </span>
+                <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+              </span>
+            </Link>
+          )}
+
+          <Link to="/complaints" className="overview-pulse-cell">
+            <span className="text-xs font-medium text-admin-muted">Khiếu nại đang mở</span>
+            <strong
+              className={`text-2xl font-bold tabular-nums mt-1.5 ${
+                openComplaintTotal > 0 ? 'text-admin-warning-ink' : 'text-admin-ink'
+              }`}
+            >
+              {openComplaints.data ? openComplaintTotal : '—'}
+            </strong>
+            <span className="text-xs text-admin-teal font-medium mt-1 inline-flex items-center gap-1">
+              <span>{openComplaintTotal > 0 ? 'Cần phản hồi khách' : 'Không có tồn đọng'}</span>
+              <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+            </span>
+          </Link>
+
+          <Link to="/finance" className="overview-pulse-cell">
+            <span className="text-xs font-medium text-admin-muted">Doanh thu &amp; hoa hồng</span>
+            <strong className="text-2xl font-bold tabular-nums text-admin-teal-dark mt-1.5 break-words">
+              {financeData
+                ? money(isAdmin ? financeData.platformAmount : financeData.ownerAmount)
+                : '—'}
+            </strong>
+            <span className="text-xs text-admin-teal font-medium mt-1 inline-flex items-center gap-1">
+              <span>
+                {financeData ? `${financeData.bookingCount} đơn · Mở bảng tài chính` : 'Xem đối soát tài chính'}
+              </span>
+              <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      {/* 3. Main Operational Grid: Left Work Queue + Portfolio / Right Tools & Status Rail */}
       <div
         className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start dash-enter"
-        style={{ '--dash-delay': '100ms' } as CSSProperties}
+        style={{ '--dash-delay': '80ms' } as CSSProperties}
       >
-        {/* Left: Compact Operational Quick-Access Panel */}
-        <section
-          className="lg:col-span-8 console-card p-5 sm:p-6 flex flex-col gap-4"
-          aria-labelledby="quick-access-heading"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-admin-border">
-            <h2 id="quick-access-heading" className="overview-section-title">
-              Điều hướng vận hành nhanh
-            </h2>
-            <span className="text-xs text-admin-muted">
-              {isAdmin ? 'Phân hệ quản trị nền tảng' : 'Phân hệ vận hành đối tác'}
-            </span>
-          </div>
+        {/* Left: Live Operational Queues */}
+        <div className="lg:col-span-8 flex flex-col gap-5 min-w-0">
+          {/* Action Queue */}
+          <section className="console-card p-5 sm:p-6 min-w-0" aria-labelledby="action-queue-heading">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-admin-border">
+              <div className="flex items-center gap-2.5">
+                <h2 id="action-queue-heading" className="overview-section-title">
+                  Cần xử lý ngay
+                </h2>
+                {totalActionItems > 0 && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-admin-warning-soft text-admin-warning-ink border border-admin-warning-border tabular-nums">
+                    {totalActionItems}
+                  </span>
+                )}
+              </div>
+              <span className="text-xs text-admin-muted">
+                {isAdmin ? 'Hồ sơ mở bán, khiếu nại & cảnh báo đối soát' : 'Khiếu nại mở, hợp đồng & cảnh báo vận hành'}
+              </span>
+            </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {quickTiles.map((tile) => {
-              const IconComponent = tile.icon
-              return (
-                <Link key={tile.key} to={tile.to} className="overview-action-link">
-                  <div className="flex items-start gap-3 min-w-0">
-                    <span className="w-9 h-9 rounded-[10px] bg-admin-teal-tint border border-admin-teal-border text-admin-teal flex items-center justify-center text-base shrink-0 mt-0.5">
-                      <IconComponent aria-hidden="true" />
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="overview-card-title">{tile.title}</h3>
-                      <p className="text-xs text-admin-muted mt-1 mb-0 leading-relaxed">
-                        {tile.description}
-                      </p>
-                    </div>
-                  </div>
-                  <ArrowRightOutlined
-                    aria-hidden="true"
-                    className="overview-action-arrow text-xs text-admin-muted shrink-0 mt-1 transition-transform duration-150"
-                  />
+            {queueStillLoading && !hasOperationalQueue ? (
+              <p className="text-xs text-admin-muted py-5 m-0">Đang kiểm tra hàng đợi vận hành...</p>
+            ) : !hasOperationalQueue ? (
+              <div className="py-6 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-admin-muted m-0">
+                  Hiện không có hồ sơ chờ duyệt, khiếu nại mở hay cảnh báo tồn đọng.
+                </p>
+                <Link
+                  to={isAdmin ? '/hotels' : '/bookings'}
+                  className="overview-inline-link text-xs inline-flex items-center gap-1"
+                >
+                  <span>{isAdmin ? 'Xem danh sách khách sạn' : 'Xem danh sách đặt phòng'}</span>
+                  <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
                 </Link>
-              )
-            })}
-          </div>
+              </div>
+            ) : (
+              <ul className="list-none m-0 p-0 divide-y divide-admin-border">
+                {isAdmin &&
+                  pendingReviewItems.map((request) => (
+                    <li key={`review-${request.id}`} className="overview-queue-row">
+                      <div className="w-full min-w-0 flex-1 flex items-start gap-3">
+                        <span className="overview-queue-icon bg-admin-warning-soft text-admin-warning-ink border-admin-warning-border">
+                          <AuditOutlined aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Tag color="orange" className="!m-0">
+                              Chờ duyệt mở bán
+                            </Tag>
+                            <span className="text-sm font-semibold text-admin-ink break-words">
+                              {request.hotelName}
+                            </span>
+                          </div>
+                          <p className="text-xs text-admin-muted mt-1 mb-0">
+                            Gửi lúc {reviewDate(request.submittedAt)}
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        to="/admin/hotel-review-requests"
+                        className="overview-inline-link text-xs shrink-0 inline-flex items-center gap-1"
+                      >
+                        <span>Xét duyệt</span>
+                        <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+                      </Link>
+                    </li>
+                  ))}
 
-          <nav
-            aria-label="Liên kết tài chính và khách hàng"
-            className="pt-3.5 border-t border-admin-border flex flex-wrap items-center gap-x-5 gap-y-2 text-xs"
-          >
-            <Link to="/finance" className="overview-inline-link min-h-[28px] inline-flex items-center">
-              Doanh thu &amp; hoa hồng
-            </Link>
-            <Link to="/refunds" className="overview-inline-link min-h-[28px] inline-flex items-center">
-              Hoàn tiền
-            </Link>
-            <Link to="/contracts" className="overview-inline-link min-h-[28px] inline-flex items-center">
-              Hợp đồng hoa hồng
-            </Link>
-            <Link to="/customers" className="overview-inline-link min-h-[28px] inline-flex items-center">
-              Khách hàng
-            </Link>
-          </nav>
-        </section>
+                {openComplaintItems.map((item) => (
+                  <li key={`complaint-${item.complaint.id}`} className="overview-queue-row">
+                    <div className="w-full min-w-0 flex-1 flex items-start gap-3">
+                      <span className="overview-queue-icon bg-admin-teal-tint text-admin-teal border-admin-teal-border">
+                        <MessageOutlined aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Tag color="gold" className="!m-0">
+                            Khiếu nại mới
+                          </Tag>
+                          <span className="text-sm font-semibold text-admin-ink break-words">
+                            {item.hotelName}
+                          </span>
+                          <span className="font-mono text-xs text-admin-muted">{item.bookingCode}</span>
+                        </div>
+                        <p className="text-xs text-admin-muted mt-1 mb-0 line-clamp-2 break-words">
+                          Khách hàng: {item.bookerName} · {item.complaint.content}
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/complaints"
+                      className="overview-inline-link text-xs shrink-0 inline-flex items-center gap-1"
+                    >
+                      <span>Xử lý</span>
+                      <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+                    </Link>
+                  </li>
+                ))}
 
-        {/* Right: Session & Role-Specific Rail */}
-        <aside className="lg:col-span-4 flex flex-col gap-5" aria-label="Thông tin phiên và trạng thái">
+                {!isAdmin &&
+                  contractAttentionHotels.slice(0, 3).map((hotel) => (
+                    <li key={`contract-warn-${hotel.hotelId}`} className="overview-queue-row">
+                      <div className="w-full min-w-0 flex-1 flex items-start gap-3">
+                        <span className="overview-queue-icon bg-admin-warning-soft text-admin-warning-ink border-admin-warning-border">
+                          <FileProtectOutlined aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Tag color="orange" className="!m-0">
+                              {contractSalesLabels[hotel.contractStatus] ?? hotel.contractStatus}
+                            </Tag>
+                            <span className="text-sm font-semibold text-admin-ink break-words">
+                              {hotel.hotelName}
+                            </span>
+                          </div>
+                          <p className="text-xs text-admin-muted mt-1 mb-0">
+                            {hotel.acceptingBookings ? 'Hợp đồng cần kiểm tra hiệu lực' : 'Cơ sở đang tạm ngừng mở bán'}
+                          </p>
+                        </div>
+                      </div>
+                      <Link
+                        to={`/contracts?hotelId=${hotel.hotelId}`}
+                        className="overview-inline-link text-xs shrink-0 inline-flex items-center gap-1"
+                      >
+                        <span>Kiểm tra</span>
+                        <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+                      </Link>
+                    </li>
+                  ))}
+
+                {missingCommissionCount > 0 && (
+                  <li key="missing-commission" className="overview-queue-row">
+                    <div className="w-full min-w-0 flex-1 flex items-start gap-3">
+                      <span className="overview-queue-icon bg-admin-warning-soft text-admin-warning-ink border-admin-warning-border">
+                        <ExclamationCircleOutlined aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-sm font-semibold text-admin-ink block">
+                          {missingCommissionCount} đơn hoàn thành chưa có dữ liệu hoa hồng
+                        </span>
+                        <p className="text-xs text-admin-muted mt-0.5 mb-0">
+                          Cần kiểm tra hợp đồng hiệu lực tại thời điểm phát sinh đơn.
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/finance"
+                      className="overview-inline-link text-xs shrink-0 inline-flex items-center gap-1"
+                    >
+                      <span>Đối soát</span>
+                      <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+                    </Link>
+                  </li>
+                )}
+
+                {pendingRefundAmount > 0 && (
+                  <li key="pending-refund" className="overview-queue-row">
+                    <div className="w-full min-w-0 flex-1 flex items-start gap-3">
+                      <span className="overview-queue-icon bg-admin-warning-soft text-admin-warning-ink border-admin-warning-border">
+                        <ExclamationCircleOutlined aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-sm font-semibold text-admin-ink block">
+                          Đang có {money(pendingRefundAmount)} chờ xử lý hoàn tiền
+                        </span>
+                        <p className="text-xs text-admin-muted mt-0.5 mb-0">
+                          Theo dõi trạng thái giao dịch hoàn trả cho khách hàng.
+                        </p>
+                      </div>
+                    </div>
+                    <Link
+                      to="/refunds"
+                      className="overview-inline-link text-xs shrink-0 inline-flex items-center gap-1"
+                    >
+                      <span>Xem hoàn tiền</span>
+                      <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            )}
+          </section>
+
+          {/* Hotel Portfolio Sales Status */}
+          <section className="console-card p-5 sm:p-6 min-w-0" aria-labelledby="portfolio-heading">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3.5 border-b border-admin-border">
+              <div>
+                <h2 id="portfolio-heading" className="overview-section-title">
+                  Tình trạng mở bán theo cơ sở
+                </h2>
+                <p className="text-xs text-admin-muted mt-1 mb-0">
+                  {financeData
+                    ? `${openHotelsCount} đang mở bán · ${pausedHotelsCount} tạm ngừng trong ${hotels.length} cơ sở`
+                    : 'Trạng thái hợp đồng và mở bán hiện hành'}
+                </p>
+              </div>
+              <Link
+                to="/hotels"
+                className="overview-inline-link text-xs inline-flex items-center gap-1"
+              >
+                <span>Quản lý khách sạn</span>
+                <ArrowRightOutlined aria-hidden="true" className="text-[10px]" />
+              </Link>
+            </div>
+
+            {finance.query.isPending && !financeData ? (
+              <p className="text-xs text-admin-muted py-5 m-0">Đang tải danh sách cơ sở lưu trú...</p>
+            ) : hotels.length === 0 ? (
+              <p className="text-sm text-admin-muted py-5 m-0">
+                Chưa có cơ sở lưu trú trong phạm vi theo dõi.
+              </p>
+            ) : (
+              <ul className="list-none m-0 p-0 divide-y divide-admin-border">
+                {hotels.slice(0, 6).map((hotel) => {
+                  const endingSoon =
+                    hotel.contractStatus === 'EFFECTIVE' &&
+                    isContractEndingSoon(hotel.endsAt, finance.query.dataUpdatedAt)
+                  return (
+                    <li key={hotel.hotelId} className="overview-hotel-row">
+                      <div className="w-full min-w-0 flex-1">
+                        <Link
+                          to={`/hotels/${hotel.hotelId}`}
+                          className="text-sm font-semibold text-admin-ink hover:text-admin-teal no-underline block break-words"
+                        >
+                          {hotel.hotelName}
+                        </Link>
+                        <div className="flex flex-wrap items-center gap-2 mt-1">
+                          <Tag color={hotel.contractStatus === 'EFFECTIVE' ? 'green' : 'orange'} className="!m-0">
+                            {contractSalesLabels[hotel.contractStatus] ?? hotel.contractStatus}
+                          </Tag>
+                          {endingSoon && (
+                            <Tag color="orange" className="!m-0">
+                              Sắp hết hạn
+                            </Tag>
+                          )}
+                          {hotel.endsAt && (
+                            <span className="text-[11px] text-admin-muted tabular-nums">
+                              Đến {new Date(hotel.endsAt).toLocaleDateString('vi-VN')}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4 shrink-0">
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+                            hotel.acceptingBookings ? 'text-admin-success' : 'text-admin-warning-ink'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              hotel.acceptingBookings ? 'bg-admin-success' : 'bg-admin-warning-ink'
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span>{hotel.acceptingBookings ? 'Đang mở bán' : 'Đã ngừng bán'}</span>
+                        </span>
+                        <Link
+                          to={`/contracts?hotelId=${hotel.hotelId}`}
+                          className="overview-inline-link text-xs"
+                        >
+                          Hợp đồng
+                        </Link>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
+
+        {/* Right: Quick Navigation + Session & Role Rail */}
+        <aside className="lg:col-span-4 flex flex-col gap-5" aria-label="Điều hướng và trạng thái hệ thống">
+          {/* Quick Navigation */}
+          <section className="console-card p-5 flex flex-col gap-3.5" aria-labelledby="quick-access-heading">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-admin-border">
+              <h2 id="quick-access-heading" className="overview-section-title">
+                Điều hướng nhanh
+              </h2>
+              <span className="text-xs text-admin-muted">
+                {isAdmin ? 'Quản trị nền tảng' : 'Vận hành đối tác'}
+              </span>
+            </div>
+
+            <div className="flex flex-col gap-2.5">
+              {quickTiles.map((tile) => {
+                const IconComponent = tile.icon
+                return (
+                  <Link key={tile.key} to={tile.to} className="overview-action-link">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className="w-8 h-8 rounded-[9px] bg-admin-teal-tint border border-admin-teal-border text-admin-teal flex items-center justify-center text-sm shrink-0 mt-0.5">
+                        <IconComponent aria-hidden="true" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="overview-card-title">{tile.title}</h3>
+                        <p className="text-xs text-admin-muted mt-0.5 mb-0 leading-relaxed">
+                          {tile.description}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRightOutlined
+                      aria-hidden="true"
+                      className="overview-action-arrow text-xs text-admin-muted shrink-0 mt-1 transition-transform duration-150"
+                    />
+                  </Link>
+                )
+              })}
+            </div>
+
+            <nav
+              aria-label="Liên kết tài chính và khách hàng"
+              className="pt-3 border-t border-admin-border flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs"
+            >
+              <Link to="/refunds" className="overview-inline-link min-h-[28px] inline-flex items-center">
+                Hoàn tiền
+              </Link>
+              <Link to="/contracts" className="overview-inline-link min-h-[28px] inline-flex items-center">
+                Hợp đồng hoa hồng
+              </Link>
+              <Link to="/customers" className="overview-inline-link min-h-[28px] inline-flex items-center">
+                Khách hàng
+              </Link>
+            </nav>
+          </section>
+
           {/* Session Account Card */}
           <section className="console-card p-5 flex flex-col justify-between gap-4">
             <div>
-              <div className="flex items-start justify-between gap-3">
-                <span className="text-[11px] font-bold text-admin-teal uppercase tracking-wider">
-                  Tài khoản phiên làm việc
-                </span>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="overview-section-title">Phiên làm việc</h2>
                 <span
                   className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                     sessionStatus.tone === 'live'
@@ -255,7 +659,7 @@ export function AdminOverviewPage() {
                 </span>
               </div>
 
-              <div className="flex items-center gap-3.5 mt-3 min-w-0">
+              <div className="flex items-center gap-3.5 mt-3.5 min-w-0">
                 <div className="w-11 h-11 rounded-full overflow-hidden bg-admin-teal text-white flex items-center justify-center text-sm font-bold shrink-0">
                   {currentUser?.id ? (
                     <UserAvatar
@@ -304,10 +708,8 @@ export function AdminOverviewPage() {
           {isAdmin ? (
             <section className="console-card p-5 flex flex-col justify-between gap-4">
               <div>
-                <div className="flex items-start justify-between gap-3">
-                  <span className="text-[11px] font-bold text-admin-muted uppercase tracking-wider">
-                    Trạng thái máy chủ
-                  </span>
+                <div className="flex items-center justify-between gap-3">
+                  <h2 className="overview-section-title">Trạng thái máy chủ</h2>
                   {healthStatus.tone === 'live' ? (
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-admin-success-soft text-admin-success border border-admin-success-border">
                       <span className="w-1.5 h-1.5 rounded-full bg-admin-success status-dot-live" aria-hidden="true" />
@@ -326,7 +728,7 @@ export function AdminOverviewPage() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-3.5 mt-3 min-w-0">
+                <div className="flex items-center gap-3.5 mt-3.5 min-w-0">
                   <div className="w-11 h-11 rounded-[11px] bg-admin-teal-tint border border-admin-teal-border text-admin-teal flex items-center justify-center text-lg shrink-0">
                     <CloudServerOutlined aria-hidden="true" />
                   </div>
@@ -367,7 +769,7 @@ export function AdminOverviewPage() {
                   <FileProtectOutlined aria-hidden="true" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="overview-card-title">Hợp đồng &amp; Đối soát</h3>
+                  <h2 className="overview-section-title">Hợp đồng &amp; Đối soát</h2>
                   <p className="text-xs text-admin-muted mt-1 mb-0 leading-relaxed">
                     Kiểm tra hiệu lực hợp đồng hoa hồng và trạng thái hoàn tiền VNPay của cơ sở.
                   </p>

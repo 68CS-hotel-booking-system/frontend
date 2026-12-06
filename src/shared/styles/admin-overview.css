@@ -120,10 +120,80 @@
   outline-offset: 2px;
 }
 
+/* Command-center pulse strip & flat rows (Overview) */
+.admin-overview-page a.overview-pulse-cell {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+  text-decoration: none;
+  background-color: var(--ov-surface);
+  transition: background-color 150ms ease;
+}
+
+.admin-overview-page a.overview-pulse-cell:hover {
+  background-color: var(--ov-surface-soft);
+}
+
+.admin-overview-page a.overview-pulse-cell:focus-visible {
+  outline: 2px solid var(--ov-teal);
+  outline-offset: -2px;
+}
+
+.admin-overview-page .overview-queue-row,
+.admin-overview-page .overview-hotel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0;
+}
+
+.admin-overview-page .overview-queue-row:last-child,
+.admin-overview-page .overview-hotel-row:last-child {
+  padding-bottom: 2px;
+}
+
+.admin-overview-page .overview-queue-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  border-width: 1px;
+  border-style: solid;
+  font-size: 14px;
+  flex: none;
+  margin-top: 2px;
+}
+
+@media (max-width: 639px) {
+  .admin-overview-page .overview-queue-row,
+  .admin-overview-page .overview-hotel-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .admin-overview-page .overview-queue-row > div:first-child,
+  .admin-overview-page .overview-hotel-row > div:first-child {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+/* Finance reconciliation operators */
+.admin-finance-panel .finance-eq-op {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--ov-teal);
+  margin-right: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin-console-shell a.overview-inline-link,
   .admin-console-shell a.overview-action-link,
-  .admin-console-shell a.overview-action-link .overview-action-arrow {
+  .admin-console-shell a.overview-action-link .overview-action-arrow,
+  .admin-overview-page a.overview-pulse-cell {
     transition: none;
   }
 }
