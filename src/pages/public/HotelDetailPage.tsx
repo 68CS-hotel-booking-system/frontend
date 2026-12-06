@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { Modal } from 'antd'
+import { ExternalLink, MapPin, Star } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { usePublicHotelDetailQuery } from '@/features/hotels'
 import { checkoutHref } from '@/features/bookings'
-import { PublicGuestReviews } from '@/features/guest-reviews'
+import { PublicGuestReviews, usePublicGuestReviews } from '@/features/guest-reviews'
 import { PublicRoomTypePhotos } from '@/features/rooms'
 import { AuthModal, useSession } from '@/features/auth'
 import { cancellationPolicyLabel, getHotelCancellationTiers, summarizeHotelCancellationPolicy } from '@/shared/lib/cancellation-policy'
 import { ClientGuestPicker, ClientStayDatePicker, ClientHotelGallery, HotelDetailActions, HotelDetailIcon, HotelAmenityIcon, useStayQuote, type StayParams } from '@/features/discovery'
-import '@/shared/styles/hotel-stay-detail.css'
 import '@/shared/styles/stay-detail-design.css'
 
 const detailSections = [
-  ['rooms', 'Hạng phòng'],
-  ['amenities', 'Tiện ích'],
   ['about', 'Giới thiệu'],
+  ['amenities', 'Tiện ích'],
+  ['rooms', 'Hạng phòng'],
   ['reviews', 'Đánh giá'],
   ['policies', 'Chính sách & Vị trí'],
-]
+] as const
 
 const money = (amount: number, currency: string) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(amount)
 
@@ -36,28 +36,96 @@ export function HotelDetailPage() {
   const [url, setUrl] = useSearchParams()
   const validId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(hotelId)
   const detail = usePublicHotelDetailQuery(validId ? hotelId : undefined)
+  const reviewQuery = usePublicGuestReviews(validId ? hotelId : '', { page: 0, size: 5, rating: undefined })
+  const reviewSummary = reviewQuery.data?.summary
   const roomId = url.get('roomTypeId') ?? ''
   const [amenitiesOpen, setAmenitiesOpen] = useState(false)
   const [descriptionOpen, setDescriptionOpen] = useState(false)
   const [policyOpen, setPolicyOpen] = useState(false)
   const [visibleSection, setVisibleSection] = useState('')
-  const activeSection = visibleSection || location.hash.replace(/^#stay-/, '') || 'rooms'
+  const tabsWrapRef = useRef<HTMLDivElement>(null)
+  const tabsNavRef = useRef<HTMLElement>(null)
+  const [tabsStuck, setTabsStuck] = useState(false)
+  const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number } | null>(null)
+  const activeSection = visibleSection || location.hash.replace(/^#stay-/, '') || 'about'
   const detailReady = Boolean(detail.hotel)
   useEffect(() => {
-    if (!detailReady || typeof IntersectionObserver === 'undefined') return
+    if (!detailReady) return
     const ids = detailSections.map(([id]) => id)
-    const nodes = ids.map(id => document.getElementById(`stay-${id}`)).filter((el): el is HTMLElement => Boolean(el))
-    if (!nodes.length) return
-    const observer = new IntersectionObserver(entries => {
-      const intersecting = entries.filter(entry => entry.isIntersecting)
-      if (!intersecting.length) return
-      intersecting.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
-      const next = intersecting[0].target.id.replace(/^stay-/, '')
-      if (next) setVisibleSection(next)
-    }, { rootMargin: '-160px 0px -55% 0px', threshold: 0 })
-    nodes.forEach(node => observer.observe(node))
-    return () => observer.disconnect()
+    let rafId = 0
+
+    const updateActiveSection = () => {
+      rafId = 0
+      const nodes = ids
+        .map(id => [id, document.getElementById(`stay-${id}`)] as const)
+        .filter((pair): pair is readonly [typeof ids[number], HTMLElement] => Boolean(pair[1]))
+      if (!nodes.length) return
+
+      const headerHeight = window.innerWidth <= 639 ? 65 : 81
+      const wrapTop = tabsWrapRef.current?.getBoundingClientRect().top
+      if (wrapTop !== undefined) {
+        const stuck = wrapTop <= headerHeight + 1
+        setTabsStuck(prev => (prev === stuck ? prev : stuck))
+      }
+
+      const threshold = headerHeight + 57 + 80
+      const nearBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24
+
+      let next: string = nodes[0][0]
+      if (nearBottom) {
+        next = nodes[nodes.length - 1][0]
+      } else {
+        for (const [id, node] of nodes) {
+          if (node.getBoundingClientRect().top <= threshold) {
+            next = id
+          }
+        }
+      }
+      setVisibleSection(prev => (prev === next ? prev : next))
+    }
+
+    const scheduleUpdate = () => {
+      if (rafId) return
+      rafId = window.requestAnimationFrame(updateActiveSection)
+    }
+
+    updateActiveSection()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate, { passive: true })
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+    }
   }, [detailReady])
+  useEffect(() => {
+    if (!detailReady) return
+    const nav = tabsNavRef.current
+    if (!nav) return
+
+    let disposed = false
+    const measureIndicator = () => {
+      if (disposed) return
+      const activeEl = nav.querySelector<HTMLElement>('.pdp-tab[aria-current="location"]')
+      if (!activeEl) return
+      const next = { left: activeEl.offsetLeft, width: activeEl.offsetWidth }
+      setTabIndicator(prev =>
+        prev && prev.left === next.left && prev.width === next.width ? prev : next,
+      )
+    }
+
+    measureIndicator()
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measureIndicator) : null
+    observer?.observe(nav)
+    window.addEventListener('resize', measureIndicator, { passive: true })
+    void document.fonts?.ready.then(measureIndicator)
+    return () => {
+      disposed = true
+      observer?.disconnect()
+      window.removeEventListener('resize', measureIndicator)
+    }
+  }, [detailReady, activeSection])
   useEffect(() => {
     if (!detailReady || !location.hash.startsWith('#stay-')) return
     const target = document.getElementById(location.hash.slice(1))
@@ -159,6 +227,22 @@ export function HotelDetailPage() {
         <div>
           <h1 className="pdp-title">{hotel.name}</h1>
           <div className="pdp-meta">
+            {reviewSummary && reviewSummary.averageRating !== null && reviewSummary.totalReviews > 0 && (
+              <>
+                <Link
+                  className="meta-rating"
+                  to={{ search: location.search, hash: '#stay-reviews' }}
+                  state={location.state}
+                  preventScrollReset
+                  onClick={() => setVisibleSection('reviews')}
+                >
+                  <Star size={14} fill="currentColor" aria-hidden="true" />
+                  <strong>{new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(reviewSummary.averageRating)}</strong>
+                  <span>· {reviewSummary.totalReviews} đánh giá</span>
+                </Link>
+                <span className="dot-sep" aria-hidden="true">·</span>
+              </>
+            )}
             {hotel.starRating != null && <><span>Khách sạn {hotel.starRating} sao</span><span className="dot-sep" aria-hidden="true">·</span></>}
             <Link className="meta-loc" to={{ search: location.search, hash: '#stay-policies' }} state={location.state} preventScrollReset onClick={() => setVisibleSection('policies')}>{hotel.address}</Link>
           </div>
@@ -167,18 +251,35 @@ export function HotelDetailPage() {
       </header>
       <ClientHotelGallery hotelId={hotelId} hotelName={hotel.name} />
     </div>
-    <div className="pdp-tabs-wrap">
-      <nav className="wrap pdp-tabs" aria-label="Thông tin khách sạn">
+    <div ref={tabsWrapRef} className={`pdp-tabs-wrap${tabsStuck ? ' is-stuck' : ''}`}>
+      <nav ref={tabsNavRef} className={`wrap pdp-tabs${tabIndicator ? ' has-indicator' : ''}`} aria-label="Thông tin khách sạn">
         {detailSections.map(([id, label]) => (
           <Link key={id} className="pdp-tab" to={{ search: location.search, hash: `#stay-${id}` }}
             state={location.state} preventScrollReset
             onClick={() => setVisibleSection(id)}
             aria-current={activeSection === id ? 'location' : undefined}>{label}</Link>
         ))}
+        <span
+          className="pdp-tab-indicator"
+          aria-hidden="true"
+          style={tabIndicator ? { transform: `translate3d(${tabIndicator.left}px, 0, 0) scaleX(${tabIndicator.width})` } : undefined}
+        />
       </nav>
     </div>
     <div className="wrap pdp-grid">
       <div className="pdp-main">
+        <section id="stay-about" className="pdp-sec">
+          <div className="sec-head"><h2 className="sec-title">Giới thiệu về khách sạn</h2></div>
+          <p id="stay-description" className={`stay-description${!descriptionOpen && (hotel.description?.length ?? 0) > 700 ? ' is-collapsed' : ''}`}>{hotel.description || 'Chưa có thông tin giới thiệu.'}</p>
+          {(hotel.description?.length ?? 0) > 700 && <button className="intro-toggle" type="button" aria-expanded={descriptionOpen} aria-controls="stay-description" onClick={() => setDescriptionOpen(open => !open)}>{descriptionOpen ? 'Thu gọn' : 'Đọc thêm về chỗ ở'}</button>}
+        </section>
+        <section id="stay-amenities" className="pdp-sec">
+          <div className="sec-head"><h2 className="sec-title">Nơi này có những gì cho bạn</h2><p className="sec-sub">Tiện ích khách sạn</p></div>
+          {hotel.amenities?.length ? <>
+            <ul className="amenity-grid">{hotel.amenities.slice(0, 10).map(a => <li className="amenity" key={a.id}><HotelAmenityIcon code={a.code} name={a.name} /><span>{a.name}</span></li>)}</ul>
+            {hotel.amenities.length > 10 && <button type="button" className="stay-detail-outline" onClick={() => setAmenitiesOpen(true)}>Hiển thị tất cả {hotel.amenities.length} tiện nghi</button>}
+          </> : <p>Chưa có thông tin tiện ích.</p>}
+        </section>
         <section id="stay-rooms" className="pdp-sec">
           <div className="sec-head">
             <h2 className="sec-title">Chọn hạng phòng</h2>
@@ -204,7 +305,7 @@ export function HotelDetailPage() {
             <PublicRoomTypePhotos hotelId={hotelId} roomTypeId={room.id} name={room.name} />
             <div className="hotel-room-info"><div className="hotel-room-title"><h3>{room.name}</h3>{selectedRoom && <span className="hotel-room-selected">Đang chọn</span>}</div>{room.description && <p>{room.description}</p>}
               <ul className="hotel-room-chips" aria-label="Sức chứa"><li><HotelDetailIcon name="guests" /><span>{room.maxAdults} người lớn · {room.maxChildren} trẻ em</span></li>{capacity != null && <li>Tối đa {capacity} khách</li>}</ul>
-              {!!room.amenities?.length && <ul className="hotel-room-amenities" aria-label="Tiện ích hạng phòng">{room.amenities.map(a => <li key={a.id}><HotelAmenityIcon code={a.code} />{a.name}</li>)}</ul>}
+              {!!room.amenities?.length && <ul className="hotel-room-amenities" aria-label="Tiện ích hạng phòng">{room.amenities.map(a => <li key={a.id}><HotelAmenityIcon code={a.code} name={a.name} />{a.name}</li>)}</ul>}
             </div>
             </div>
             <div className="room-buy">
@@ -225,18 +326,6 @@ export function HotelDetailPage() {
             </div>
           </article>
         })}</div>
-        </section>
-        <section id="stay-amenities" className="pdp-sec">
-          <div className="sec-head"><h2 className="sec-title">Nơi này có những gì cho bạn</h2><p className="sec-sub">Tiện ích khách sạn</p></div>
-          {hotel.amenities?.length ? <>
-            <ul className="amenity-grid">{hotel.amenities.slice(0, 10).map(a => <li className="amenity" key={a.id}><HotelAmenityIcon code={a.code} /><span>{a.name}</span></li>)}</ul>
-            {hotel.amenities.length > 10 && <button type="button" className="stay-detail-outline" onClick={() => setAmenitiesOpen(true)}>Hiển thị tất cả {hotel.amenities.length} tiện nghi</button>}
-          </> : <p>Chưa có thông tin tiện ích.</p>}
-        </section>
-        <section id="stay-about" className="pdp-sec">
-          <div className="sec-head"><h2 className="sec-title">Giới thiệu về khách sạn</h2></div>
-          <p id="stay-description" className={`stay-description${!descriptionOpen && (hotel.description?.length ?? 0) > 700 ? ' is-collapsed' : ''}`}>{hotel.description || 'Chưa có thông tin giới thiệu.'}</p>
-          {(hotel.description?.length ?? 0) > 700 && <button className="intro-toggle" type="button" aria-expanded={descriptionOpen} aria-controls="stay-description" onClick={() => setDescriptionOpen(open => !open)}>{descriptionOpen ? 'Thu gọn' : 'Đọc thêm về chỗ ở'}</button>}
         </section>
         <section id="stay-reviews" className="pdp-sec">
           <PublicGuestReviews hotelId={hotelId} />
@@ -302,9 +391,27 @@ export function HotelDetailPage() {
           </div>
           <div className="map-block">
             <h3 className="sec-title">Vị trí &amp; chỉ dẫn di chuyển</h3>
-            <div className="map-caption">
-              <p>{hotel.address}</p>
-              {hotel.latitude != null && hotel.longitude != null && <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hotel.latitude},${hotel.longitude}`)}`} target="_blank" rel="noopener noreferrer">Mở trong Google Maps</a>}
+            <div className="location-card">
+              <div className="location-card-main">
+                <span className="location-pin" aria-hidden="true"><MapPin size={18} /></span>
+                <div className="location-copy">
+                  <p className="location-address">{hotel.address}</p>
+                  {hotel.latitude != null && hotel.longitude != null && (
+                    <span className="location-coords">{hotel.latitude.toFixed(4)}° N, {hotel.longitude.toFixed(4)}° E</span>
+                  )}
+                </div>
+              </div>
+              {hotel.latitude != null && hotel.longitude != null && (
+                <a
+                  className="stay-detail-outline location-cta"
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${hotel.latitude},${hotel.longitude}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Mở trong Google Maps</span>
+                  <ExternalLink size={14} aria-hidden="true" />
+                </a>
+              )}
             </div>
           </div>
         </section>
@@ -362,7 +469,7 @@ export function HotelDetailPage() {
             void navigate(checkout.href, { state: { totalAmount: checkout.totalAmount, currency: checkout.currency } })
           }}>Đặt phòng</button>
           <p className="book-note">{currentQuote ? 'Báo giá chưa giữ phòng. Bạn chưa bị trừ tiền.' : 'Chọn ngày, số khách và hạng phòng để nhận báo giá.'}</p>
-          {currentQuote && <dl className="book-lines">
+          {currentQuote && <dl className="book-lines book-quote-lines">
             <div className="book-line"><dt>Tiền phòng</dt><dd>{money(currentQuote.roomSubtotalAmount, currentQuote.currency)}</dd></div>
             <div className="book-line"><dt>Phụ thu</dt><dd>{money(currentQuote.surchargeAmount, currentQuote.currency)}</dd></div>
             <div className="book-line"><dt>Giảm giá</dt><dd>−{money(currentQuote.discountAmount, currentQuote.currency)}</dd></div>
@@ -377,7 +484,7 @@ export function HotelDetailPage() {
       <button type="button" aria-expanded={bookingOpen} aria-controls="stay-booking" onClick={event => openBooking(event.currentTarget)}>Đặt phòng</button>
     </div>
     {bookingOpen && <div className="booking-scrim" aria-hidden="true" onClick={closeBooking} />}
-    <Modal title="Tiện ích khách sạn" open={amenitiesOpen} onCancel={() => setAmenitiesOpen(false)} footer={null}><ul className="hotel-stay-amenities hotel-amenities-modal">{hotel.amenities?.map(a => <li key={a.id}><HotelAmenityIcon code={a.code} /><span>{a.name}</span></li>)}</ul></Modal>
+    <Modal title="Tiện ích khách sạn" open={amenitiesOpen} onCancel={() => setAmenitiesOpen(false)} footer={null}><ul className="hotel-stay-amenities hotel-amenities-modal">{hotel.amenities?.map(a => <li key={a.id}><HotelAmenityIcon code={a.code} name={a.name} /><span>{a.name}</span></li>)}</ul></Modal>
     <Modal className="checkout-login-prompt" title="Đăng nhập" open={loginPrompt} onCancel={() => setLoginPrompt(false)} footer={null} centered destroyOnHidden>
       <h2>Vui lòng đăng nhập để thanh toán</h2><p>Đăng nhập để tiếp tục đặt phòng của bạn.</p>
       <button type="button" className="checkout-login-primary" onClick={() => { setLoginPrompt(false); setAuthMode('login') }}>Đăng nhập ngay</button>

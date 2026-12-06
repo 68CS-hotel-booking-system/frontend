@@ -120,7 +120,7 @@ export function RevenueCharts({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Donut Chart: Revenue Split */}
         <div
-          className="lg:col-span-5 rounded-xl border border-admin-border bg-admin-surface-soft p-4 flex flex-col justify-between gap-4 dash-enter"
+          className="lg:col-span-5 console-card p-5 flex flex-col justify-between gap-4 dash-enter"
           style={{ '--dash-delay': '60ms' } as CSSProperties}
         >
           <div className="flex items-start justify-between gap-2">
@@ -259,7 +259,7 @@ export function RevenueCharts({
 
         {/* Horizontal Comparison Bar Chart: Cashflow & Booking Scale */}
         <div
-          className="lg:col-span-7 rounded-xl border border-admin-border bg-admin-surface-soft p-4 flex flex-col justify-between gap-4 dash-enter"
+          className="lg:col-span-7 console-card p-5 flex flex-col justify-between gap-4 dash-enter"
           style={{ '--dash-delay': '120ms' } as CSSProperties}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -318,7 +318,7 @@ export function RevenueCharts({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {showContractsChart && (
             <div
-              className="lg:col-span-8 rounded-xl border border-admin-border bg-admin-surface-soft p-4 space-y-3.5 dash-enter"
+              className="lg:col-span-8 console-card p-5 space-y-3.5 dash-enter"
               style={{ '--dash-delay': '180ms' } as CSSProperties}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -410,7 +410,7 @@ export function RevenueCharts({
 
           {data.hotels.length > 0 && (
             <div
-              className={`${showContractsChart ? 'lg:col-span-4' : 'lg:col-span-12'} rounded-xl border border-admin-border bg-admin-surface-soft p-4 flex flex-col justify-between gap-4 dash-enter`}
+              className={`${showContractsChart ? 'lg:col-span-4' : 'lg:col-span-12'} console-card p-5 flex flex-col justify-between gap-4 dash-enter`}
               style={{ '--dash-delay': '240ms' } as CSSProperties}
             >
               <div>

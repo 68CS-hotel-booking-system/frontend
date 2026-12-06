@@ -16,6 +16,15 @@ import './shared/styles/payment-pending.css'
 import './shared/styles/stayhub-client.css'
 
 document.title = env.appName
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', () => {
+    const key = 'stayhub:preload-reloaded'
+    if (sessionStorage.getItem(key) !== window.location.href) {
+      sessionStorage.setItem(key, window.location.href)
+      window.location.reload()
+    }
+  })
+}
 const root = document.getElementById('root')
 if (!root) throw new Error('Không tìm thấy phần tử root.')
 
