@@ -62,7 +62,7 @@ export function ClientMobileMenu({ isOpen, onClose, onOpenAuthModal }: ClientMob
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose()
     }}>
     <div className="mobile-menu-head">
-      <NavLink to="/" className="ref-brand" aria-label="StayHub — về trang chủ" onClick={onClose}><ClientReferenceBrand /></NavLink>
+      <NavLink to="/" className="ref-brand" title="StayHub — về trang chủ" onClick={onClose}><ClientReferenceBrand /><span className="sr-only"> — về trang chủ</span></NavLink>
       <button ref={closeButton} className="cf-mobile-close" type="button" aria-label="Đóng menu" onClick={onClose}><CloseOutlined aria-hidden="true" /></button>
     </div>
     <nav aria-label="Điều hướng di động">

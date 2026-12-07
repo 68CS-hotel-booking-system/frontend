@@ -1062,11 +1062,14 @@
 .ref-stay-name a:hover { text-decoration: underline; }
 .ref-photo-fallback { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100%; background: var(--ref-surface-warm); color: var(--ref-muted); font-size: var(--ref-text-xs); }
 .ref-image-retry { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); min-height: 44px; padding: 8px 16px; background: var(--ref-surface); color: var(--ref-fg); border: 1px solid var(--ref-border); border-radius: var(--ref-radius-sm); cursor: pointer; }
-.ref-pagination { display: flex; justify-content: center; margin-top: var(--ref-space-8); }
-.ref-pagination .ant-pagination { display: flex; align-items: center; gap: 8px; font-family: var(--ref-font-body); }
+.ref-pagination { display: flex; justify-content: center; margin-top: var(--ref-space-8); max-width: 100%; }
+.ref-pagination .ant-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; max-width: 100%; font-family: var(--ref-font-body); }
 .ref-pagination .ant-pagination-item { border-radius: var(--ref-radius-pill); border-color: transparent; }
 .ref-pagination .ant-pagination-item-active { border-color: var(--ref-fg); background: var(--ref-fg); }
 .ref-pagination .ant-pagination-item-active a { color: var(--ref-accent-on); }
+@media (max-width: 639px) {
+  .ref-listings .ref-results.ref-wrap { padding-inline: var(--ref-container-gutter-phone); }
+}
 .ref-search-error { margin: 12px auto 0; max-width: 900px; color: var(--ref-danger); font-size: var(--ref-text-sm); }
 .ref-inline-error { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding: 16px; margin-bottom: 24px; border: 1px solid var(--ref-danger); border-radius: var(--ref-radius-sm); }
 .ref-destination-pop.ref-pop { position: static; margin: 0; width: 380px; max-width: calc(100vw - 32px); --ref-font-body: "Be Vietnam Pro", system-ui, sans-serif; }

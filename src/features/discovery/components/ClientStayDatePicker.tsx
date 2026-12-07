@@ -22,9 +22,9 @@ export function ClientStayDatePicker(props: Props) {
   const trigger = useRef<HTMLButtonElement>(null)
   const dialogId = useId()
   return <>
-    {props.variant === 'combined' ? <button type="button" className="ref-seg-btn" aria-label="Nhận phòng · Trả phòng" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? dialogId : undefined} onClick={event => { trigger.current = event.currentTarget; setInitialSelecting('checkIn'); setOpen(true) }}>
+    {props.variant === 'combined' ? <button type="button" className="ref-seg-btn" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? dialogId : undefined} onClick={event => { trigger.current = event.currentTarget; setInitialSelecting('checkIn'); setOpen(true) }}>
       <span className="ref-seg-label">Nhận phòng · Trả phòng</span><span className={`ref-seg-value${props.checkIn ? ' ref-is-set' : ''}`}>{props.checkIn ? `${displayStayDate(props.checkIn)} – ${props.checkOut ? displayStayDate(props.checkOut) : 'Chọn ngày trả phòng'}` : 'Thêm ngày'}</span>
-    </button> : (['checkIn', 'checkOut'] as const).map(key => <button type="button" key={key} className="hotel-stay-date-trigger" aria-label={key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? dialogId : undefined} onClick={event => { trigger.current = event.currentTarget; setInitialSelecting(key === 'checkOut' && isStayDate(props.checkIn) ? 'checkOut' : 'checkIn'); setOpen(true) }}>
+    </button> : (['checkIn', 'checkOut'] as const).map(key => <button type="button" key={key} className="hotel-stay-date-trigger" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? dialogId : undefined} onClick={event => { trigger.current = event.currentTarget; setInitialSelecting(key === 'checkOut' && isStayDate(props.checkIn) ? 'checkOut' : 'checkIn'); setOpen(true) }}>
       <span>{key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'}</span><span>{displayStayDate(props[key])}</span>
     </button>)}
     {open && <StayDateDialog {...props} initialSelecting={initialSelecting} dialogId={dialogId} onClose={() => { setOpen(false); requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true })) }} />}
