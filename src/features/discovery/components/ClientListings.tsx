@@ -84,7 +84,6 @@ export function ClientListings({ showPromotion = true, home = false }: { showPro
               type="button"
               id="client-sort"
               className="ref-sort-trigger"
-              aria-label={`Sắp xếp: ${activeSortLabel}`}
               aria-haspopup="menu"
               aria-expanded={sortOpen}
             >

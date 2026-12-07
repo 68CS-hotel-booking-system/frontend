@@ -52,7 +52,7 @@ export function ClientSiteHeader({ savedCount, onOpenMobileMenu, isMobileMenuOpe
     { key: 'logout', label: logout.isPending ? 'Đang đăng xuất…' : 'Đăng xuất', disabled: logout.isPending, onClick: handleLogout },
   ]
   return <header className="ref-ui ref-site-header" id="site-header"><div className="ref-header-inner">
-    <NavLink to="/" className="ref-brand" aria-label="StayHub — về trang chủ"><ClientReferenceBrand /></NavLink>
+    <NavLink to="/" className="ref-brand" title="StayHub — về trang chủ"><ClientReferenceBrand /><span className="sr-only"> — về trang chủ</span></NavLink>
     <nav className="ref-main-nav" aria-label="Điều hướng chính">
       {clientNavigation.map(({ to, label }) => (
         <Link key={to} to={to} viewTransition className="ref-nav-tab"
