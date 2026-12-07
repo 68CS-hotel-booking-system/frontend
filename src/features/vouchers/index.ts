@@ -1,3 +1,5 @@
 import './vouchers.css'
+export type { PublicVoucher } from './api/voucher-api'
+export { usePublicHotelVouchers } from './hooks/use-vouchers'
 export { VoucherPanel } from './components/VoucherPanel'
 export { CheckoutVoucher } from './components/CheckoutVoucher'

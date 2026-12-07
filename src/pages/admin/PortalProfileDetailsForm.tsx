@@ -18,6 +18,7 @@ import {
 } from '@/features/auth'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockNonPhoneKeyDown, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import { PHONE_COUNTRY_CODES, combinePhoneNumber, splitPhoneNumber } from '@/shared/lib/phone-number'
 
 export interface PortalProfileDetailsFormProps {
@@ -272,8 +273,9 @@ export function PortalProfileDetailsForm({ user, isOwnerOnly }: PortalProfileDet
                     autoComplete={prefix ? 'tel-national' : 'tel'}
                     value={number}
                     maxLength={30 - prefix.length}
+                    onKeyDown={blockNonPhoneKeyDown}
                     onChange={(event) => {
-                      const value = event.target.value
+                      const value = sanitizePhoneInput(event.target.value)
                       field.onChange(combinePhoneNumber(prefix, value))
                     }}
                     placeholder={prefix === '+84' ? '0912 345 678' : 'Nhập số điện thoại liên hệ'}

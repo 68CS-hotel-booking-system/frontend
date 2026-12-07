@@ -7,6 +7,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { errorMessage } from '@/shared/api/api-error'
 import { formatCurrencyAmount } from '@/shared/lib/format'
+import { blockInvalidIntegerPaste, blockNonIntegerKeyDown, parseIntegerInputNumber } from '@/shared/lib/numeric-input'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { PageLoading } from '@/shared/ui/PageLoading'
 import { useRoomTypeDailyRatesQuery } from '../hooks/use-room-type-daily-rates-query'
@@ -222,7 +223,7 @@ export function RoomTypeDailyRatesPanel({ hotelId, hotelName, roomTypes = [], ho
           <Form.Item className="!mb-0 sm:w-64" label="Giá riêng mỗi đêm (VND)" htmlFor="bulk-night-price" layout="vertical"
             validateStatus={errors.amount ? 'error' : undefined} help={errors.amount?.message}>
             <Controller name="amount" control={control} render={({ field }) => <InputNumber controls={false} keyboard={false} changeOnWheel={false} inputMode="numeric" id="bulk-night-price" className="!w-full"
-              min={1} max={Number.MAX_SAFE_INTEGER} precision={0} value={field.value || null} onChange={(value) => field.onChange(value ?? 0)}
+              min={1} max={Number.MAX_SAFE_INTEGER} precision={0} parser={parseIntegerInputNumber} onKeyDown={blockNonIntegerKeyDown} onPaste={(e) => blockInvalidIntegerPaste(e, { allowCommas: true })} value={field.value || null} onChange={(value) => field.onChange(value ?? 0)}
               placeholder="Nhập số tiền" disabled={!canWrite} />} />
           </Form.Item>
           <Button type="primary" htmlType="submit" loading={mutation.isPending} disabled={!canWrite || startDate < today}
@@ -247,6 +248,7 @@ export function RoomTypeDailyRatesPanel({ hotelId, hotelName, roomTypes = [], ho
       <Form.Item label="Giá riêng mới (VND / phòng / đêm)" htmlFor="single-night-price" layout="vertical"
         validateStatus={singleError ? 'error' : undefined} help={singleError}>
         <InputNumber controls={false} keyboard={false} changeOnWheel={false} inputMode="numeric" id="single-night-price" className="!w-full" min={1} max={Number.MAX_SAFE_INTEGER} precision={0}
+          parser={parseIntegerInputNumber} onKeyDown={blockNonIntegerKeyDown} onPaste={(e) => blockInvalidIntegerPaste(e, { allowCommas: true })}
           value={singleAmount} onChange={(value) => { setSingleAmount(value); setSingleError(null) }} disabled={mutation.isPending} placeholder="Nhập số tiền" />
       </Form.Item>
       <p className="mb-0 text-xs leading-relaxed text-[#556b66]">Chỉ thay đổi ngày được chọn. Giá cơ bản và các ngày khác giữ nguyên.</p>

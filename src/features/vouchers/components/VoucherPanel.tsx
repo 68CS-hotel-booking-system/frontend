@@ -17,6 +17,7 @@ import {
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
+import { blockNonIntegerKeyDown, sanitizeInputEvent, sanitizeIntegerInput } from '@/shared/lib/numeric-input'
 import { PageLoading } from '@/shared/ui/PageLoading'
 import { voucherFormSchema, type Voucher, type VoucherValues } from '../api/voucher-api'
 import { useVoucherActions, useVouchers } from '../hooks/use-vouchers'
@@ -863,8 +864,13 @@ function VoucherForm({ hotelId, onDone, onCancel, onBusy }: VoucherFormProps) {
                   type="text"
                   inputMode="numeric"
                   placeholder={type === 'PERCENT' ? '1–99' : '100000'}
+                  onKeyDown={blockNonIntegerKeyDown}
+                  onInput={(event) => sanitizeInputEvent(event, sanitizeIntegerInput)}
                   {...register('discountValue', {
-                    setValueAs: (v) => (v === '' ? NaN : Number(v)),
+                    setValueAs: (v) => {
+                      const cleaned = sanitizeIntegerInput(String(v ?? ''))
+                      return cleaned === '' ? NaN : Number(cleaned)
+                    },
                   })}
                   aria-invalid={Boolean(errors.discountValue)}
                   aria-describedby={errors.discountValue ? 'voucher-error-discountValue' : undefined}
@@ -894,8 +900,9 @@ function VoucherForm({ hotelId, onDone, onCancel, onBusy }: VoucherFormProps) {
                             ? ''
                             : String(field.value)
                         }
+                        onKeyDown={blockNonIntegerKeyDown}
                         onChange={(event) => {
-                          const raw = event.target.value.trim()
+                          const raw = sanitizeIntegerInput(event.target.value)
                           field.onChange(raw === '' ? null : Number(raw))
                         }}
                         onBlur={field.onBlur}
@@ -924,8 +931,13 @@ function VoucherForm({ hotelId, onDone, onCancel, onBusy }: VoucherFormProps) {
                   type="text"
                   inputMode="numeric"
                   placeholder="0"
+                  onKeyDown={blockNonIntegerKeyDown}
+                  onInput={(event) => sanitizeInputEvent(event, sanitizeIntegerInput)}
                   {...register('minOrderAmount', {
-                    setValueAs: (v) => (v === '' ? NaN : Number(v)),
+                    setValueAs: (v) => {
+                      const cleaned = sanitizeIntegerInput(String(v ?? ''))
+                      return cleaned === '' ? NaN : Number(cleaned)
+                    },
                   })}
                   aria-invalid={Boolean(errors.minOrderAmount)}
                   aria-describedby={errors.minOrderAmount ? 'voucher-error-minOrderAmount' : undefined}
@@ -947,8 +959,13 @@ function VoucherForm({ hotelId, onDone, onCancel, onBusy }: VoucherFormProps) {
                   type="text"
                   inputMode="numeric"
                   placeholder="100"
+                  onKeyDown={blockNonIntegerKeyDown}
+                  onInput={(event) => sanitizeInputEvent(event, sanitizeIntegerInput)}
                   {...register('usageLimit', {
-                    setValueAs: (v) => (v === '' ? NaN : Number(v)),
+                    setValueAs: (v) => {
+                      const cleaned = sanitizeIntegerInput(String(v ?? ''))
+                      return cleaned === '' ? NaN : Number(cleaned)
+                    },
                   })}
                   aria-invalid={Boolean(errors.usageLimit)}
                   aria-describedby={errors.usageLimit ? 'voucher-error-usageLimit' : undefined}

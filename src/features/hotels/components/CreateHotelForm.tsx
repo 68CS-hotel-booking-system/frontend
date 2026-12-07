@@ -26,6 +26,7 @@ import {
   SyncOutlined,
 } from '@ant-design/icons'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockInvalidDecimalPaste, blockNonDecimalKeyDown, blockNonPhoneKeyDown, sanitizeInputEvent, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import { errorMessage } from '@/shared/api/api-error'
 import { useCurrentUser } from '@/features/auth'
 import { useHotelOwnerLookup } from '@/features/users'
@@ -515,7 +516,7 @@ export function CreateHotelForm({ onSuccess, onCancel, showHeader = true }: Crea
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="form-group">
                     <label className="form-label" htmlFor={`${formId}-contactPhone`}>Số điện thoại liên hệ</label>
-                    <input {...register('contactPhone')} id={`${formId}-contactPhone`} type="tel" inputMode="tel" maxLength={16} placeholder="Ví dụ: 0901234567" className={`form-input ${errors.contactPhone ? 'is-error' : ''}`} aria-invalid={Boolean(errors.contactPhone)} aria-describedby={errors.contactPhone ? `${formId}-contactPhone-error` : undefined} disabled={isSubmitting || Boolean(createdHotelId)} />
+                    <input {...register('contactPhone')} id={`${formId}-contactPhone`} type="tel" inputMode="tel" maxLength={16} onKeyDown={blockNonPhoneKeyDown} onInput={(event) => sanitizeInputEvent(event, sanitizePhoneInput)} placeholder="Ví dụ: 0901234567" className={`form-input ${errors.contactPhone ? 'is-error' : ''}`} aria-invalid={Boolean(errors.contactPhone)} aria-describedby={errors.contactPhone ? `${formId}-contactPhone-error` : undefined} disabled={isSubmitting || Boolean(createdHotelId)} />
                     {errors.contactPhone && <span id={`${formId}-contactPhone-error`} className="form-field-error" role="alert">{errors.contactPhone.message}</span>}
                   </div>
                   <div className="form-group">
@@ -769,7 +770,10 @@ export function CreateHotelForm({ onSuccess, onCancel, showHeader = true }: Crea
                         onBlur={field.onBlur}
                         value={field.value ?? ''}
                         type="number"
+                        inputMode="decimal"
                         step="0.000001"
+                        onKeyDown={(e) => blockNonDecimalKeyDown(e, { allowNegative: true })}
+                        onPaste={(e) => blockInvalidDecimalPaste(e, { allowNegative: true })}
                         onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
                         className={`form-input font-mono ${errors.latitude ? 'is-error' : ''}`}
                         placeholder="16.054407"
@@ -796,7 +800,10 @@ export function CreateHotelForm({ onSuccess, onCancel, showHeader = true }: Crea
                         onBlur={field.onBlur}
                         value={field.value ?? ''}
                         type="number"
+                        inputMode="decimal"
                         step="0.000001"
+                        onKeyDown={(e) => blockNonDecimalKeyDown(e, { allowNegative: true })}
+                        onPaste={(e) => blockInvalidDecimalPaste(e, { allowNegative: true })}
                         onChange={(e) => field.onChange(e.target.value === '' ? undefined : Number(e.target.value))}
                         className={`form-input font-mono ${errors.longitude ? 'is-error' : ''}`}
                         placeholder="108.202167"

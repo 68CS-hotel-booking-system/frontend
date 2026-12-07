@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Form, InputNumber } from 'antd'
 import { Controller, useForm } from 'react-hook-form'
+import { blockInvalidIntegerPaste, blockNonIntegerKeyDown, parseIntegerInputNumber } from '@/shared/lib/numeric-input'
 import { settingsSchema, type Settings } from '../model/refresh-settings-schema'
 
 interface RefreshSettingsProps {
@@ -39,6 +40,11 @@ export function RefreshSettings({ refreshSeconds, onApply }: RefreshSettingsProp
               <InputNumber
                 {...field}
                 id={fieldId}
+                inputMode="numeric"
+                precision={0}
+                parser={parseIntegerInputNumber}
+                onKeyDown={blockNonIntegerKeyDown}
+                onPaste={blockInvalidIntegerPaste}
                 min={0}
                 max={300}
                 step={15}

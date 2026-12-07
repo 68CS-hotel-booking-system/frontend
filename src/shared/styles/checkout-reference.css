@@ -140,10 +140,94 @@
 .checkout-reference .checkout-muted { margin: 4px 0 0 34px; font-size: 12px; color: var(--ref-muted); }
 
 .checkout-reference .checkout-policies dl { margin: 16px 0 0; }
-.checkout-reference .checkout-policies dl > div { display: flex; justify-content: space-between; gap: 16px; padding-block: 12px; font-size: 14px; }
+.checkout-reference .checkout-policies dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  padding-block: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
 .checkout-reference .checkout-policies dl > div + div { border-top: 1px solid var(--ref-border-soft); }
-.checkout-reference .checkout-policies dt { font-weight: 600; }
-.checkout-reference .checkout-policies dd { margin: 0; color: var(--ref-muted); }
+.checkout-reference .checkout-policies dt {
+  flex: 0 0 auto;
+  font-weight: 600;
+  color: var(--ref-fg);
+  white-space: nowrap;
+}
+.checkout-reference .checkout-policies dd {
+  margin: 0;
+  color: var(--ref-muted);
+  text-align: right;
+  max-width: 440px;
+}
+
+.checkout-reference .checkout-policy-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 16px 18px;
+  border: 1px solid #f0dec0;
+  border-radius: var(--ref-radius-md);
+  background: #fffcf7;
+  color: var(--ref-fg);
+}
+.checkout-reference .checkout-policy-notice-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--ref-radius-pill);
+  background: #fff3dd;
+  color: var(--ref-warn);
+}
+.checkout-reference .checkout-policy-notice-body {
+  min-width: 0;
+}
+.checkout-reference .checkout-policy-notice-body strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ref-fg);
+}
+.checkout-reference .checkout-policy-notice-body p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #5c4928;
+}
+
+/* Scope consumer Airbnb light overrides for any remaining AntD alerts on checkout */
+.checkout-reference .ant-alert {
+  border-radius: var(--ref-radius-md);
+  padding: 14px 16px;
+  font-family: var(--ref-font-body);
+}
+.checkout-reference .ant-alert-warning {
+  background: #fffcf7;
+  border: 1px solid #f0dec0;
+  color: var(--ref-fg);
+}
+.checkout-reference .ant-alert-warning .ant-alert-icon,
+.checkout-reference .ant-alert-warning .ant-alert-title {
+  color: #7a4d00;
+}
+.checkout-reference .ant-alert-warning .ant-alert-description {
+  color: #5c4928;
+}
+.checkout-reference .ant-alert-error {
+  background: #fff6f5;
+  border: 1px solid #f5c6bf;
+  color: var(--ref-fg);
+}
+.checkout-reference .ant-alert-error .ant-alert-icon,
+.checkout-reference .ant-alert-error .ant-alert-title {
+  color: var(--ref-danger);
+}
 
 .checkout-reference .checkout-stay-summary {
   position: sticky;
@@ -247,6 +331,8 @@
   .checkout-steps { column-gap: 12px; }
   .checkout-steps li + li::before { display: none; }
   .checkout-reference .checkout-contact-fields input { min-height: 52px; }
+  .checkout-reference .checkout-policies dl > div { flex-direction: column; gap: 4px; }
+  .checkout-reference .checkout-policies dd { text-align: left; max-width: none; }
   .checkout-reference .checkout-stay-summary { padding: 16px; }
 }
 

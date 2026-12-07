@@ -81,12 +81,24 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
 
   return <div className="pending-pay">
     <PendingLeaveBlocker active={activeHold && !cancelOpen} bookingId={booking.id} onCancelled={handleCancelled} />
-    <Link to="/my-bookings" className="pending-pay-back">← Đặt phòng của tôi</Link>
+    <Link to="/my-bookings" className="pending-pay-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="16" height="16" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7" /></svg>
+      Đặt phòng của tôi
+    </Link>
     <header className="pending-pay-heading">
-      <p className="pending-pay-badge" data-status={booking.status}>{status}</p>
       <h1>{pending ? 'Hoàn tất thanh toán' : `Đơn đặt phòng ${booking.bookingCode}`}</h1>
-      {pending && <p>Đơn đã được tạo lúc {dateTime.format(new Date(booking.createdAt))}. Hoàn tất thanh toán để giữ phòng.</p>}
-      <p className="pending-pay-code">Mã đơn <strong>{booking.bookingCode}</strong></p>
+      {pending && <p className="pending-pay-subtitle">Đơn đã được tạo lúc {dateTime.format(new Date(booking.createdAt))}. Hoàn tất thanh toán để giữ phòng.</p>}
+      <div className="pending-pay-meta">
+        <span className="pending-pay-badge" data-status={booking.status}>{status}</span>
+        <span className="pending-pay-code">Mã đơn <strong>{booking.bookingCode}</strong></span>
+      </div>
+      {pending && (
+        <ol className="pending-pay-steps" aria-label="Các bước đặt phòng">
+          <li className="is-done"><span aria-hidden="true">✓</span>Chọn phòng</li>
+          <li className="is-done"><span aria-hidden="true">✓</span>Thông tin</li>
+          <li aria-current="step"><span aria-hidden="true">3</span>Thanh toán</li>
+        </ol>
+      )}
     </header>
     <div className="pending-pay-grid">
       <div className="pending-pay-main">
@@ -112,19 +124,19 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
           surcharge={booking.surchargeAmount}
           discount={booking.discountAmount}
           onHoldResolved={handleHoldResolved}
+          footerAction={activeHold ? (
+            <button type="button" className="pending-pay-cancel" onClick={() => setCancelOpen(true)}>
+              Hủy đặt phòng
+            </button>
+          ) : undefined}
         />
-        {activeHold && (
-          <button type="button" className="pending-pay-secondary pending-pay-cancel" onClick={() => setCancelOpen(true)}>
-            Hủy đặt phòng
-          </button>
-        )}
       </div> : <aside className="pending-pay-card" aria-label="Tóm tắt đơn">
         <dl className="pending-pay-cost"><div className="pending-pay-total"><dt>Tổng tiền đơn</dt>
           <dd>{checkoutMoney(booking.totalAmount, booking.currency)}</dd></div></dl>
         <Link to="/my-bookings" className="pending-pay-primary">Xem đơn đặt phòng của tôi</Link>
       </aside>}
     </div>
-    {cancelOpen && <CancellationDialog bookingId={booking.id} onClose={() => setCancelOpen(false)} onCancelled={handleCancelled} />}
+    {cancelOpen && <CancellationDialog bookingId={booking.id} hotelId={booking.hotelId} onClose={() => setCancelOpen(false)} onCancelled={handleCancelled} />}
   </div>
 }
 

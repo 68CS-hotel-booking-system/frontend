@@ -5,6 +5,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
 import { acceptedImageTypes, imageUploadError } from '@/shared/lib/image-upload'
+import { blockNonPhoneKeyDown, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import { PHONE_COUNTRY_CODES as phoneCodes, combinePhoneNumber, splitPhoneNumber } from '@/shared/lib/phone-number'
 import { AccountIcon } from '@/shared/ui/AccountIcon'
 import { useProfileMutation } from '../hooks/use-profile'
@@ -91,8 +92,8 @@ export function ProfileForm({ user }: { user: CurrentUser }) {
                 {phoneCodes.map(code => <option key={code.value} value={code.value}>{code.label}</option>)}
               </select>
               <Input {...field} id="profile-phone" type="tel" inputMode="tel" autoComplete={prefix ? 'tel-national' : 'tel'}
-                value={number} maxLength={30 - prefix.length} onChange={event => {
-                  const value = event.target.value
+                value={number} maxLength={30 - prefix.length} onKeyDown={blockNonPhoneKeyDown} onChange={event => {
+                  const value = sanitizePhoneInput(event.target.value)
                   field.onChange(combinePhoneNumber(prefix, value))
                 }} placeholder={prefix === '+84' ? '0912 345 678' : 'Nhập số điện thoại'} required readOnly={mutation.isPending}
                 status={errors.phone ? 'error' : undefined} aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'profile-phone-error' : 'profile-phone-hint'} />
