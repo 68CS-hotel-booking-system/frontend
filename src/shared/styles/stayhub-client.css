@@ -123,6 +123,126 @@
   object-fit: cover;
   object-position: center 47%;
 }
+.stayhub-welcome-media.has-controls::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 76px;
+  background: linear-gradient(to top, rgb(0 0 0 / 28%), transparent);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.stayhub-welcome-media:is(:hover, :focus-within).has-controls::after {
+  opacity: 1;
+}
+.stayhub-welcome-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 550ms var(--stayhub-ease);
+  will-change: transform;
+}
+.stayhub-welcome-track.is-instant {
+  transition: none;
+}
+.stayhub-welcome-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+}
+.stayhub-welcome-slide img {
+  display: block;
+}
+.stayhub-welcome-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 8%);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 88%);
+  backdrop-filter: blur(6px);
+  color: var(--ref-fg);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 16%);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 220ms ease, background-color 180ms ease, transform 180ms var(--stayhub-ease), box-shadow 180ms ease;
+}
+.stayhub-welcome-arrow--prev { left: 14px; }
+.stayhub-welcome-arrow--next { right: 14px; }
+.stayhub-welcome-arrow:hover {
+  background: #ffffff;
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 22%);
+}
+.stayhub-welcome-arrow:active {
+  transform: translateY(-50%) scale(0.96);
+}
+.stayhub-welcome-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 18%);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 220ms ease;
+}
+.stayhub-welcome-media:is(:hover, :focus-within) .stayhub-welcome-arrow,
+.stayhub-welcome-media:is(:hover, :focus-within) .stayhub-welcome-dots {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .stayhub-welcome-media.has-controls::after,
+  .stayhub-welcome-media .stayhub-welcome-arrow,
+  .stayhub-welcome-media .stayhub-welcome-dots {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.stayhub-welcome-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 48%);
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms ease;
+}
+.stayhub-welcome-dot::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.stayhub-welcome-dot:hover {
+  background: rgb(255 255 255 / 78%);
+}
+.stayhub-welcome-dot.is-active {
+  background: rgb(255 255 255 / 96%);
+  transform: scale(1.22);
+  box-shadow: 0 0 6px rgb(255 255 255 / 45%);
+}
 .stayhub-inline-link {
   display: inline-flex;
   gap: 10px;
@@ -152,6 +272,51 @@
 .stayhub-client .checkout-reference,
 .stayhub-client .pending-pay { font-variant-numeric: tabular-nums; }
 .stayhub-client .ref-site-footer { border-top: 1px solid var(--ref-border); background: var(--ref-surface-warm); }
+.stayhub-client .hotel-detail-site-footer {
+  display: block;
+  width: 100%;
+  margin-top: auto;
+  padding: 0;
+  border-top: 1px solid var(--ref-border);
+  background: var(--ref-surface-warm);
+  color: var(--ref-fg-2, #484848);
+  font-family: var(--ref-font-body);
+  font-size: var(--ref-text-sm, 14px);
+  line-height: 1.43;
+}
+.stayhub-client .hotel-detail-site-footer > .hotel-detail-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-block: 16px;
+  color: var(--ref-fg-2, #484848);
+  font-weight: 400;
+}
+.stayhub-client .hotel-detail-site-footer .ref-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+.stayhub-client .hotel-detail-site-footer .ref-footer-legal a {
+  color: var(--ref-fg-2, #484848);
+  text-decoration: none;
+}
+.stayhub-client .hotel-detail-site-footer .ref-footer-legal a:hover {
+  color: var(--ref-fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.stayhub-client .hotel-detail-site-footer .ref-footer-prefs {
+  gap: 8px;
+  color: var(--ref-fg);
+  font-weight: 600;
+}
+.stayhub-client .hotel-detail-site-footer .ref-footer-prefs .ref-pref-label:last-child {
+  padding-inline-end: 0;
+}
 .client-theme.hotel-detail-theme.stayhub-client { background: var(--ref-bg); }
 .stayhub-client :is(.hotel-detail-site-footer, .customer-account-shell) {
   font-family: var(--ref-font-body);
@@ -245,11 +410,23 @@
   .stayhub-client .ref-search-bar .ref-go-label { display: inline; font-size: 14px; }
 }
 @media (max-width: 680px) {
+  .stayhub-client .hotel-detail-site-footer > .hotel-detail-footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .stayhub-client .hotel-detail-site-footer .ref-footer-prefs .ref-pref-label:first-child {
+    padding-inline-start: 0;
+  }
   .stayhub-welcome-panel { grid-template-columns: minmax(0, 1fr); border-radius: 18px; }
   .stayhub-welcome-copy { gap: 9px; padding: 22px 24px 18px; }
   .stayhub-welcome-copy h1 { max-width: 100%; }
   .stayhub-wide-break { display: none; }
   .stayhub-welcome-media { min-height: 146px; max-height: 175px; height: 35vw; }
+  .stayhub-welcome-arrow { width: 32px; height: 32px; }
+  .stayhub-welcome-arrow--prev { left: 10px; }
+  .stayhub-welcome-arrow--next { right: 10px; }
+  .stayhub-welcome-dots { bottom: 10px; }
   .stayhub-guide-split { grid-template-columns: minmax(0, 1fr); }
   .stayhub-guide-photo { aspect-ratio: 2.2; }
   .stayhub-service-list li { display: block; }
@@ -274,6 +451,11 @@
   background: var(--ref-surface-warm);
 }
 @media (prefers-reduced-motion: reduce) {
+  .stayhub-client .stayhub-inline-link span,
+  .stayhub-client .ref-stay-photo-link:hover .ref-stay-image,
+  .stayhub-welcome-track,
+  .stayhub-welcome-arrow,
+  .stayhub-welcome-dot { transition: none; }
   .stayhub-client .stayhub-inline-link span,
   .stayhub-client .ref-stay-photo-link:hover .ref-stay-image { transform: none; }
   ::view-transition-group(*),

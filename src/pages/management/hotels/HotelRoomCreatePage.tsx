@@ -27,6 +27,7 @@ import dayjs from 'dayjs'
 import { useHotelWorkspace } from '@/features/hotels'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { formatCurrencyAmount } from '@/shared/lib/format'
+import { blockInvalidIntegerPaste, blockNonIntegerKeyDown, parseIntegerInputNumber } from '@/shared/lib/numeric-input'
 import {
   roomReadinessOptions,
   useManagementRoomMutations,
@@ -545,8 +546,13 @@ export function HotelRoomCreatePage() {
                     <InputNumber
                       id="create-room-type-adults"
                       size="large"
+                      inputMode="numeric"
+                      precision={0}
                       min={1}
                       max={32767}
+                      parser={parseIntegerInputNumber}
+                      onKeyDown={blockNonIntegerKeyDown}
+                      onPaste={blockInvalidIntegerPaste}
                       className="w-full"
                       value={field.value}
                       onChange={(val) => field.onChange(val ?? 1)}
@@ -570,8 +576,13 @@ export function HotelRoomCreatePage() {
                     <InputNumber
                       id="create-room-type-children"
                       size="large"
+                      inputMode="numeric"
+                      precision={0}
                       min={0}
                       max={32767}
+                      parser={parseIntegerInputNumber}
+                      onKeyDown={blockNonIntegerKeyDown}
+                      onPaste={blockInvalidIntegerPaste}
                       className="w-full"
                       value={field.value}
                       onChange={(val) => field.onChange(val ?? 0)}
@@ -617,7 +628,9 @@ export function HotelRoomCreatePage() {
                         max={Number.MAX_SAFE_INTEGER}
                         precision={0}
                         formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                        parser={(val) => (val ? Number(val.replace(/\$\s?|(,*)/g, '')) : (null as unknown as number))}
+                        parser={parseIntegerInputNumber}
+                        onKeyDown={blockNonIntegerKeyDown}
+                        onPaste={(e) => blockInvalidIntegerPaste(e, { allowCommas: true })}
                         suffix="VND"
                         placeholder="Nhập giá cơ bản"
                         className="w-full"

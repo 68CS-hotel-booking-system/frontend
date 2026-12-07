@@ -8,21 +8,42 @@
   font: 400 16px/1.43 var(--ref-font-body);
 }
 
-.pending-pay :is(h1, h2, p, dl) { margin: 0; }
+.pending-pay :is(h1, h2, p, dl, ol) { margin: 0; }
 .pending-pay a { color: inherit; text-underline-offset: 3px; }
 .pending-pay :is(a, button, input):focus-visible { outline: 2px solid var(--ref-fg); outline-offset: 3px; }
-.pending-pay-back { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; }
+.pending-pay-back {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
 .pending-pay-back:hover { text-decoration: underline; }
 .pending-pay-heading { max-width: 720px; }
 .pending-pay-heading h1 {
-  margin: 10px 0 8px;
+  margin: 0;
   font: 600 32px/1.2 var(--ref-font-display);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
-.pending-pay-heading > p:not(.pending-pay-badge) { color: var(--ref-muted); }
-.pending-pay-heading .pending-pay-badge {
+.pending-pay-subtitle {
+  margin-top: 8px;
+  color: var(--ref-muted);
+}
+
+.pending-pay-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 14px;
+}
+
+.pending-pay-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -35,8 +56,45 @@
 .pending-pay-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .pending-pay-badge[data-status='PENDING_PAYMENT'] { background: #fff8ec; color: #8a5300; }
 .pending-pay-badge[data-status='CONFIRMED'] { background: #ecf7ec; color: #067409; }
-.pending-pay-heading .pending-pay-code { margin-top: 12px; font-size: 12px; }
+.pending-pay-code { font-size: 13px; color: var(--ref-muted); }
 .pending-pay-code strong { margin-inline-start: 6px; color: var(--ref-fg); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.pending-pay-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-top: 22px;
+  padding: 0;
+  list-style: none;
+}
+.pending-pay-steps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ref-muted);
+  font-size: 14px;
+}
+.pending-pay-steps li + li::before {
+  content: '';
+  width: 20px;
+  height: 1px;
+  margin-inline-end: 8px;
+  background: var(--ref-border);
+}
+.pending-pay-steps li > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--ref-border);
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pending-pay-steps li:is(.is-done, [aria-current]) { color: var(--ref-fg); }
+.pending-pay-steps .is-done > span { background: var(--ref-fg); color: var(--ref-accent-on); border-color: var(--ref-fg); }
+.pending-pay-steps [aria-current] { font-weight: 600; }
+.pending-pay-steps [aria-current] > span { border: 2px solid var(--ref-fg); }
 
 .pending-pay-grid {
   display: grid;
@@ -68,45 +126,141 @@
   font-size: 15px;
 }
 .pending-pay-info dt { color: var(--ref-muted); }
-.pending-pay-info dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.pending-pay-info dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
 
-.pending-pay-card { display: grid; gap: 16px; min-width: 0; padding: 24px; box-shadow: var(--ref-elev-raised); }
-.pending-pay-timer { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--ref-radius-sm); background: #fff8ec; color: #8a5300; }
-.pending-pay-timer svg { flex: none; margin-top: 2px; }
-.pending-pay-timer[data-state='urgent'] { background: #fff1ed; color: var(--ref-danger); }
-.pending-pay-timer[data-state='expired'] { background: var(--ref-surface-warm); color: var(--ref-muted); }
-.pending-pay-timer span { display: block; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
-.pending-pay-timer strong { display: block; color: var(--ref-fg); font-size: 22px; font-variant-numeric: tabular-nums; line-height: 1.22; }
-.pending-pay-timer p, .pending-pay-note { margin-top: 4px; font-size: 12px; color: var(--ref-muted); overflow-wrap: anywhere; }
+.pending-pay-side {
+  position: sticky;
+  top: calc(var(--ref-header-height, 80px) + 24px);
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pending-pay-card {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding: 24px;
+  box-shadow: var(--ref-elev-raised);
+}
+.pending-pay-timer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid #f0dec0;
+  border-radius: var(--ref-radius-md);
+  background: #fffcf7;
+  color: #7a4d00;
+}
+.pending-pay-timer-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: #fff3dd;
+  color: var(--ref-warn, #8a5300);
+}
+.pending-pay-timer[data-state='urgent'] {
+  background: #fff6f5;
+  border-color: #f5c6bf;
+  color: var(--ref-danger);
+}
+.pending-pay-timer[data-state='urgent'] .pending-pay-timer-icon {
+  background: #fde4df;
+  color: var(--ref-danger);
+}
+.pending-pay-timer[data-state='expired'] {
+  background: var(--ref-surface-warm);
+  border-color: var(--ref-border-soft);
+  color: var(--ref-muted);
+}
+.pending-pay-timer[data-state='expired'] .pending-pay-timer-icon {
+  background: var(--ref-border-soft);
+  color: var(--ref-muted);
+}
+.pending-pay-timer span:not(.pending-pay-timer-icon) {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.pending-pay-timer strong {
+  display: block;
+  color: var(--ref-fg);
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.22;
+}
+.pending-pay-timer p, .pending-pay-note { margin-top: 2px; font-size: 12px; color: var(--ref-muted); overflow-wrap: anywhere; }
+
 .pending-pay-cost > div { display: flex; justify-content: space-between; gap: 12px; padding-block: 6px; font-size: 14px; }
 .pending-pay-cost dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .pending-pay-cost .pending-pay-total { align-items: baseline; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--ref-border); font-size: 16px; font-weight: 600; }
 .pending-pay-cost .pending-pay-total:first-child { margin-top: 0; padding-top: 0; border: 0; }
 .pending-pay-total dd { font-size: 24px; font-weight: 700; }
+
 .pending-pay-methods { display: grid; min-width: 0; gap: 12px; margin: 0; padding: 0; border: 0; }
 .pending-pay-methods legend { margin-bottom: 8px; font-size: 14px; font-weight: 600; }
-.pending-pay-qr { display: grid; justify-items: center; gap: 8px; padding: 12px; border: 1px solid var(--ref-border); border-radius: var(--ref-radius-sm); text-align: center; }
+.pending-pay-qr {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--ref-border-soft);
+  border-radius: var(--ref-radius-md);
+  background: var(--ref-surface-warm);
+  text-align: center;
+}
 .pending-pay-qr strong { font-size: 14px; }
 .pending-pay-qr p { color: var(--ref-muted); font-size: 12px; }
+.pending-pay-qr-frame {
+  padding: 10px;
+  border: 1px solid var(--ref-border-soft);
+  border-radius: var(--ref-radius-sm);
+  background: var(--ref-surface);
+}
 .pending-pay-option {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   padding: 12px 14px;
   border: 1px solid var(--ref-border);
-  border-radius: var(--ref-radius-md);
+  border-radius: var(--ref-radius-sm);
   font-size: 14px;
   cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
-.pending-pay-option:has(input:checked) { border-color: var(--ref-fg); box-shadow: inset 0 0 0 1px var(--ref-fg); background: var(--ref-surface-warm); }
+.pending-pay-option:has(input:checked) {
+  border-color: var(--ref-fg);
+  box-shadow: inset 0 0 0 1px var(--ref-fg);
+  background: var(--ref-surface-warm);
+}
 .pending-pay-option:has(input:focus-visible) { outline: 2px solid var(--ref-fg); outline-offset: 2px; }
 .pending-pay-option input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--ref-fg); }
 .pending-pay-option-body { min-width: 0; }
 .pending-pay-option-title { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 .pending-pay-option-title strong { font-weight: 600; }
-.pending-pay-recommended { padding: 2px 6px; border-radius: 4px; background: #ecf7ec; color: #067409; font-size: 11px; font-weight: 600; }
+.pending-pay-recommended {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: #eef7f0;
+  color: #136c3e;
+  font-size: 11px;
+  font-weight: 600;
+}
 .pending-pay-option svg { flex: none; margin-left: auto; color: var(--ref-fg-2); }
 .pending-pay-option small { display: block; margin-top: 2px; color: var(--ref-muted); font-size: 12px; }
+
 .pending-pay :is(.pending-pay-primary, .pending-pay-secondary) {
   display: inline-flex;
   justify-content: center;
@@ -117,28 +271,114 @@
   font: 600 14px/1.43 var(--ref-font-body);
   cursor: pointer;
 }
-.pending-pay .pending-pay-primary { min-height: 48px; border-color: transparent; background: var(--ref-accent); color: var(--ref-accent-on); font-size: 16px; font-weight: 700; }
+.pending-pay .pending-pay-primary {
+  min-height: 48px;
+  border-color: transparent;
+  background: var(--ref-accent);
+  color: var(--ref-accent-on);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
 .pending-pay .pending-pay-primary:hover:not(:disabled) { background: var(--ref-accent-hover); }
-.pending-pay .pending-pay-secondary { min-height: 40px; background: var(--ref-surface); color: var(--ref-fg); }
+.pending-pay .pending-pay-secondary { min-height: 44px; background: var(--ref-surface); color: var(--ref-fg); }
 .pending-pay-secondary:hover:not(:disabled) { border-color: var(--ref-fg); }
 .pending-pay :is(.pending-pay-primary, .pending-pay-secondary):disabled { background: var(--ref-border-soft); color: var(--ref-muted); cursor: not-allowed; }
-.pending-pay-status { justify-self: center; background: none; border: 0; min-height: 32px; color: var(--ref-fg); font: inherit; font-size: 13px; text-decoration: underline; cursor: pointer; }
+
+.pending-pay-card-footer {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ref-border-soft);
+}
+
+.pending-pay-status {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--ref-radius-sm);
+  background: transparent;
+  color: var(--ref-fg);
+  font: 600 14px/1.43 var(--ref-font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.pending-pay-status:hover:not(:disabled) { background: var(--ref-surface-warm); }
 .pending-pay-status:disabled { color: var(--ref-muted); cursor: wait; }
-.pending-pay-side { display: grid; gap: 12px; min-width: 0; }
-.pending-pay-cancel { width: 100%; }
+
+.pending-pay-cancel {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--ref-radius-sm);
+  background: transparent;
+  color: var(--ref-muted);
+  font: 600 14px/1.43 var(--ref-font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+.pending-pay-cancel:hover {
+  color: var(--ref-danger);
+  background: #fff6f5;
+  border-color: #f5c6bf;
+  text-decoration: none;
+}
+
+.pending-pay .ant-alert {
+  border-radius: var(--ref-radius-md);
+  padding: 14px 16px;
+  font-family: var(--ref-font-body);
+}
+.pending-pay .ant-alert-warning {
+  background: #fffcf7;
+  border: 1px solid #f0dec0;
+  color: var(--ref-fg);
+}
+.pending-pay .ant-alert-warning .ant-alert-icon,
+.pending-pay .ant-alert-warning .ant-alert-title { color: #7a4d00; }
+.pending-pay .ant-alert-error {
+  background: #fff6f5;
+  border: 1px solid #f5c6bf;
+  color: var(--ref-fg);
+}
+.pending-pay .ant-alert-error .ant-alert-icon,
+.pending-pay .ant-alert-error .ant-alert-title { color: var(--ref-danger); }
+.pending-pay .ant-alert-success {
+  background: #f4fbf6;
+  border: 1px solid #cce8d4;
+  color: var(--ref-fg);
+}
+.pending-pay .ant-alert-success .ant-alert-icon,
+.pending-pay .ant-alert-success .ant-alert-title { color: #136c3e; }
 
 @media (max-width: 1023px) {
   .pending-pay { padding-inline: 24px; }
   .pending-pay-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .pending-pay-side { position: static; }
   .pending-pay-card, .pending-pay-side { grid-row: 1; }
 }
 
 @media (max-width: 639px) {
   .pending-pay { padding: 16px 16px 48px; }
   .pending-pay-heading h1 { font-size: 26px; }
+  .pending-pay-steps { column-gap: 12px; }
+  .pending-pay-steps li + li::before { display: none; }
   .pending-pay-grid { margin-top: 20px; }
   .pending-pay-card { padding: 16px; }
   .pending-pay-stay { padding: 16px; }
   .pending-pay-stay img { width: 72px; height: 72px; }
   .pending-pay-info > div { gap: 10px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pending-pay :is(.pending-pay-primary, .pending-pay-option, .pending-pay-status, .pending-pay-cancel) {
+    transition: none;
+  }
 }

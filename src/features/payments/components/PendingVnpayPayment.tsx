@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Alert, QRCode } from 'antd'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
@@ -21,9 +21,10 @@ type Props = {
   surcharge: number
   discount: number
   onHoldResolved?: () => void
+  footerAction?: ReactNode
 }
 
-export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, roomAmount, surcharge, discount, onHoldResolved }: Props) {
+export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, roomAmount, surcharge, discount, onHoldResolved, footerAction }: Props) {
   const requestedQr = useRef<string>(null)
   const [now, setNow] = useState(Date.now)
   const [lastPayment, setLastPayment] = useState<Payment>()
@@ -82,11 +83,13 @@ export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, ro
 
   return <aside className="pending-pay-card" aria-label="Thanh toán đặt phòng">
     {!paid && <div className="pending-pay-timer" data-state={expired ? 'expired' : seconds < 120 ? 'urgent' : 'active'}>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
+      <span className="pending-pay-timer-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" strokeLinecap="round" /></svg>
+      </span>
       <div>
-        <span>{expired ? 'Đã hết thời gian giữ phòng' : 'Giữ phòng còn'}</span>
-        <strong role="timer" aria-label="Thời gian giữ phòng còn lại">{expired ? '00:00' : countdown}</strong>
-        {Number.isFinite(deadline) && <p>Hạn thanh toán {dateTime.format(deadline)}</p>}
+        <span>{expired ? 'Đã hết hạn thanh toán' : 'Hạn thanh toán'}</span>
+        <strong role="timer" aria-label="Thời gian thanh toán còn lại">{expired ? '00:00' : countdown}</strong>
+        {Number.isFinite(deadline) && <p>Trước {dateTime.format(deadline)}</p>}
       </div>
     </div>}
     <dl className="pending-pay-cost">
@@ -104,7 +107,7 @@ export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, ro
           <div className="pending-pay-qr">
             <strong>Quét mã VNPay QR</strong>
             {qr ? <>
-              <div aria-label="Mã QR thanh toán VNPay"><QRCode value={qr} size={208} type="svg" /></div>
+              <div className="pending-pay-qr-frame" aria-label="Mã QR thanh toán VNPay"><QRCode value={qr} size={208} type="svg" /></div>
               <p>{payment?.paymentUrl?.startsWith('https://sandbox.vnpayment.vn/') ? 'Mã thử nghiệm. Quét bằng công cụ thử nghiệm của VNPay.' : 'Mở ứng dụng hỗ trợ VNPay QR để quét mã.'}</p>
               <p role="status">Đang chờ xác nhận thanh toán…</p>
             </> : mutation.isIdle || (mutation.isPending && mutation.variables === 'qr') ?
@@ -126,7 +129,16 @@ export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, ro
     {!expired && !paid && payment?.status === 'FAILED' && <Alert type="warning" showIcon title="Thanh toán chưa thành công" />}
     {mutation.isError && <Alert type="error" showIcon title="Chưa thể mở thanh toán" description={errorMessage(mutation.error)} />}
     {query.isError && <Alert type="warning" showIcon title="Chưa cập nhật được trạng thái" description={errorMessage(query.error)} />}
-    {payment && <button type="button" className="pending-pay-status" disabled={query.isFetching} onClick={() => void query.refetch()}>Kiểm tra trạng thái giao dịch</button>}
+    {(payment || footerAction) && (
+      <div className="pending-pay-card-footer">
+        {payment && (
+          <button type="button" className="pending-pay-status" disabled={query.isFetching} onClick={() => void query.refetch()}>
+            Kiểm tra trạng thái giao dịch
+          </button>
+        )}
+        {footerAction}
+      </div>
+    )}
     {paid && !confirmed && <p className="pending-pay-note">Mã giao dịch: {payment.id}</p>}
   </aside>
 }

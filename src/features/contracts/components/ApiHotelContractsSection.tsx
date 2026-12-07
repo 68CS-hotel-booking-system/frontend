@@ -19,6 +19,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { useCurrentUser } from '@/features/auth'
 import { errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockInvalidDecimalPaste, blockNonDecimalKeyDown } from '@/shared/lib/numeric-input'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { PageLoading } from '@/shared/ui/PageLoading'
 import {
@@ -592,6 +593,9 @@ export function ApiHotelContractsSection({
                     id={`${formId}-rate`}
                     className="w-full"
                     size="large"
+                    inputMode="decimal"
+                    onKeyDown={(e) => blockNonDecimalKeyDown(e)}
+                    onPaste={(e) => blockInvalidDecimalPaste(e)}
                     min={0}
                     max={100}
                     step={0.01}
