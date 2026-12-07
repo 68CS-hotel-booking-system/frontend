@@ -22,24 +22,20 @@ import {
 import { Controller, useForm } from 'react-hook-form'
 import { errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { useDataMode } from '@/shared/lib/data-mode-context'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { PageLoading } from '@/shared/ui/PageLoading'
-import {
-  useCreateHotelContractMutation,
-  useHotelContractsQuery,
-} from '../hooks/use-hotel-contracts'
-import {
-  type ContractStatus,
-  contractStatusValues,
-  createHotelContractFormSchema,
-  type CreateHotelContractFormValues,
-  type HotelCommissionContract,
-} from '../types/contract'
+import { useCreateHotelContractMutation } from '../hooks/use-create-hotel-contract-mutation'
+import { useHotelContractsQuery } from '../hooks/use-hotel-contracts-query'
+import { type ContractStatus, contractStatusValues, type HotelCommissionContract } from '../model/contract'
+import { createHotelContractFormSchema, type CreateHotelContractFormValues } from '../model/contract-form-schema'
+import { ApiHotelContractsSection } from './ApiHotelContractsSection'
 
 interface HotelContractsSectionProps {
   hotelId: string
   hotelName?: string
+  ownerUserId?: string
 }
 
 const CONTRACT_STATUS_COLOR: Record<
@@ -59,7 +55,12 @@ const CONTRACT_STATUS_LABEL: Record<ContractStatus, string> = {
   TERMINATED: 'Đã chấm dứt',
 }
 
-export function HotelContractsSection({
+export function HotelContractsSection(props: HotelContractsSectionProps) {
+  const { mode } = useDataMode()
+  return mode === 'api' ? <ApiHotelContractsSection {...props} /> : <MockHotelContractsSection {...props} />
+}
+
+function MockHotelContractsSection({
   hotelId,
   hotelName,
 }: HotelContractsSectionProps) {
@@ -82,7 +83,6 @@ export function HotelContractsSection({
   } = useForm<CreateHotelContractFormValues>({
     resolver: zodResolver(createHotelContractFormSchema),
     defaultValues: {
-      contractCode: 'CTR-2027-PARTNER-01',
       commissionPercentage: 12,
       currency: 'VND',
       effectiveFrom: '2027-01-01',
@@ -98,7 +98,6 @@ export function HotelContractsSection({
         `Đã tạo dự thảo hợp đồng "${created.contractCode}".`,
       )
       reset({
-        contractCode: 'CTR-2027-PARTNER-02',
         commissionPercentage: 12,
         currency: 'VND',
         effectiveFrom: '2027-01-01',
@@ -126,6 +125,7 @@ export function HotelContractsSection({
 
   return (
     <>
+      <Alert type="info" showIcon title="Dữ liệu mẫu: hợp đồng trong màn hình này chỉ dùng để xem trước." />
       <div className="detail-grid-layout">
         <section className="surface-card" aria-labelledby="contracts-list-title">
           <div className="section-header">
@@ -316,27 +316,7 @@ export function HotelContractsSection({
             noValidate
             className="admin-form"
           >
-            <Form.Item
-              layout="vertical"
-              label="Mã hợp đồng thỏa thuận"
-              htmlFor={`${formId}-contractCode`}
-              validateStatus={errors.contractCode ? 'error' : undefined}
-              help={errors.contractCode?.message}
-              required
-            >
-              <Controller
-                name="contractCode"
-                control={control}
-                render={({ field }) => (
-                  <Input
-                    {...field}
-                    id={`${formId}-contractCode`}
-                    placeholder="CTR-2027-IHG-01"
-                    size="large"
-                  />
-                )}
-              />
-            </Form.Item>
+            <p>Mã hợp đồng demo được tạo tự động sau khi lưu.</p>
 
             <div className="form-grid-2">
               <Form.Item
