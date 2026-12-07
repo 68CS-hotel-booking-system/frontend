@@ -1,12 +1,94 @@
-import { AppstoreOutlined, CarOutlined, DesktopOutlined, HomeOutlined } from '@ant-design/icons'
-import { HotelDetailIcon, type HotelDetailIconName } from './HotelDetailIcon'
+import {
+  ArrowUpDown,
+  Baby,
+  Bath,
+  BedDouble,
+  Bike,
+  Car,
+  Check,
+  CigaretteOff,
+  Coffee,
+  ConciergeBell,
+  CookingPot,
+  Dumbbell,
+  Flame,
+  KeyRound,
+  Laptop,
+  Luggage,
+  PawPrint,
+  Plane,
+  Refrigerator,
+  ShieldCheck,
+  ShowerHead,
+  Snowflake,
+  Sparkles,
+  Sun,
+  Trees,
+  Tv,
+  Umbrella,
+  Utensils,
+  WashingMachine,
+  Waves,
+  Wifi,
+  Wind,
+  Wine,
+  type LucideIcon,
+} from 'lucide-react'
+import { resolveAmenityIconKey, type AmenityIconKey } from '../model/amenity-icon'
 
-const icons: Record<string, HotelDetailIconName> = {
-  FREE_PARKING: 'parking', PARKING: 'parking', SWIMMING_POOL: 'pool', POOL: 'pool', RECEPTION_24H: 'reception', FRONT_DESK_24H: 'reception', RESTAURANT: 'restaurant', FITNESS_CENTER: 'gym', GYM: 'gym', FREE_WIFI: 'wifi', WIFI: 'wifi', AIR_CONDITIONING: 'conditioning', ELEVATOR: 'elevator', BAR: 'bar', MINIBAR: 'bar', LUGGAGE_STORAGE: 'luggage',
+const AMENITY_ICONS: Record<AmenityIconKey, LucideIcon> = {
+  parking: Car,
+  pool: Waves,
+  restaurant: Utensils,
+  gym: Dumbbell,
+  reception: ConciergeBell,
+  shuttle: Plane,
+  wifi: Wifi,
+  ac: Snowflake,
+  tv: Tv,
+  bar: Wine,
+  bathroom: Bath,
+  shower: ShowerHead,
+  balcony: Sun,
+  elevator: ArrowUpDown,
+  luggage: Luggage,
+  spa: Sparkles,
+  coffee: Coffee,
+  kitchen: CookingPot,
+  refrigerator: Refrigerator,
+  laundry: WashingMachine,
+  workspace: Laptop,
+  security: ShieldCheck,
+  selfCheckin: KeyRound,
+  pet: PawPrint,
+  family: Baby,
+  nonSmoking: CigaretteOff,
+  bbq: Flame,
+  hairDryer: Wind,
+  garden: Trees,
+  bed: BedDouble,
+  bike: Bike,
+  beach: Umbrella,
+  default: Check,
 }
-export function HotelAmenityIcon({ code }: { code?: string }) {
-  const name = code && icons[code.toUpperCase()]
-  if (name) return <HotelDetailIcon name={name} />
-  const Icon = code === 'AIRPORT_SHUTTLE' ? CarOutlined : code === 'TELEVISION' ? DesktopOutlined : code === 'BALCONY' ? HomeOutlined : AppstoreOutlined
-  return <Icon className="hotel-amenity-fallback-icon" aria-hidden="true" />
+
+export function HotelAmenityIcon({
+  code,
+  name,
+  className,
+}: {
+  code?: string | null
+  name?: string | null
+  className?: string
+}) {
+  const iconKey = resolveAmenityIconKey(code, name)
+  const Icon = AMENITY_ICONS[iconKey]
+  return (
+    <Icon
+      className={className ? `hotel-amenity-icon ${className}` : 'hotel-amenity-icon'}
+      data-amenity-icon={iconKey}
+      strokeWidth={1.75}
+      aria-hidden="true"
+    />
+  )
 }

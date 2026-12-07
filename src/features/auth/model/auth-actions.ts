@@ -33,7 +33,7 @@ export const authActions: AuthAction[] = [
     title: 'Đăng ký',
     group: 'Tài khoản',
     fields: fields(registerRequestSchema, {
-    email: 'Email', password: 'Mật khẩu (15–128 ký tự)', fullName: 'Họ tên', phone: 'Số điện thoại',
+    email: 'Email', password: 'Mật khẩu (8–128 ký tự)', fullName: 'Họ tên', phone: 'Số điện thoại',
   }),
     success: 'Đăng ký thành công. Kiểm tra hộp thư để xác minh email.',
   },

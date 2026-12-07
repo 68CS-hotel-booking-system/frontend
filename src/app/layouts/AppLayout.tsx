@@ -35,8 +35,15 @@ function ClientHomeLayout() {
     closeAuthModal,
   } = useClientHomeContext()
 
+  const previousModalPath = useRef(pathname)
+  useEffect(() => {
+    if (previousModalPath.current === pathname) return
+    previousModalPath.current = pathname
+    closeAuthModal()
+  }, [pathname, closeAuthModal])
+
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: '#c91f4b', colorInfo: '#245b91', colorText: '#241f20', colorTextSecondary: '#655b5f', colorBorder: '#e9e0e2', colorBgLayout: '#fffcfb', fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', borderRadius: 12, controlHeight: 44 }, components: { Table: { headerBg: '#faf3f4', headerColor: '#241f20', borderColor: '#e9e0e2', cellPaddingBlock: 18 } } }}>
+    <ConfigProvider theme={{ token: { colorPrimary: '#d90b38', colorInfo: '#245b91', colorText: '#222222', colorTextSecondary: '#6a6a6a', colorBorder: '#dddddd', colorBgLayout: '#ffffff', fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', borderRadius: 12, controlHeight: 44 }, components: { Table: { headerBg: '#f7f7f7', headerColor: '#222222', borderColor: '#ebebeb', cellPaddingBlock: 18 } } }}>
     <div className={`client-theme ref-theme stayhub-client min-h-screen flex flex-col${isHotelDetail ? ' hotel-detail-theme' : ''}`}>
       <ClientSvgSprite />
       <a className="skip-link" href="#main">

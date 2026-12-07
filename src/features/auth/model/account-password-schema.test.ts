@@ -10,8 +10,9 @@ describe('account password confirmation', () => {
     if (!result.success) expect(result.error.issues).toContainEqual(expect.objectContaining({ path: ['confirmPassword'], message: 'Mật khẩu xác nhận không khớp.' }))
   })
 
-  it('keeps the API minimum of 15 characters rather than the illustrative Figma copy', () => {
-    expect(accountPasswordSchema.safeParse({ ...valid, newPassword: '12345678', confirmPassword: '12345678' }).success).toBe(false)
+  it('accepts eight characters without requiring uppercase or special characters', () => {
+    expect(accountPasswordSchema.safeParse({ ...valid, newPassword: 'abcdefgh', confirmPassword: 'abcdefgh' }).success).toBe(true)
+    expect(accountPasswordSchema.safeParse({ ...valid, newPassword: 'abcdefg', confirmPassword: 'abcdefg' }).success).toBe(false)
     expect(accountPasswordSchema.safeParse(valid).success).toBe(true)
   })
 })

@@ -42,9 +42,9 @@ Chỉ copy env khi chưa có `.env.local`. Backend dev mặc định ở http://
 - Trang chủ lấy khách sạn đang bán từ API tìm kiếm, không thay lỗi/kết quả rỗng bằng mock. `/explore` tìm kiếm theo điểm đến, ngày, sức chứa, giá và số sao, sắp xếp/phân trang phía server. Ảnh bìa lấy qua media access; thiếu ảnh dùng hình trung tính.
 - `/stays/:hotelId` với UUID lấy khách sạn và hạng phòng thật, kiểm tra tồn -> báo giá -> tạo đơn. Thay ngày/số khách/số phòng/hạng phòng sẽ vô hiệu hóa báo giá cũ. Tổng tiền tạo đơn lấy từ báo giá server, không tính giá ở client. Những slug demo cũ được ghi rõ là minh họa và không tạo đơn.
 - `/my-bookings` hiển thị đơn thật, bộ lọc/phân trang/chi tiết, mở thanh toán VNPay và gửi khiếu nại. Chỉ chuyển sang URL HTTPS thuộc VNPay; trạng thái giao dịch lấy lại từ server ở `/payment/return`.
-- `/my-complaints` dùng API khiếu nại của chính tài khoản. Nhóm OTHER cần nội dung ít nhất 20 ký tự. Chưa có API xử lý khiếu nại dành cho admin.
+- `/my-complaints` dùng API khiếu nại của chính tài khoản. Nhóm OTHER cần nội dung ít nhất 20 ký tự. Admin/owner xử lý tại `/complaints`: tìm kiếm, lọc trạng thái, xem chi tiết, gửi phản hồi và đóng khiếu nại. Owner chỉ có quyền tại khách sạn hiện thuộc mình; khách xem lịch sử phản hồi trong chi tiết khiếu nại. Không tự động hoàn tiền.
 - `/bookings` và tab đặt phòng trong workspace khách sạn có danh sách/chi tiết, phân phòng, nhận/trả phòng, khách đến muộn/không đến. Server kiểm tra tồn, xung đột, quyền và trạng thái; thành công mới tải lại dữ liệu.
-- `/contracts` nối danh sách/tạo dự thảo/kích hoạt/chấm dứt hợp đồng; `/financial-access` nối quyền tài chính theo khách sạn. Chỉ vai trò được backend cho phép mới thực hiện được.
+- `/contracts` nối danh sách/tạo dự thảo/kích hoạt/chấm dứt hợp đồng. Admin xem toàn hệ thống, owner xem hợp đồng khách sạn của mình. Đã gỡ chức năng cấp quyền tài chính cho tài khoản khác.
 - Màn admin users dùng API thật cho danh sách, tìm kiếm,
   bộ lọc, phân trang, số lượng theo tab, khóa/mở khóa, gửi lại email xác minh và cấp/thu hồi vai trò.
   Số lượng tab lấy từ `totalElements` của API danh sách; thao tác hàng loạt gọi API từng tài khoản
@@ -52,7 +52,7 @@ Chỉ copy env khi chưa có `.env.local`. Backend dev mặc định ở http://
 - Tạo người dùng từ admin đã nối API, không cấp mật khẩu dùng chung. Người nhận xác minh email rồi dùng Quên mật khẩu để đặt mật khẩu riêng; cần cấu hình SMTP ở backend.
   Modal chi tiết dùng dữ liệu từ danh sách, chưa có API chi tiết người dùng riêng.
 - `/account` sửa tên/số điện thoại với `expectedVersion`, hiển thị mã tài khoản và dùng lại luồng đổi mật khẩu.
-- `/staff` lấy danh sách khách sạn thuộc quyền từ server, phân trang nhân sự và thêm/thu hồi phân công theo từng khách sạn. ADMIN được phân công quản lý; chủ khách sạn/quản lý chỉ phân công lễ tân. Dùng mã tài khoản từ hồ sơ hoặc màn admin, không nhận role toàn hệ thống từ client làm căn cứ cấp quyền.
+- Đã bỏ giao diện quản lý nhân sự khách sạn. Đường dẫn cũ `/staff` chuyển về `/hotels`.
 - `/system-status` gọi `GET /actuator/health` thật; backend dừng sẽ hiện lỗi, không tự chuyển sang mock.
 
 ## Xác thực
@@ -62,7 +62,7 @@ Chỉ copy env khi chưa có `.env.local`. Backend dev mặc định ở http://
 Access token giữ trong memory. Refresh token của trình duyệt nằm trong cookie HttpOnly; khi tải trang, session manager gọi refresh để khôi phục phiên. Remember me điều khiển thời hạn cookie phía server. Các menu đăng xuất dùng API logout và broadcast xoá phiên/cache cho các tab. Không tự gửi lại mutation.
 Login/refresh không hiển thị token trong kết quả. Logout thành công, đổi/reset mật khẩu xóa phiên local và cache; logout lỗi giữ phiên.
 
-Link email chứa `?token=...` được đọc vào form rồi loại token khỏi URL. Mật khẩu mới dài 15–128 ký tự. Quyền ADMIN/HOTEL_OWNER luôn được backend kiểm tra.
+Link email chứa `?token=...` được đọc vào form rồi loại token khỏi URL. Mật khẩu mới dài 8–128 ký tự, không chỉ chứa khoảng trắng; không bắt buộc chữ hoa, số hay ký tự đặc biệt. Quyền ADMIN/HOTEL_OWNER luôn được backend kiểm tra.
 
 ## HTTP contract
 

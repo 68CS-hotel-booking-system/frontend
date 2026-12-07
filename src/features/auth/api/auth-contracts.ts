@@ -1,9 +1,13 @@
 import { z } from 'zod'
+import { phoneNumberSchema } from '@/shared/lib/phone-number'
 
 const required = z.string().trim().min(1, 'Vui lòng nhập giá trị.')
 const email = z.string().trim().email('Email không hợp lệ.').max(255)
 const currentPassword = z.string().min(1, 'Vui lòng nhập mật khẩu.').max(128, 'Mật khẩu không được quá 128 ký tự.')
-const newPassword = z.string().min(15, 'Mật khẩu cần 15–128 ký tự.').max(128)
+const newPassword = z.string()
+  .min(8, 'Mật khẩu cần ít nhất 8 ký tự.')
+  .max(128, 'Mật khẩu không được quá 128 ký tự.')
+  .refine(value => value.trim().length > 0, 'Mật khẩu không được chỉ chứa khoảng trắng.')
 
 export const loginRequestSchema = z.object({
   email,
@@ -11,7 +15,7 @@ export const loginRequestSchema = z.object({
   rememberMe: z.boolean().default(false).optional(),
 })
 export const registerRequestSchema = z.object({
-  email, password: newPassword, fullName: required.max(100), phone: required.max(20),
+  email, password: newPassword, fullName: required.max(100), phone: phoneNumberSchema,
 })
 export const verifyEmailRequestSchema = z.object({ token: required })
 export const forgotPasswordRequestSchema = z.object({ email })
@@ -57,7 +61,7 @@ export type ResetPasswordRequest = z.infer<typeof resetPasswordRequestSchema>
 export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>
 
 export const profileRequestSchema = z.object({
-  fullName: required.max(100), phone: required.max(30),
+  fullName: required.max(100), phone: phoneNumberSchema,
   expectedVersion: z.number().int().nonnegative(),
 })
 export type UpdateProfileRequest = z.infer<typeof profileRequestSchema>

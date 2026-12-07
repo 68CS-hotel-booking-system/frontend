@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { ClientSiteHeader } from './ClientSiteHeader'
+import { ClientMobileMenu } from './ClientMobileMenu'
 
 const state = vi.hoisted(() => ({
   session: null as null | { accessToken: string },
@@ -81,13 +82,15 @@ it.each(['guest', 'customer', 'admin'])('hides the owner entry and registration 
   expect(state.items.some(item => item.key === 'admin')).toBe(role === 'admin')
 })
 
-it.each(['/', '/experiences', '/my-bookings', '/account?section=security'])('links the signed-in avatar directly to the profile from %s', (path) => {
+it.each(['/', '/experiences', '/my-bookings', '/account', '/account?section=security'])('opens the account dropdown menu from the signed-in avatar on %s', (path) => {
   state.session = { accessToken: 'test' }
   state.user = { id: 'user-1', fullName: 'Khách StayHub', email: 'guest@example.test' }
   const html = renderHeader(path)
-  expect(html).toContain('href="/account"')
-  expect(html).toContain('aria-label="Xem thông tin cá nhân của Khách StayHub"')
-  expect(state.items).toEqual([])
+  expect(html).toContain('aria-label="Menu tài khoản Khách StayHub"')
+  expect(html).toContain('aria-haspopup="menu"')
+  expect(state.items.map(item => item.key)).toEqual(['account', 'bookings', 'complaints', undefined, 'logout'])
+  state.items[0].onClick?.()
+  expect(state.navigate).toHaveBeenCalledWith('/account')
 })
 
 it('links experiences, services and saved stays to their own routes', () => {
@@ -97,4 +100,29 @@ it('links experiences, services and saved stays to their own routes', () => {
   expect(html).toContain('href="/experiences"')
   expect(html).toContain('href="/services"')
   expect(html).toContain('href="/saved-stays"')
+})
+
+it('routes signed-in saved stays to account area and admin entry to /admin/overview', () => {
+  state.session = { accessToken: 'test' }
+  state.isAdmin = true
+  const html = renderHeader('/account')
+  expect(html).toContain('href="/account/saved-stays"')
+  const adminItem = state.items.find(item => item.key === 'admin')
+  expect(adminItem).toBeDefined()
+  adminItem?.onClick?.()
+  expect(state.navigate).toHaveBeenCalledWith('/admin/overview')
+})
+
+it('applies stayhub-client theme and synced account/admin routes in mobile menu', () => {
+  state.session = { accessToken: 'test' }
+  state.isAdmin = true
+  const html = renderToStaticMarkup(
+    <MemoryRouter initialEntries={['/']}>
+      <ClientMobileMenu isOpen={false} onClose={vi.fn()} />
+    </MemoryRouter>,
+  )
+  expect(html).toContain('stayhub-client')
+  expect(html).toContain('href="/account/saved-stays"')
+  expect(html).toContain('href="/admin/overview"')
+  expect(html).not.toContain('href="/admin/users"')
 })

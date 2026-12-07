@@ -1,5 +1,6 @@
 import { Button, Descriptions, Empty, Image, Skeleton, Table, Tag } from 'antd'
 import type { HotelReviewSnapshot } from '../api/hotel-review-api'
+import { useCitiesQuery } from '../hooks/use-cities-query'
 import { useHotelReviewImage } from '../hooks/use-hotel-review-image'
 
 function SubmittedImage({ mediaId, alt }: { mediaId: string; alt: string }) {
@@ -12,6 +13,8 @@ function SubmittedImage({ mediaId, alt }: { mediaId: string; alt: string }) {
 }
 export function HotelReviewSnapshotView({ snapshot }: { snapshot: HotelReviewSnapshot }) {
   const { hotel } = snapshot
+  const citiesQuery = useCitiesQuery()
+  const cityName = citiesQuery.data?.find((city) => city.id === hotel.cityId)?.name
   const names = (items: Array<{ name: string }>) => items.map((item) => item.name).join(', ') || 'Không có'
   const customDetails = (items: Array<{ name: string; description: string | null; attached: boolean }>) =>
     items.filter((item) => item.attached).map((item) => `${item.name}${item.description ? ` — ${item.description}` : ''}`).join('; ') || 'Không có'
@@ -22,7 +25,7 @@ export function HotelReviewSnapshotView({ snapshot }: { snapshot: HotelReviewSna
         { key: 'name', label: 'Tên khách sạn', children: hotel.name },
         { key: 'stars', label: 'Xếp hạng', children: hotel.starRating ? `${hotel.starRating} sao` : 'Chưa khai báo' },
         { key: 'address', label: 'Địa chỉ', children: hotel.address },
-        { key: 'city', label: 'Mã thành phố', children: <span className="break-all">{hotel.cityId}</span> },
+        { key: 'city', label: 'Tỉnh / Thành phố', children: cityName ? <span>{cityName}</span> : <span title={hotel.cityId} className="font-mono text-xs">{hotel.cityId.slice(0, 8)}…</span> },
         { key: 'phone', label: 'Điện thoại', children: hotel.contactPhone || 'Chưa khai báo' },
         { key: 'email', label: 'Email liên hệ', children: <span className="break-all">{hotel.contactEmail || 'Chưa khai báo'}</span> },
         { key: 'checkin', label: 'Nhận phòng', children: hotel.checkInTime },

@@ -19,11 +19,11 @@ import { useHotelReviewRequests } from '@/features/hotel-review-requests'
 import { useCurrentUser } from '@/features/auth'
 import type { HotelCompletionStatus } from '../context/hotel-workspace-context'
 import type { ManagementHotelDetail } from '../model/hotel'
-import { HotelStatusBadge } from './HotelStatusBadge'
 
 export interface CompletionChecklistProps {
   hotel: ManagementHotelDetail
   completion: HotelCompletionStatus
+  acceptingBookings?: boolean
   onRetry?: () => void
 }
 
@@ -36,7 +36,7 @@ interface ChecklistItemConfig {
   icon: typeof ProfileOutlined
 }
 
-export function CompletionChecklist({ hotel, completion, onRetry }: CompletionChecklistProps) {
+export function CompletionChecklist({ hotel, completion, acceptingBookings, onRetry }: CompletionChecklistProps) {
   const navigate = useNavigate()
   const { isAdmin } = useCurrentUser()
   const latestReview = useHotelReviewRequests(hotel.id, 0, 1)
@@ -108,17 +108,16 @@ export function CompletionChecklist({ hotel, completion, onRetry }: CompletionCh
   const isActive = hotel.status === 'ACTIVE'
 
   return (
-    <div className="bg-white rounded-2xl border border-[#dce7e3] overflow-hidden shadow-xs">
+    <div className="bg-white rounded-2xl border border-[#dce7e3] overflow-hidden shadow-2xs">
       {/* Top Banner */}
       <div className="p-5 md:p-6 border-b border-[#eef4f2] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-white via-white to-[#f4faf8]">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h2 className="text-base font-bold text-[#12211d] m-0">
+            <h2 className="hotel-ov-card-title">
               Checklist hoàn thiện hồ sơ
             </h2>
-            <HotelStatusBadge status={hotel.status} />
           </div>
-          <p className="text-xs text-[#5f736e] m-0 leading-relaxed">
+          <p className="text-xs text-[#526760] m-0 leading-relaxed">
             Theo dõi tiến độ hoàn thiện hồ sơ. Khách sạn cần được phê duyệt trước khi mở bán.
           </p>
         </div>
@@ -129,7 +128,7 @@ export function CompletionChecklist({ hotel, completion, onRetry }: CompletionCh
             <div className="text-xs font-bold text-[#0b5f53]">
               {completion.percent}% hoàn tất
             </div>
-            <div className="text-[11px] text-[#5f736e]">
+            <div className="text-xs text-[#526760]">
               {isLoading ? 'Đang tải hồ sơ…' : hasError ? 'Chưa tải đủ hồ sơ' : isComplete ? 'Đã hoàn thiện các mục kiểm tra' : `Còn ${missingItems.length} mục cần hoàn thiện`}
             </div>
           </div>
@@ -157,10 +156,10 @@ export function CompletionChecklist({ hotel, completion, onRetry }: CompletionCh
             >
               <div className="flex items-start sm:items-center gap-3 min-w-0">
                 <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
+                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 sm:mt-0 ${
                     done
                       ? 'bg-[#d9f0ea] text-[#0b5f53]'
-                      : 'bg-[#f0f4f2] text-[#8c9e99]'
+                      : 'bg-[#eef3f1] text-[#344a44] border border-[#dce7e3]'
                   }`}
                   aria-hidden="true"
                 >
@@ -174,35 +173,43 @@ export function CompletionChecklist({ hotel, completion, onRetry }: CompletionCh
                 <div className="min-w-0 flex-1">
                   <div className="text-xs font-bold text-[#12211d] flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="inline-flex items-center gap-1.5">
-                      <Icon className="text-[#5f736e] text-xs" />
+                      <Icon className="text-[#526760] text-xs" aria-hidden="true" />
                       <span>{item.title}</span>
                     </span>
                     {done && (
-                      <Tag color="success" className="!text-xs !leading-4 !px-1.5 !m-0 !rounded-lg">
+                      <Tag color="success" className="!text-xs !leading-4 !px-2 !m-0 !rounded-full">
                         Đã xong
                       </Tag>
                     )}
                     {!done && (
-                      <Tag color={state === 'error' ? 'error' : 'default'} className="!text-xs !leading-4 !px-1.5 !m-0 !rounded-lg">
+                      <Tag color={state === 'error' ? 'error' : 'default'} className="!text-xs !leading-4 !px-2 !m-0 !rounded-full">
                         {state === 'loading' ? 'Đang tải…' : state === 'error' ? 'Không thể tải dữ liệu' : incompleteLabels[item.id]}
                       </Tag>
                     )}
                   </div>
-                  <div className="text-[11px] text-[#5f736e] mt-0.5">
+                  <div className="text-xs text-[#526760] mt-1 leading-relaxed">
                     {item.description}
                   </div>
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 sm:shrink-0 w-full sm:w-auto pl-10 sm:pl-0">
-                {state === 'error' && onRetry && <Button size="small" onClick={onRetry}>Thử lại</Button>}
+              <div className="flex justify-end gap-2 sm:shrink-0 w-full sm:w-auto pl-11 sm:pl-0">
+                {state === 'error' && onRetry && (
+                  <Button
+                    size="middle"
+                    onClick={onRetry}
+                    className="!min-h-[44px] !px-3.5 !rounded-xl text-xs font-semibold"
+                  >
+                    Thử lại
+                  </Button>
+                )}
                 <Button
                   disabled={isAdmin || isPendingApproval}
-                  size="small"
+                  size="middle"
                   type={done ? 'default' : 'primary'}
                   onClick={() => navigate(item.to)}
-                  icon={<ArrowRightOutlined />}
-                  className={`w-full sm:w-auto !rounded-lg text-xs font-semibold ${
+                  icon={<ArrowRightOutlined aria-hidden="true" />}
+                  className={`w-full sm:w-auto !min-h-[44px] !px-3.5 !rounded-xl text-xs font-semibold ${
                     done
                       ? '!text-[#344a44] hover:!text-[#0b5f53]'
                       : '!bg-[#0b5f53] hover:!bg-[#08473e]'
@@ -218,25 +225,36 @@ export function CompletionChecklist({ hotel, completion, onRetry }: CompletionCh
 
       {/* Action Footer */}
       <div className="p-4 sm:px-6 bg-[#f7fbfa] border-t border-[#eef4f2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="text-xs text-[#5f736e]">
+        <div className="text-xs text-[#526760]">
           {isDraft && !isPendingApproval && (
-            <span className="text-amber-700 font-medium">
+            <span className="text-[#805100] font-medium">
               {isAdmin ? 'Xem hồ sơ Owner đã gửi để xét duyệt. Quản trị viên không chỉnh sửa nội dung hồ sơ.' : 'Gửi hồ sơ để quản trị viên xét duyệt. Kết quả và lý do từ chối được lưu trong lịch sử hồ sơ.'}
             </span>
           )}
           {isPendingApproval && (
-            <span className="text-blue-700 font-medium flex items-center gap-1.5">
-              <ClockCircleOutlined /> Hồ sơ đã được gửi và đang trong hàng đợi phê duyệt của StayHub.
+            <span className="text-[#0b5f53] font-medium flex items-center gap-1.5">
+              <ClockCircleOutlined aria-hidden="true" /> Hồ sơ đã được gửi và đang trong hàng đợi phê duyệt của StayHub.
             </span>
           )}
           {isActive && (
-            <span className="text-[#0b5f53] font-medium flex items-center gap-1.5">
-              <CheckCircleFilled /> Cơ sở lưu trú đang mở bán công khai trên StayHub.
-            </span>
+            acceptingBookings === false ? (
+              <span className="text-[#805100] font-medium flex items-center gap-1.5">
+                <ClockCircleOutlined aria-hidden="true" /> Hồ sơ đã được duyệt, nhưng khách sạn chưa mở bán công khai do chưa có hợp đồng hoa hồng còn hiệu lực.
+              </span>
+            ) : (
+              <span className="text-[#0b5f53] font-medium flex items-center gap-1.5">
+                <CheckCircleFilled aria-hidden="true" /> Cơ sở lưu trú đang mở bán công khai trên StayHub.
+              </span>
+            )
           )}
         </div>
 
-        <Button type="primary" onClick={() => navigate(`/hotels/${hotel.id}/review-requests`)}>
+        <Button
+          type="primary"
+          size="middle"
+          onClick={() => navigate(`/hotels/${hotel.id}/review-requests`)}
+          className="!min-h-[44px] !px-4 !rounded-xl !bg-[#0b5f53] hover:!bg-[#08473e] font-semibold shrink-0"
+        >
           {isAdmin ? 'Xem hồ sơ xét duyệt' : isPendingApproval ? 'Theo dõi xét duyệt' : reviewStatus === 'REJECTED' ? 'Gửi lại hồ sơ' : isDraft ? 'Gửi kiểm duyệt' : 'Theo dõi xét duyệt'}
         </Button>
       </div>

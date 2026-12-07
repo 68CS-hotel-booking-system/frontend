@@ -28,7 +28,7 @@ export function ClientGuestPicker({ value, roomTypes, selectedRoomId, onChange, 
   const selected = roomTypes.find(room => room.id === selectedRoomId)
   const candidates = selected ? [selected] : roomTypes
   const canSelect = (guests: GuestSelection) => mode === 'search'
-    ? Number.isInteger(guests.adults) && Number.isInteger(guests.children) && guests.adults >= 1 && guests.children >= 0 && guests.adults + guests.children <= 50
+    ? Number.isInteger(guests.adults) && Number.isInteger(guests.children) && guests.adults >= 0 && guests.children >= 0 && guests.adults + guests.children <= 50
     : canAccommodateGuests(candidates, guests)
   const supported = canSelect(value)
   const capacity = mode === 'search' ? 'Tìm chỗ nghỉ cho một phòng, tối đa 50 khách.' : selected
@@ -44,7 +44,7 @@ export function ClientGuestPicker({ value, roomTypes, selectedRoomId, onChange, 
       <div className="client-guest-list">
         {categories.map(({ key, label: categoryLabel, description }, index) => {
           const count = value[key]
-          const minimum = key === 'adults' ? 1 : 0
+          const minimum = mode === 'search' ? 0 : key === 'adults' ? 1 : 0
           const increment = { ...value, [key]: count + 1 }
           return <Fragment key={key}>
             {index > 0 && <hr />}
@@ -73,12 +73,14 @@ export function ClientGuestPicker({ value, roomTypes, selectedRoomId, onChange, 
     </div>
     <div className="client-guest-close"><Button type="text" onClick={close}>Đóng</Button></div>
   </div>
+  const totalGuests = value.adults + value.children
+  const hasGuests = Number.isFinite(totalGuests) && totalGuests > 0
   return <div className="client-guest-field">
     <Popover content={content} trigger="click" placement="bottomRight" arrow={false} align={{ offset: [0, 0] }} autoAdjustOverflow={autoAdjustOverflow} open={open} onOpenChange={setOpen}
       afterOpenChange={isOpen => { if (isOpen) dialog.current?.focus({ preventScroll: true }) }}
       classNames={{ root: `client-guest-popover${variant === 'reference' ? ' ref-theme ref-ui ref-guest-overlay' : ''}` }} styles={{ root: { width: mode === 'search' ? Math.max(320, popupWidth) : popupWidth || undefined }, container: { padding: 0, background: 'transparent', boxShadow: 'none' } }}>
       <button ref={trigger} type="button" className={`client-guest-trigger ${open ? 'is-open' : ''}${variant === 'reference' ? ' ref-seg-btn' : ''}`} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined} onKeyDown={event => { if (event.key === 'Escape') close() }}>
-        {variant === 'reference' ? <><span className="ref-seg-label">{label}</span><span className="ref-seg-value ref-is-set">{value.adults + value.children} khách</span></> : <><span><small>{label}</small><strong aria-live="polite" aria-atomic="true">{Number.isFinite(value.adults + value.children) ? value.adults + value.children : '—'} khách{showRoomCount ? ' · 1 phòng' : ''}</strong></span>
+        {variant === 'reference' ? <><span className="ref-seg-label">{label}</span><span className={`ref-seg-value${hasGuests ? ' ref-is-set' : ''}`}>{hasGuests ? `${totalGuests} khách` : 'Thêm khách'}</span></> : <><span><small>{label}</small><strong aria-live="polite" aria-atomic="true">{Number.isFinite(totalGuests) ? totalGuests : '—'} khách{showRoomCount ? ' · 1 phòng' : ''}</strong></span>
         <span className="client-guest-chevron" aria-hidden="true"><DownOutlined /></span></>}
       </button>
     </Popover>

@@ -1,34 +1,23 @@
-import { useEffect, useId, useMemo, useState } from 'react'
-import {
-  App as AntApp,
-  Button,
-  Input,
-  InputNumber,
-  Rate,
-  Select,
-  Tag,
-  Tooltip,
-} from 'antd'
+import { useEffect, useId, useMemo } from 'react'
+import { App as AntApp, Button, Input, InputNumber, Rate, Select } from 'antd'
 import { Controller, useForm } from 'react-hook-form'
 import {
-  CheckCircleOutlined,
   ClockCircleOutlined,
   CompassOutlined,
-  CopyOutlined,
   EnvironmentOutlined,
   LinkOutlined,
+  MailOutlined,
+  PhoneOutlined,
   SaveOutlined,
   ShopOutlined,
   UndoOutlined,
-  UserOutlined,
 } from '@ant-design/icons'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
 import { errorMessage } from '@/shared/api/api-error'
+import { SectionCard } from '@/shared/ui/SectionCard'
 import { buildHotelPatch } from '../model/hotel-update'
 import { useUpdateManagementHotelMutation } from '../hooks/use-update-hotel-mutation'
-import { SectionCard } from '@/shared/ui/SectionCard'
 import type { CityItem, ManagementHotelDetail } from '../model/hotel'
-import { HotelStatusBadge } from './HotelStatusBadge'
 
 interface HotelGeneralEditFormProps {
   hotel: ManagementHotelDetail
@@ -42,11 +31,7 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
   const formId = useId()
   const { message } = AntApp.useApp()
   const mutation = useUpdateManagementHotelMutation(hotel.id)
-  const [copied, setCopied] = useState(false)
 
-  // -------------------------------------------------------------
-  // Form State Thống nhất (Single Unified Form)
-  // -------------------------------------------------------------
   const defaultValues = useMemo(
     () => ({
       name: hotel.name,
@@ -73,7 +58,6 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
     form.reset(defaultValues, { keepDirtyValues: true })
   }, [defaultValues, form])
 
-  // Cảnh báo người dùng khi reload hoặc đóng tab nếu còn thay đổi chưa lưu
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (form.formState.isDirty) {
@@ -84,9 +68,6 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [form.formState.isDirty])
 
-  // -------------------------------------------------------------
-  // Handlers
-  // -------------------------------------------------------------
   const handleSaveAll = async (values: typeof defaultValues) => {
     if (mutation.isPending) return
     form.clearErrors('root')
@@ -98,14 +79,6 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
       applyApiFieldErrors(error, form.setError)
       form.setError('root', { message: errorMessage(error) })
     }
-  }
-
-  const handleCopyOwnerId = (idToCopy: string) => {
-    if (!idToCopy) return
-    void navigator.clipboard.writeText(idToCopy)
-    setCopied(true)
-    message.success('Đã sao chép Owner User ID vào bộ nhớ tạm!')
-    setTimeout(() => setCopied(false), 2000)
   }
 
   const handleOpenGoogleMaps = () => {
@@ -123,40 +96,41 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
     }
   }
 
-  // Đo mức độ hoàn thiện các trường
-  const profileChecks = [
-    { label: 'Tên cơ sở lưu trú', done: Boolean(hotel.name) },
-    { label: 'Tỉnh / Thành phố', done: Boolean(hotel.cityId) },
-    { label: 'Địa chỉ chi tiết', done: Boolean(hotel.address) },
-    { label: 'Tọa độ GPS bản đồ', done: Boolean(hotel.latitude && hotel.longitude) },
-    { label: 'Quy định giờ nhận / trả phòng', done: Boolean(hotel.checkInTime && hotel.checkOutTime) },
-    { label: 'Đoạn văn mô tả giới thiệu', done: Boolean(hotel.description && hotel.description.length > 20) },
-  ]
-  const completedChecksCount = profileChecks.filter((c) => c.done).length
+  const checkInValue = form.watch('checkInTime')
+  const checkOutValue = form.watch('checkOutTime')
+
+  const errorEntries = Object.entries(form.formState.errors).filter(
+    (entry): entry is [string, { message: string }] => Boolean(entry[1]?.message),
+  )
 
   return (
-    <div className="hotel-general-edit-form space-y-6">
-      {Object.entries(form.formState.errors).map(([field, error]) => <p key={field} role="alert">{error?.message}</p>)}
-      <p className="muted">Thành phố và chủ sở hữu được giữ theo hồ sơ hiện tại. Các giá trị trống không dùng để xóa thông tin đã lưu.</p>
-      {/* Form bọc toàn bộ bố cục 2 cột */}
+    <div className="hotel-general-edit-form space-y-5">
+      {errorEntries.length > 0 && (
+        <div className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-4 py-3 text-sm text-[#9b2c22] space-y-1">
+          {errorEntries.map(([field, error]) => (
+            <p key={field} role="alert" className="m-0">
+              {error.message}
+            </p>
+          ))}
+        </div>
+      )}
+
       <form onSubmit={(e) => void form.handleSubmit(handleSaveAll)(e)}>
         <fieldset disabled={mutation.isPending} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* ========================================================= */}
-            {/* CỘT TRÁI (8 / 12) - THÔNG TIN ĐỊNH DANH & VỊ TRÍ CƠ SỞ     */}
-            {/* ========================================================= */}
+            {/* CỘT TRÁI (8 / 12) - THÔNG TIN ĐỊNH DANH, LIÊN HỆ & VỊ TRÍ */}
             <div className="lg:col-span-8 space-y-6">
-              {/* KHỐI 1: ĐỊNH DANH & GIỚI THIỆU */}
               <SectionCard
                 id="identity-section"
-                title="Thông tin định danh & Giới thiệu"
-                description="Tên thương hiệu, tiêu chuẩn sao và đoạn văn mô tả không gian lưu trú để thu hút du khách."
-                extra={<HotelStatusBadge status={hotel.status} />}
+                title="Thông tin định danh & Liên hệ"
+                description="Tên hiển thị, thông tin liên hệ chính và giới thiệu tổng quan cho khách đặt phòng."
               >
-                <div className="space-y-4">
-                  {/* Tên khách sạn */}
+                <div className="space-y-5">
                   <div>
-                    <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                    <label
+                      htmlFor={`${formId}-name`}
+                      className="block text-xs font-semibold text-[#182623] mb-1.5"
+                    >
                       Tên khách sạn <span className="text-rose-500">*</span>
                     </label>
                     <Controller
@@ -165,109 +139,157 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                       render={({ field }) => (
                         <Input
                           {...field}
+                          id={`${formId}-name`}
                           size="large"
-                          prefix={<ShopOutlined className="text-slate-600" />}
+                          prefix={<ShopOutlined className="text-[#5c726d]" />}
                           placeholder="Ví dụ: StayHub Grand Luxury Hotel"
-                          className="!rounded-xl font-medium"
+                          className="!rounded-lg font-medium"
                         />
                       )}
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <label>Số điện thoại liên hệ
-                      <Controller name="contactPhone" control={form.control} render={({ field }) => <Input {...field} maxLength={16} aria-label="Số điện thoại liên hệ" />} />
-                    </label>
-                    <label>Email liên hệ
-                      <Controller name="contactEmail" control={form.control} render={({ field }) => <Input {...field} type="email" maxLength={255} aria-label="Email liên hệ" />} />
-                    </label>
+                    <div>
+                      <label
+                        htmlFor={`${formId}-contactPhone`}
+                        className="block text-xs font-semibold text-[#182623] mb-1.5"
+                      >
+                        Số điện thoại liên hệ
+                      </label>
+                      <Controller
+                        name="contactPhone"
+                        control={form.control}
+                        render={({ field }) => (
+                          <Input
+                            {...field}
+                            id={`${formId}-contactPhone`}
+                            size="large"
+                            maxLength={16}
+                            aria-label="Số điện thoại liên hệ"
+                            prefix={<PhoneOutlined className="text-[#5c726d]" />}
+                            placeholder="Ví dụ: 0901 234 567"
+                            className="!rounded-lg tabular-nums"
+                          />
+                        )}
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`${formId}-contactEmail`}
+                        className="block text-xs font-semibold text-[#182623] mb-1.5"
+                      >
+                        Email liên hệ
+                      </label>
+                      <Controller
+                        name="contactEmail"
+                        control={form.control}
+                        render={({ field }) => (
+                          <Input
+                            {...field}
+                            id={`${formId}-contactEmail`}
+                            size="large"
+                            type="email"
+                            maxLength={255}
+                            aria-label="Email liên hệ"
+                            prefix={<MailOutlined className="text-[#5c726d]" />}
+                            placeholder="contact@khachsan.vn"
+                            className="!rounded-lg"
+                          />
+                        )}
+                      />
+                    </div>
                   </div>
-                  {/* Xếp hạng sao */}
+
                   <div>
                     <label
                       htmlFor={`${formId}-starRating`}
-                      className="block text-xs font-bold text-slate-800 mb-1.5"
+                      className="block text-xs font-semibold text-[#182623] mb-1.5"
                     >
-                      Tiêu chuẩn sao khách sạn (1 - 5 sao)
+                      Tiêu chuẩn sao (1 – 5 sao)
                     </label>
                     <Controller
                       name="starRating"
                       control={form.control}
                       render={({ field }) => (
-                        <div className="p-3 bg-slate-50/70 rounded-xl border border-slate-200/80 flex items-center justify-between gap-3 flex-wrap">
-                          <div className="flex items-center gap-3">
-                            <InputNumber
-                              id={`${formId}-starRating`}
-                              min={1}
-                              max={5}
-                              value={field.value}
-                              onChange={(val) => field.onChange(val)}
-                              className="w-16 !rounded-lg text-xs"
-                            />
-                            <Rate
-                              value={field.value ?? undefined}
-                              onChange={(val) => field.onChange(val)}
-                              className="text-amber-500 text-base"
-                            />
-                          </div>
-                          <span className="text-xs font-bold text-[#0b5f53] bg-[#eef8f5] px-2.5 py-1 rounded-full border border-[#bcd8cf]">
-                            {field.value ? `${field.value} Sao tiêu chuẩn` : 'Chưa xếp hạng'}
+                        <div className="flex items-center gap-3.5 flex-wrap">
+                          <InputNumber
+                            id={`${formId}-starRating`}
+                            size="large"
+                            min={1}
+                            max={5}
+                            value={field.value}
+                            onChange={(val) => field.onChange(val)}
+                            style={{ width: 84 }}
+                            className="!rounded-lg tabular-nums"
+                          />
+                          <Rate
+                            value={field.value ?? undefined}
+                            onChange={(val) => field.onChange(val)}
+                            className="text-amber-500 text-base"
+                          />
+                          <span className="text-xs text-[#556b66]">
+                            {field.value ? `${field.value} sao` : 'Chưa xếp hạng'}
                           </span>
                         </div>
                       )}
                     />
                   </div>
 
-                  {/* Mô tả & Điểm nổi bật */}
-                  <div className="pt-2">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <label className="block text-xs font-bold text-slate-800">
-                        Mô tả &amp; Điểm nổi bật
-                      </label>
-                      <span className="text-[11px] text-slate-600">Tối đa 2.000 ký tự</span>
-                    </div>
+                  <div className="pt-1">
+                    <label
+                      htmlFor={`${formId}-description`}
+                      className="block text-xs font-semibold text-[#182623] mb-1.5"
+                    >
+                      Mô tả &amp; Điểm nổi bật
+                    </label>
                     <Controller
                       name="description"
                       control={form.control}
                       render={({ field }) => (
                         <Input.TextArea
                           {...field}
-                          rows={6}
+                          id={`${formId}-description`}
+                          rows={5}
                           showCount
                           maxLength={2000}
-                          placeholder="Giới thiệu về phong cách kiến trúc, view ban công, tiện ích xung quanh, khoảng cách tới bãi biển hoặc trung tâm thành phố..."
-                          className="!rounded-xl text-xs leading-relaxed"
+                          placeholder="Giới thiệu về phong cách kiến trúc, tầm nhìn, tiện ích xung quanh, khoảng cách tới bãi biển hoặc trung tâm thành phố..."
+                          className="!rounded-lg text-sm leading-relaxed"
                         />
                       )}
                     />
+                    <p className="mt-2 mb-0 text-xs text-[#647873]">
+                      Nêu rõ phong cách lưu trú, vị trí nổi bật và điểm thu hút khách (tối đa 2.000 ký tự).
+                    </p>
                   </div>
                 </div>
               </SectionCard>
 
-              {/* KHỐI 2: ĐỊA CHỈ & BẢN ĐỒ VỊ TRÍ */}
               <SectionCard
                 id="location-section"
-                title="Vị trí & Bản đồ địa lý"
-                description="Khu vực hành chính, địa chỉ chi tiết và tọa độ GPS giúp định vị cơ sở trên bản đồ."
+                title="Vị trí & Tọa độ"
+                description="Địa chỉ hiển thị cho khách và tọa độ định vị trên bản đồ."
                 extra={
-                  <Tooltip title="Mở địa chỉ này trên Google Maps">
-                    <Button
-                      type="default"
-                      size="small"
-                      icon={<LinkOutlined />}
-                      onClick={handleOpenGoogleMaps}
-                      className="!text-xs !rounded-lg !text-slate-600 hover:!text-[#0b5f53]"
-                    >
-                      Xem bản đồ
-                    </Button>
-                  </Tooltip>
+                  <Button
+                    type="default"
+                    size="small"
+                    icon={<LinkOutlined />}
+                    onClick={handleOpenGoogleMaps}
+                    title="Mở địa chỉ này trên Google Maps"
+                    className="!rounded-lg !text-xs !text-[#3b524d] hover:!text-[#0b5f53] hover:!border-[#0b5f53]"
+                  >
+                    Mở Google Maps
+                  </Button>
                 }
               >
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Tỉnh / Thành phố */}
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                      <label
+                        htmlFor={`${formId}-cityId`}
+                        className="block text-xs font-semibold text-[#182623] mb-1.5"
+                      >
                         Tỉnh / Thành phố <span className="text-rose-500">*</span>
                       </label>
                       <Controller
@@ -276,9 +298,10 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                         render={({ field }) => (
                           <Select
                             {...field}
+                            id={`${formId}-cityId`}
                             size="large"
                             showSearch
-                            className="w-full"
+                            style={{ width: '100%' }}
                             disabled
                             placeholder="Thành phố đã đăng ký"
                             optionFilterProp="label"
@@ -286,11 +309,16 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                           />
                         )}
                       />
+                      <p className="mt-1.5 mb-0 text-xs text-[#647873]">
+                        Thành phố cố định theo hồ sơ đã đăng ký.
+                      </p>
                     </div>
 
-                    {/* Địa chỉ chi tiết */}
                     <div>
-                      <label className="block text-xs font-bold text-slate-800 mb-1.5">
+                      <label
+                        htmlFor={`${formId}-address`}
+                        className="block text-xs font-semibold text-[#182623] mb-1.5"
+                      >
                         Địa chỉ chi tiết <span className="text-rose-500">*</span>
                       </label>
                       <Controller
@@ -299,25 +327,28 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                         render={({ field }) => (
                           <Input
                             {...field}
+                            id={`${formId}-address`}
                             size="large"
-                            prefix={<EnvironmentOutlined className="text-slate-600" />}
+                            prefix={<EnvironmentOutlined className="text-[#5c726d]" />}
                             placeholder="Số nhà, tên đường, phường/xã..."
-                            className="!rounded-xl"
+                            className="!rounded-lg"
                           />
                         )}
                       />
                     </div>
                   </div>
 
-                  {/* Tọa độ GPS */}
-                  <div className="pt-2 border-t border-slate-100">
-                    <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">
-                      Tọa độ GPS định vị chính xác
+                  <div className="pt-4 border-t border-[#e8efec]">
+                    <span className="block text-xs font-semibold text-[#475d58] mb-3">
+                      Tọa độ GPS
                     </span>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1">
-                          Vĩ độ GPS (Latitude)
+                        <label
+                          htmlFor={`${formId}-latitude`}
+                          className="block text-xs font-medium text-[#475d58] mb-1.5"
+                        >
+                          Vĩ độ (Latitude)
                         </label>
                         <Controller
                           name="latitude"
@@ -325,10 +356,13 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                           render={({ field }) => (
                             <InputNumber
                               {...field}
+                              id={`${formId}-latitude`}
+                              size="large"
                               value={field.value ?? undefined}
                               step={0.0001}
-                              className="w-full !rounded-xl"
-                              prefix={<CompassOutlined className="text-slate-600" />}
+                              style={{ width: '100%' }}
+                              className="!rounded-lg tabular-nums"
+                              prefix={<CompassOutlined className="text-[#5c726d]" />}
                               placeholder="16.0544"
                             />
                           )}
@@ -336,8 +370,11 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                       </div>
 
                       <div>
-                        <label className="block text-xs font-medium text-slate-600 mb-1">
-                          Kinh độ GPS (Longitude)
+                        <label
+                          htmlFor={`${formId}-longitude`}
+                          className="block text-xs font-medium text-[#475d58] mb-1.5"
+                        >
+                          Kinh độ (Longitude)
                         </label>
                         <Controller
                           name="longitude"
@@ -345,10 +382,13 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                           render={({ field }) => (
                             <InputNumber
                               {...field}
+                              id={`${formId}-longitude`}
+                              size="large"
                               value={field.value ?? undefined}
                               step={0.0001}
-                              className="w-full !rounded-xl"
-                              prefix={<CompassOutlined className="text-slate-600" />}
+                              style={{ width: '100%' }}
+                              className="!rounded-lg tabular-nums"
+                              prefix={<CompassOutlined className="text-[#5c726d]" />}
                               placeholder="108.2022"
                             />
                           )}
@@ -360,26 +400,24 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
               </SectionCard>
             </div>
 
-            {/* ========================================================= */}
-            {/* CỘT PHẢI (4 / 12) - QUY ĐỊNH LƯU TRÚ & THÔNG TIN QUẢN TRỊ */}
-            {/* ========================================================= */}
-            <div className="lg:col-span-4 space-y-6">
-              {/* KHỐI 3: QUY ĐỊNH GIỜ LƯU TRÚ */}
-              <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-                  <div className="w-8 h-8 rounded-lg bg-[#eef8f5] text-[#0b5f53] flex items-center justify-center shrink-0">
-                    <ClockCircleOutlined className="text-sm" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-800 m-0">Quy định giờ lưu trú</h3>
-                    <p className="text-[11px] text-slate-500 m-0">Khung giờ đón và trả khách tiêu chuẩn</p>
-                  </div>
+            {/* CỘT PHẢI (4 / 12) - GIỜ NHẬN & TRẢ PHÒNG */}
+            <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-[152px]">
+              <div className="rounded-xl border border-[#dce7e3] bg-white p-5 space-y-5">
+                <div className="pb-3.5 border-b border-[#e8efec]">
+                  <h3 className="text-sm font-semibold text-[#13221f] m-0">
+                    Giờ nhận &amp; trả phòng
+                  </h3>
+                  <p className="text-xs text-[#556b66] mt-1 mb-0">
+                    Khung giờ đón và trả khách áp dụng mặc định cho mọi đặt phòng.
+                  </p>
                 </div>
 
-                {/* Giờ nhận phòng */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-800">
-                    Giờ nhận phòng (Check-in) <span className="text-rose-500">*</span>
+                <div className="space-y-2">
+                  <label
+                    htmlFor={`${formId}-checkInTime`}
+                    className="block text-xs font-semibold text-[#182623]"
+                  >
+                    Giờ nhận phòng <span className="text-rose-500">*</span>
                   </label>
                   <Controller
                     name="checkInTime"
@@ -387,33 +425,44 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                     render={({ field }) => (
                       <Input
                         {...field}
-                        size="middle"
-                        prefix={<ClockCircleOutlined className="text-slate-600 text-xs" />}
+                        id={`${formId}-checkInTime`}
+                        size="large"
+                        prefix={<ClockCircleOutlined className="text-[#5c726d]" />}
                         placeholder="14:00"
-                        className="!rounded-lg font-mono text-xs"
+                        className="!rounded-lg font-mono text-sm tabular-nums"
                       />
                     )}
                   />
-                  <div className="flex items-center gap-1.5 pt-0.5">
-                    <span className="text-[10.5px] text-slate-600">Gợi ý:</span>
-                    {CHECK_IN_CHIPS.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        disabled={mutation.isPending}
-                        onClick={() => form.setValue('checkInTime', chip, { shouldDirty: true })}
-                        className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 hover:bg-[#eef8f5] hover:text-[#0b5f53] transition-colors cursor-pointer border-0 text-slate-600 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {chip}
-                      </button>
-                    ))}
+                  <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
+                    <span className="text-xs text-[#647873]">Chọn nhanh:</span>
+                    {CHECK_IN_CHIPS.map((chip) => {
+                      const isActive = checkInValue === chip
+                      return (
+                        <button
+                          key={chip}
+                          type="button"
+                          disabled={mutation.isPending}
+                          onClick={() => form.setValue('checkInTime', chip, { shouldDirty: true })}
+                          style={isActive ? { color: '#ffffff' } : undefined}
+                          className={`px-2.5 py-1 rounded-md text-xs font-medium font-mono tabular-nums transition-colors cursor-pointer border-0 disabled:opacity-60 disabled:cursor-not-allowed ${
+                            isActive
+                              ? 'bg-[#0b5f53] text-white'
+                              : 'bg-[#f2f6f4] text-[#354c47] hover:bg-[#e5f2ee] hover:text-[#0b5f53]'
+                          }`}
+                        >
+                          {chip}
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
 
-                {/* Giờ trả phòng */}
-                <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                  <label className="block text-xs font-bold text-slate-800">
-                    Giờ trả phòng (Check-out) <span className="text-rose-500">*</span>
+                <div className="space-y-2 pt-4 border-t border-[#e8efec]">
+                  <label
+                    htmlFor={`${formId}-checkOutTime`}
+                    className="block text-xs font-semibold text-[#182623]"
+                  >
+                    Giờ trả phòng <span className="text-rose-500">*</span>
                   </label>
                   <Controller
                     name="checkOutTime"
@@ -421,110 +470,57 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                     render={({ field }) => (
                       <Input
                         {...field}
-                        size="middle"
-                        prefix={<ClockCircleOutlined className="text-slate-600 text-xs" />}
+                        id={`${formId}-checkOutTime`}
+                        size="large"
+                        prefix={<ClockCircleOutlined className="text-[#5c726d]" />}
                         placeholder="12:00"
-                        className="!rounded-lg font-mono text-xs"
+                        className="!rounded-lg font-mono text-sm tabular-nums"
                       />
                     )}
                   />
-                  <div className="flex items-center gap-1.5 pt-0.5">
-                    <span className="text-[10.5px] text-slate-600">Gợi ý:</span>
-                    {CHECK_OUT_CHIPS.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        disabled={mutation.isPending}
-                        onClick={() => form.setValue('checkOutTime', chip, { shouldDirty: true })}
-                        className="px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 hover:bg-[#eef8f5] hover:text-[#0b5f53] transition-colors cursor-pointer border-0 text-slate-600 disabled:opacity-60 disabled:cursor-not-allowed"
-                      >
-                        {chip}
-                      </button>
-                    ))}
+                  <div className="flex items-center gap-1.5 pt-0.5 flex-wrap">
+                    <span className="text-xs text-[#647873]">Chọn nhanh:</span>
+                    {CHECK_OUT_CHIPS.map((chip) => {
+                      const isActive = checkOutValue === chip
+                      return (
+                        <button
+                          key={chip}
+                          type="button"
+                          disabled={mutation.isPending}
+                          onClick={() => form.setValue('checkOutTime', chip, { shouldDirty: true })}
+                          style={isActive ? { color: '#ffffff' } : undefined}
+                          className={`px-2.5 py-1 rounded-md text-xs font-medium font-mono tabular-nums transition-colors cursor-pointer border-0 disabled:opacity-60 disabled:cursor-not-allowed ${
+                            isActive
+                              ? 'bg-[#0b5f53] text-white'
+                              : 'bg-[#f2f6f4] text-[#354c47] hover:bg-[#e5f2ee] hover:text-[#0b5f53]'
+                          }`}
+                        >
+                          {chip}
+                        </button>
+                      )
+                    })}
                   </div>
                 </div>
               </div>
 
-              {/* KHỐI 4: CHỦ SỞ HỮU CƠ SỞ (OWNER CARD) */}
-              <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3.5">
-                <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                    <UserOutlined className="text-sm" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-800 m-0">Chủ sở hữu cơ sở</h3>
-                    <p className="text-[11px] text-slate-500 m-0">Thông tin pháp lý người đại diện</p>
-                  </div>
-                </div>
-
-                <div className="bg-slate-50 p-3 rounded-xl border border-slate-200/80 space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-800">
-                      {hotel.ownerName || 'Chủ cơ sở StayHub'}
-                    </span>
-                    <Tag color="cyan" className="!m-0 !text-[10.5px] !rounded-full">
-                      Chủ cơ sở
-                    </Tag>
-                  </div>
-                  <div className="text-[11px] text-slate-500 font-mono flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60">
-                    <span className="truncate max-w-[170px]" title={hotel.ownerUserId}>
-                      {hotel.ownerUserId}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyOwnerId(hotel.ownerUserId)}
-                      className="text-xs text-[#0b5f53] hover:text-[#08473e] font-medium flex items-center gap-1 border-0 bg-transparent cursor-pointer p-0 shrink-0"
-                    >
-                      {copied ? <CheckCircleOutlined /> : <CopyOutlined />}
-                      <span>{copied ? 'Đã chép' : 'Sao chép'}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* KHỐI 5: MỨC ĐỘ HOÀN THIỆN HỒ SƠ */}
-              <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                    Tiến độ hồ sơ cơ bản
-                  </span>
-                  <span className="text-xs font-bold text-[#0b5f53] bg-[#eef8f5] px-2 py-0.5 rounded-full">
-                    {completedChecksCount} / {profileChecks.length}
-                  </span>
-                </div>
-
-                <div className="space-y-1.5 pt-1">
-                  {profileChecks.map((item) => (
-                    <div key={item.label} className="flex items-center gap-2 text-xs">
-                      {item.done ? (
-                        <CheckCircleOutlined className="text-[#0b5f53] shrink-0 text-xs" />
-                      ) : (
-                        <span className="w-3.5 h-3.5 rounded-full border border-slate-300 shrink-0" />
-                      )}
-                      <span className={item.done ? 'text-slate-700' : 'text-slate-600'}>
-                        {item.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <p className="text-xs leading-relaxed text-[#647873] px-1 m-0">
+                Các ô để trống sẽ không xóa dữ liệu đã lưu trước đó trên máy chủ.
+              </p>
             </div>
           </div>
 
-          {/* ========================================================= */}
-          {/* THANH THAO TÁC HỢP NHẤT DUY NHẤT (UNIFIED ACTION BAR)    */}
-          {/* ========================================================= */}
-          <div className="mt-8 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 text-xs text-slate-600">
+          {/* THANH THAO TÁC HỢP NHẤT */}
+          <div className="sticky bottom-3 z-20 mt-6 rounded-xl border border-[#dce7e3] bg-white/95 backdrop-blur-sm px-4 py-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-xs text-[#354c47]">
               <span
                 className={`w-2 h-2 rounded-full shrink-0 ${
-                  form.formState.isDirty ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500'
+                  form.formState.isDirty ? 'bg-amber-500' : 'bg-[#0b5f53]'
                 }`}
               />
               <span>
                 {form.formState.isDirty
-                  ? 'Đang có chỉnh sửa chưa lưu cho hồ sơ cơ sở này.'
-                  : 'Dữ liệu hồ sơ đã được đồng bộ với máy chủ.'}
+                  ? 'Có thay đổi chưa lưu.'
+                  : 'Hồ sơ đã đồng bộ với máy chủ.'}
               </span>
             </div>
 
@@ -533,7 +529,7 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                 icon={<UndoOutlined />}
                 disabled={!form.formState.isDirty || mutation.isPending}
                 onClick={() => form.reset()}
-                className="!rounded-xl"
+                className="!rounded-lg"
               >
                 Hoàn tác
               </Button>
@@ -542,9 +538,9 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                 htmlType="submit"
                 icon={<SaveOutlined />}
                 disabled={!form.formState.isDirty || mutation.isPending}
-                className="!bg-[#0b5f53] hover:!bg-[#08473e] !rounded-xl font-semibold disabled:!bg-[#f0f2f1] disabled:!text-[#8c9e99] disabled:!border-[#dce7e3]"
+                className="!bg-[#0b5f53] hover:!bg-[#08473e] !rounded-lg font-semibold disabled:!bg-[#f0f2f1] disabled:!text-[#8c9e99] disabled:!border-[#dce7e3]"
               >
-                Lưu toàn bộ thay đổi
+                Lưu thay đổi
               </Button>
             </div>
           </div>

@@ -37,3 +37,564 @@
   color: #0b5f3b !important;
   background: #e8f4ed !important;
 }
+
+/* Hotel management list page refinements */
+.hotel-management-list-page .ant-tag {
+  margin-inline-end: 0;
+  white-space: nowrap;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 11.5px;
+  line-height: 20px;
+  padding: 1px 10px;
+}
+
+.hotel-management-list-page .ant-segmented-item-selected {
+  color: #0b5f53;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotel-management-list-page .hotel-card-cover-img {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   Hotel Workspace Shell & Overview — Teal Admin Console Scoped Styles
+   ========================================================================== */
+
+.hotel-workspace-shell .ant-tag {
+  margin-inline-end: 0;
+  white-space: nowrap;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 2px 10px;
+}
+
+.hotel-workspace-shell .ant-tag-error {
+  color: #9b2c22 !important;
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+}
+
+.hotel-workspace-shell .ant-tag-default {
+  color: #344a44 !important;
+  background: #eef3f1 !important;
+  border-color: #dce7e3 !important;
+}
+
+/* Override unlayered global.css h1/h2 sizes inside Overview & cards */
+.hotel-overview-page h1.hotel-ov-title {
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .hotel-overview-page h1.hotel-ov-title {
+    font-size: 28px;
+  }
+}
+
+.hotel-overview-page h2.hotel-ov-section-title,
+.hotel-overview-page h2.hotel-ov-card-title {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+/* Interactive KPI & Shortcut link tiles */
+.hotel-workspace-shell a.hotel-ov-kpi-link,
+.hotel-workspace-shell a.hotel-ov-shortcut-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.hotel-workspace-shell a.hotel-ov-kpi-link:focus-visible,
+.hotel-workspace-shell a.hotel-ov-shortcut-link:focus-visible {
+  outline: 2px solid var(--teal, #0b5f53);
+  outline-offset: 2px;
+}
+
+/* Link buttons sized for >= 44px touch targets */
+.hotel-workspace-shell a.hotel-ov-btn-primary,
+.hotel-workspace-shell a.hotel-ov-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.hotel-workspace-shell a.hotel-ov-btn-primary {
+  background-color: #0b5f53;
+  color: #ffffff;
+  border: 1px solid #0b5f53;
+}
+
+.hotel-workspace-shell a.hotel-ov-btn-primary:hover {
+  background-color: #08473e;
+  border-color: #08473e;
+  color: #ffffff;
+}
+
+.hotel-workspace-shell a.hotel-ov-btn-secondary {
+  background-color: #ffffff;
+  color: #12211d;
+  border: 1px solid #bfd3cd;
+}
+
+.hotel-workspace-shell a.hotel-ov-btn-secondary:hover {
+  background-color: #eef8f5;
+  border-color: #0b5f53;
+  color: #0b5f53;
+}
+
+.hotel-workspace-shell a.hotel-ov-btn-primary:focus-visible,
+.hotel-workspace-shell a.hotel-ov-btn-secondary:focus-visible {
+  outline: 2px solid var(--teal, #0b5f53);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hotel-workspace-shell nav,
+  .hotel-workspace-shell,
+  .hotel-overview-page {
+    scroll-behavior: auto;
+  }
+
+  .hotel-overview-page .dash-enter {
+    animation: none;
+  }
+
+  .hotel-workspace-shell a.hotel-ov-shortcut-link .hotel-ov-shortcut-arrow,
+  .hotel-workspace-shell .hotel-switcher-chevron {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Hotel Rooms, Create Room & Room Modals — Teal Admin Console
+   ========================================================================== */
+
+.hotel-rooms-page .page-header-container h1,
+.hotel-room-create-page .page-header-container h1 {
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .hotel-rooms-page .page-header-container h1,
+  .hotel-room-create-page .page-header-container h1 {
+    font-size: 28px;
+  }
+}
+
+.hotel-room-create-page h2.rooms-section-title,
+.hotel-rooms-modal h2.rooms-modal-heading {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+.hotel-rooms-modal h3.rooms-modal-subheading {
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+.hotel-rooms-page .ant-input,
+.hotel-room-create-page .ant-input,
+.hotel-rooms-modal .ant-input,
+.hotel-rooms-page .ant-input-affix-wrapper,
+.hotel-room-create-page .ant-input-affix-wrapper,
+.hotel-rooms-modal .ant-input-affix-wrapper,
+.hotel-rooms-page .ant-input-number,
+.hotel-room-create-page .ant-input-number,
+.hotel-rooms-modal .ant-input-number,
+.hotel-rooms-page .ant-picker,
+.hotel-room-create-page .ant-picker,
+.hotel-rooms-modal .ant-picker {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.hotel-rooms-page .ant-select-single,
+.hotel-room-create-page .ant-select-single,
+.hotel-rooms-modal .ant-select-single {
+  height: 44px;
+}
+
+.hotel-rooms-page .ant-select .ant-select-selector,
+.hotel-room-create-page .ant-select .ant-select-selector,
+.hotel-rooms-modal .ant-select .ant-select-selector {
+  min-height: 44px !important;
+  border-radius: 10px !important;
+}
+
+.hotel-room-create-page .ant-input-number-input,
+.hotel-rooms-modal .ant-input-number-input {
+  min-height: 42px;
+}
+
+.hotel-room-create-page .ant-segmented {
+  min-height: 44px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #eef3f1;
+}
+
+.hotel-room-create-page .ant-segmented .ant-segmented-item-label {
+  min-height: 38px;
+  line-height: 38px;
+  font-weight: 600;
+}
+
+.hotel-room-create-page .ant-segmented .ant-segmented-item-selected {
+  color: #0b5f53;
+}
+
+.hotel-rooms-page input::placeholder,
+.hotel-room-create-page input::placeholder,
+.hotel-room-create-page textarea::placeholder,
+.hotel-rooms-modal input::placeholder,
+.hotel-rooms-modal textarea::placeholder {
+  color: #5f736e !important;
+  opacity: 1;
+}
+
+.hotel-rooms-modal .ant-input-textarea-show-count,
+.hotel-room-create-page .ant-input-textarea-show-count {
+  margin-bottom: 20px;
+}
+
+/* Modal scroll & sticky footer architecture */
+.hotel-rooms-modal .ant-modal-content {
+  border-radius: 16px;
+  overflow: hidden;
+  padding: 0;
+}
+
+.hotel-rooms-modal .ant-modal-header {
+  padding: 18px 24px 14px;
+  margin: 0;
+  border-bottom: 1px solid #dce7e3;
+}
+
+.hotel-rooms-modal .ant-modal-body {
+  padding: 0;
+}
+
+.hotel-rooms-modal-scroll {
+  max-height: min(62dvh, 520px);
+  overflow-y: auto;
+  padding: 18px 24px 20px;
+}
+
+.hotel-rooms-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid #dce7e3;
+  background: #f7fbfa;
+}
+
+@media (max-width: 640px) {
+  .hotel-rooms-modal .ant-modal-header {
+    padding: 14px 16px 12px;
+  }
+
+  .hotel-rooms-modal-scroll {
+    padding: 14px 16px 16px;
+  }
+
+  .hotel-rooms-modal-footer {
+    padding: 12px 16px;
+  }
+}
+
+/* Visible teal inline link inside console containers */
+.admin-console-shell a.rooms-inline-link,
+.hotel-rooms-modal a.rooms-inline-link {
+  color: #0b5f53;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(11, 95, 83, 0.35);
+  text-underline-offset: 4px;
+}
+
+.admin-console-shell a.rooms-inline-link:hover,
+.hotel-rooms-modal a.rooms-inline-link:hover {
+  color: #08473e;
+  text-decoration-color: #08473e;
+}
+
+.admin-console-shell a.rooms-inline-link:focus-visible,
+.hotel-rooms-modal a.rooms-inline-link:focus-visible {
+  outline: 2px solid var(--teal, #0b5f53);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Semantic operational status pills */
+.ant-tag.rooms-op-tag {
+  margin-inline-end: 0;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  padding: 2px 10px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.ant-tag.rooms-op-tag--operating {
+  color: #0b5f3b !important;
+  background: #e8f4ed !important;
+  border-color: #cde9dc !important;
+}
+
+.ant-tag.rooms-op-tag--scheduled {
+  color: #805100 !important;
+  background: #fff3d6 !important;
+  border-color: #fde68a !important;
+}
+
+.ant-tag.rooms-op-tag--stopped,
+.ant-tag.rooms-op-tag--unknown {
+  color: #344a44 !important;
+  background: #eef3f1 !important;
+  border-color: #dce7e3 !important;
+}
+
+/* Rooms sub-tab pill buttons & mobile card title button (beats unlayered button { color: inherit }) */
+.hotel-rooms-page .rooms-tab-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dce7e3;
+  background-color: #f7fbfa;
+  color: #344a44;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.hotel-rooms-page .rooms-tab-btn:hover {
+  background-color: #eef8f5;
+  color: #0b5f53;
+  border-color: #bcd8cf;
+}
+
+.hotel-rooms-page .rooms-tab-btn.is-active {
+  background-color: #0b5f53;
+  color: #ffffff;
+  border-color: #0b5f53;
+  box-shadow: 0 1px 2px rgba(8, 36, 31, 0.08);
+}
+
+.hotel-rooms-page .rooms-tab-btn.is-active:hover {
+  background-color: #08473e;
+  color: #ffffff;
+  border-color: #08473e;
+}
+
+.hotel-rooms-page .rooms-tab-btn.is-active span,
+.hotel-rooms-page .rooms-tab-btn.is-active .anticon,
+.hotel-rooms-page .rooms-tab-btn.is-active svg {
+  color: #ffffff;
+}
+
+.hotel-rooms-page .rooms-tab-btn:focus-visible {
+  outline: 2px solid var(--teal, #0b5f53);
+  outline-offset: 2px;
+}
+
+.hotel-rooms-page .rooms-card-title-btn {
+  color: #12211d;
+}
+
+.hotel-rooms-page .rooms-card-title-btn:hover {
+  color: #0b5f53;
+}
+
+/* ==========================================================================
+   Hotel Photos & Albums Page — Teal Admin Console Scoped Styles
+   ========================================================================== */
+
+.hotel-photos-page .page-header-container h1 {
+  font-family: inherit;
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .hotel-photos-page .page-header-container h1 {
+    font-size: 28px;
+  }
+}
+
+.hotel-photos-page h2.photos-section-title {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+.hotel-photos-page h3.photos-album-title {
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink, #12211d);
+  margin: 0;
+}
+
+/* Album filter pill buttons (unlayered to beat global button color resets) */
+.hotel-photos-page .photos-album-pill {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #dce7e3;
+  background-color: #ffffff;
+  color: #344a44;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.hotel-photos-page .photos-album-pill:hover {
+  border-color: #0b5f53;
+  color: #0b5f53;
+  background-color: #eef8f5;
+}
+
+.hotel-photos-page .photos-album-pill.is-active {
+  background-color: #0b5f53;
+  border-color: #0b5f53;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hotel-photos-page .photos-album-pill.is-active span {
+  color: #ffffff;
+}
+
+.hotel-photos-page .photos-create-album-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px dashed #0b5f53;
+  background-color: #f7fbfa;
+  color: #0b5f53;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.hotel-photos-page .photos-create-album-btn:hover {
+  background-color: #eef8f5;
+  border-color: #08473e;
+  color: #08473e;
+}
+
+.hotel-photos-page .photos-album-pill:focus-visible,
+.hotel-photos-page .photos-create-album-btn:focus-visible {
+  outline: 2px solid var(--teal, #0b5f53);
+  outline-offset: 2px;
+}
+
+.hotel-photos-page .ant-select-single,
+.hotel-rooms-modal .ant-select-single {
+  height: 44px;
+}
+
+.hotel-photos-page .ant-select .ant-select-selector {
+  min-height: 44px !important;
+  border-radius: 10px !important;
+}
+
+.hotel-photos-page .ant-input {
+  min-height: 44px;
+  border-radius: 10px;
+}
+
+.hotel-rooms-modal .strip-count {
+  font-size: 12px;
+  color: #526760;
+}
+
+.hotel-rooms-modal .pill-count {
+  font-size: 12px;
+  color: #344a44;
+  background: #eef3f1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mosaic .cell:hover img,
+  .mosaic .cell:hover .ant-image-img,
+  .mosaic-more .cell:hover img,
+  .mosaic-more .cell:hover .ant-image-img {
+    transform: none;
+    transition: none;
+  }
+
+  .strip-item {
+    transform: none;
+    transition: none;
+  }
+}

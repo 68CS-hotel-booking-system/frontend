@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
@@ -13,10 +14,30 @@ export function useClientListings() {
   const cities = useCitiesQuery()
   const parsed = parseListingSearch(params)
   const chosenCity = cities.data?.find(c => c.id === params.get('cityId') || c.slug === params.get('citySlug'))
-  const form = useForm<ListingStay>({ resolver: zodResolver(listingStaySchema), values: {
-    cityId: chosenCity?.id ?? params.get('cityId') ?? '', checkIn: params.get('checkIn') ?? '', checkOut: params.get('checkOut') ?? '',
-    adults: parsed?.stay.adults ?? 2, children: parsed?.stay.children ?? 0,
-  } })
+  const urlCityId = chosenCity?.id ?? params.get('cityId') ?? ''
+  const urlCheckIn = params.get('checkIn') ?? ''
+  const urlCheckOut = params.get('checkOut') ?? ''
+  const urlAdults = parsed?.stay.adults ?? 0
+  const urlChildren = parsed?.stay.children ?? 0
+  const form = useForm<ListingStay>({
+    resolver: zodResolver(listingStaySchema),
+    defaultValues: {
+      cityId: urlCityId,
+      checkIn: urlCheckIn,
+      checkOut: urlCheckOut,
+      adults: urlAdults,
+      children: urlChildren,
+    },
+  })
+  useEffect(() => {
+    form.reset({
+      cityId: urlCityId,
+      checkIn: urlCheckIn,
+      checkOut: urlCheckOut,
+      adults: urlAdults,
+      children: urlChildren,
+    })
+  }, [form, urlCityId, urlCheckIn, urlCheckOut, urlAdults, urlChildren])
   const query = useQuery({ queryKey: ['discovery', 'search', parsed?.search], queryFn: ({ signal }) => searchHotels(parsed!.search, signal), enabled: Boolean(parsed), retry: false })
   function submit(value: ListingStay) {
     const search = updateListingStay(params, value).toString()

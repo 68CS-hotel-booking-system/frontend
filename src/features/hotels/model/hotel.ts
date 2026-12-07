@@ -63,12 +63,17 @@ export const managementHotelSummarySchema = z.object({
   starRating: z.number().int().min(1).max(5).nullable(),
   checkInTime: z.string().min(4),
   checkOutTime: z.string().min(4),
+  cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'NON_REFUNDABLE']).optional(),
+  freeCancellationHours: z.number().int().min(0).max(720).optional(),
+  partialRefundHours: z.number().int().min(0).max(719).optional(),
+  partialRefundPercent: z.number().int().min(0).max(99).optional(),
   status: hotelStatusSchema,
   coverImageUrl: z.string().nullable().optional(),
   vibeTags: z.array(z.string()).optional(),
   roomTypeCount: z.number().int().min(0).optional(),
   updatedAt: z.string(),
   version: z.number().optional(),
+  accessLevel: z.enum(['ADMIN', 'OWNER', 'MANAGER', 'RECEPTIONIST']).nullable().optional(),
 })
 export type ManagementHotelSummary = z.infer<typeof managementHotelSummarySchema>
 
@@ -113,6 +118,7 @@ export const dailyRoomRateSchema = z.object({
 export type DailyRoomRate = z.infer<typeof dailyRoomRateSchema>
 
 export interface ManagementHotelListQuery {
+  ownerId?: string
   page?: number
   size?: number
   cityId?: string

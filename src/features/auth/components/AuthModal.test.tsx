@@ -72,7 +72,7 @@ describe('AuthModal and Client Auth Forms', () => {
 
     // Primary action and switch line
     expect(markup).toContain('Đã có tài khoản?')
-    expect(markup).toContain('Mật khẩu cần tối thiểu 15 ký tự theo quy định bảo mật hệ thống.')
+    expect(markup).toContain('Mật khẩu dài 8–128 ký tự. Không bắt buộc chữ hoa, số hay ký tự đặc biệt.')
   })
 
   it('does not render modal content when isOpen is false', () => {
@@ -105,5 +105,38 @@ describe('AuthModal and Client Auth Forms', () => {
     expect(markup).toContain('value="guest@stayhub.vn"')
     expect(markup).toContain('autoComplete="new-password"')
     expect(markup).toContain('Đã có tài khoản?')
+  })
+
+  it('renders forgot-password mode in AuthModal without Google sign-in button', () => {
+    const markup = renderWithProviders(
+      <AuthModal
+        isOpen={true}
+        initialMode="forgot-password"
+        onClose={() => {}}
+      />,
+    )
+
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('Quên mật khẩu')
+    expect(markup).toContain('type="email"')
+    expect(markup).toContain('Quay lại đăng nhập')
+    expect(markup).not.toContain('Đăng nhập bằng Google')
+  })
+
+  it('renders reset-password mode in AuthModal without Google sign-in button', () => {
+    const markup = renderWithProviders(
+      <AuthModal
+        isOpen={true}
+        initialMode="reset-password"
+        onClose={() => {}}
+      />,
+    )
+
+    expect(markup).toContain('role="dialog"')
+    expect(markup).toContain('Đặt lại mật khẩu')
+    expect(markup).toContain('autoComplete="one-time-code"')
+    expect(markup).toContain('autoComplete="new-password"')
+    expect(markup).toContain('Quay lại đăng nhập')
+    expect(markup).not.toContain('Đăng nhập bằng Google')
   })
 })

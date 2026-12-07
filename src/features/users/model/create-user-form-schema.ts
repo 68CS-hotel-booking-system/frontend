@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { phoneNumberSchema } from '@/shared/lib/phone-number'
 
 export const createUserSchema = z.object({
   fullName: z
@@ -11,10 +12,7 @@ export const createUserSchema = z.object({
     .trim()
     .email('Địa chỉ email không hợp lệ')
     .max(255, 'Email tối đa 255 ký tự'),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^0\d{9,10}$/, 'Số điện thoại phải bắt đầu bằng 0 và gồm 10–11 số'),
+  phone: phoneNumberSchema,
   role: z.enum(['CUSTOMER', 'HOTEL_OWNER', 'ADMIN'], {
     message: 'Vui lòng chọn vai trò hợp lệ',
   }),

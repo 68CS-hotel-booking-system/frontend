@@ -16,7 +16,7 @@ export function ClientDestinationPicker({ value, cities, onChange }: {
   const choices = cities.filter(city => normalize(city.name).includes(normalize(query)))
   const selected = cities.find(city => city.id === value)
   function choose(next: string) { onChange(next); setOpen(false); trigger.current?.focus() }
-  const content = <div className="ref-theme ref-ui ref-pop ref-destination-pop" onKeyDown={event => {
+  const content = <div className="ref-theme stayhub-client ref-ui ref-pop ref-destination-pop" onKeyDown={event => {
     if (event.key === 'Escape') { event.stopPropagation(); setOpen(false); trigger.current?.focus() }
   }}>
     <p className="ref-pop-title" id={`${id}-title`}>Bạn muốn đi đâu?</p>
@@ -32,7 +32,7 @@ export function ClientDestinationPicker({ value, cities, onChange }: {
         }} />
     </div>
     <ul className="ref-suggest-list" id={`${id}-list`} role="listbox" aria-label="Thành phố">
-      {choices.map((city, index) => <li key={city.id} role="presentation"><button type="button" id={`${id}-${city.id}`} role="option" aria-selected={value === city.id}
+      {choices.map((city, index) => <li key={city.id} role="presentation"><button type="button" tabIndex={-1} id={`${id}-${city.id}`} role="option" aria-selected={value === city.id}
         className={`ref-suggest-item${index === active ? ' ref-suggest-active' : ''}`} onMouseEnter={() => setActive(index)} onClick={() => choose(city.id)}>
         <span className="ref-suggest-icon"><ClientReferenceIcon name="pin" /></span><span><strong>{city.name}</strong><small>Thành phố</small></span>
       </button></li>)}
@@ -43,7 +43,7 @@ export function ClientDestinationPicker({ value, cities, onChange }: {
   return <Popover content={content} open={open} onOpenChange={visible => { setOpen(visible); if (visible) { setQuery(''); setActive(0) } }} trigger="click" arrow={false}
     placement="bottomLeft" afterOpenChange={visible => { if (visible) input.current?.focus({ preventScroll: true }) }}
     styles={{ container: { padding: 0, boxShadow: 'none', background: 'transparent' } }}>
-    <button ref={trigger} type="button" className="ref-seg-btn" aria-label="Điểm đến" aria-expanded={open} aria-haspopup="listbox">
+    <button ref={trigger} type="button" className="ref-seg-btn" aria-expanded={open} aria-haspopup="listbox">
       <span className="ref-seg-label">Điểm đến</span><span className={`ref-seg-value${selected ? ' ref-is-set' : ''}`}>{selected?.name || 'Tìm kiếm điểm đến'}</span>
     </button>
   </Popover>

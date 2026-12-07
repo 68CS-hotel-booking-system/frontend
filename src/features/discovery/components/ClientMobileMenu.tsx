@@ -46,7 +46,7 @@ export function ClientMobileMenu({ isOpen, onClose, onOpenAuthModal }: ClientMob
     } catch (error) { void message.error(errorMessage(error)) }
   }
 
-  return <dialog ref={dialog} className={`mobile-menu cf-mobile-dialog ref-theme ref-ui ${isOpen ? 'is-open' : ''}`}
+  return <dialog ref={dialog} className={`mobile-menu cf-mobile-dialog ref-theme stayhub-client ref-ui ${isOpen ? 'is-open' : ''}`}
     id="mobile-menu" aria-label="Menu điều hướng di động" aria-modal="true"
     onCancel={event => { event.preventDefault(); onClose() }}
     onKeyDown={event => {
@@ -62,19 +62,19 @@ export function ClientMobileMenu({ isOpen, onClose, onOpenAuthModal }: ClientMob
       if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose()
     }}>
     <div className="mobile-menu-head">
-      <NavLink to="/" className="ref-brand" aria-label="StayHub — về trang chủ" onClick={onClose}><ClientReferenceBrand /></NavLink>
+      <NavLink to="/" className="ref-brand" title="StayHub — về trang chủ" onClick={onClose}><ClientReferenceBrand /><span className="sr-only"> — về trang chủ</span></NavLink>
       <button ref={closeButton} className="cf-mobile-close" type="button" aria-label="Đóng menu" onClick={onClose}><CloseOutlined aria-hidden="true" /></button>
     </div>
     <nav aria-label="Điều hướng di động">
       {clientNavigation.map(({ to, label }) => <NavLink key={to} to={to} end onClick={onClose}>{label}</NavLink>)}
-      <NavLink to="/saved-stays" onClick={onClose}>Chỗ nghỉ đã lưu</NavLink>
+      <NavLink to={session ? '/account/saved-stays' : '/saved-stays'} onClick={onClose}>Chỗ nghỉ đã lưu</NavLink>
       {session && <>
         <NavLink to="/account" onClick={onClose}>Tài khoản của tôi</NavLink>
         {isOwner && <NavLink to="/admin/overview" onClick={onClose}>Khách sạn của tôi</NavLink>}
         <NavLink to="/my-bookings" onClick={onClose}>Đặt phòng của tôi</NavLink>
         <NavLink to="/my-complaints" onClick={onClose}>Khiếu nại của tôi</NavLink>
       </>}
-      {isAdmin && <NavLink to="/admin/users" onClick={onClose}>StayHub Admin</NavLink>}
+      {isAdmin && <NavLink to="/admin/overview" onClick={onClose}>StayHub Admin</NavLink>}
     </nav>
     <div className="mobile-menu-foot">
       {session ? <>

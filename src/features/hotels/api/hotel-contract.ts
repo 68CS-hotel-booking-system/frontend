@@ -17,10 +17,15 @@ export const hotelResponseSchema = z.object({
   starRating: z.number().nullable(),
   checkInTime: z.string(),
   checkOutTime: z.string(),
+  cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'NON_REFUNDABLE']).optional(),
+  freeCancellationHours: z.number().int().min(0).max(720).optional(),
+  partialRefundHours: z.number().int().min(0).max(719).optional(),
+  partialRefundPercent: z.number().int().min(0).max(99).optional(),
   status: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
   version: z.number(),
+  accessLevel: z.enum(['ADMIN', 'OWNER', 'MANAGER', 'RECEPTIONIST']).nullable().optional(),
 })
 
 export const hotelPageResponseSchema = z.object({

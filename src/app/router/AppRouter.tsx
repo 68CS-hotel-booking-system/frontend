@@ -4,13 +4,6 @@ import { PageLoading } from '@/shared/ui/PageLoading'
 import { HotelSearchPage } from '@/pages/public/HotelSearchPage'
 
 import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, ScrollRestoration } from 'react-router'
-import {
-  BarChartOutlined,
-  CreditCardOutlined,
-  MessageOutlined,
-  TagOutlined,
-  UserOutlined,
-} from '@ant-design/icons'
 import { AppLayout } from '@/app/layouts/AppLayout'
 import { ClientExperiences, ClientSavedStays, ClientTripServices } from '@/features/discovery'
 
@@ -22,14 +15,18 @@ import { StayVibeHomePage } from '@/pages/public/StayVibeHomePage'
 
 const HotelReviewRequestPage = lazy(() => import('@/pages/management/HotelReviewRequestPage').then(module => ({ default: module.HotelReviewRequestPage })))
 const SystemStatusPage = lazy(() => import('@/pages/public/SystemStatusPage').then(module => ({ default: module.SystemStatusPage })))
+const FinanceDashboardPage = lazy(() => import('@/pages/management/FinanceDashboardPage').then(module => ({ default: module.FinanceDashboardPage })))
 const HotelModulePage = lazy(() => import('@/pages/management/HotelModulePage').then(module => ({ default: module.HotelModulePage })))
 const MyBookingsPage = lazy(() => import('@/pages/customer/MyBookingsPage').then(module => ({ default: module.MyBookingsPage })))
+const AccountSavedStaysPage = lazy(() => import('@/pages/customer/AccountSavedStaysPage').then(module => ({ default: module.AccountSavedStaysPage })))
 const MyComplaintsPage = lazy(() => import('@/pages/customer/MyComplaintsPage').then(module => ({ default: module.MyComplaintsPage })))
+const MyRefundsPage = lazy(() => import('@/pages/customer/MyRefundsPage').then(module => ({ default: module.MyRefundsPage })))
+const VouchersPage = lazy(() => import('@/pages/management/VouchersPage').then(module => ({ default: module.VouchersPage })))
+const RefundsPage = lazy(() => import('@/pages/management/RefundsPage').then(module => ({ default: module.RefundsPage })))
 const AdminLayout = lazy(() => import('@/app/layouts/AdminLayout').then(module => ({ default: module.AdminLayout })))
 const HotelWorkspaceLayout = lazy(() => import('@/app/layouts/HotelWorkspaceLayout').then(module => ({ default: module.HotelWorkspaceLayout })))
 const ProfilePage = lazy(() => import('@/pages/customer/ProfilePage').then(module => ({ default: module.ProfilePage })))
 const PaymentReturnPage = lazy(() => import('@/pages/customer/PaymentReturnPage').then(module => ({ default: module.PaymentReturnPage })))
-const HotelStaffPage = lazy(() => import('@/pages/management/HotelStaffPage').then(module => ({ default: module.HotelStaffPage })))
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage').then(module => ({ default: module.LoginPage })))
 const AdminLoginPage = lazy(() => import('@/pages/auth/AdminLoginPage').then(module => ({ default: module.AdminLoginPage })))
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage').then(module => ({ default: module.RegisterPage })))
@@ -37,12 +34,15 @@ const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage').
 const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage').then(module => ({ default: module.ResetPasswordPage })))
 const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage').then(module => ({ default: module.VerifyEmailPage })))
 const AdminUsersPage = lazy(() => import('@/pages/admin/AdminUsersPage').then(module => ({ default: module.AdminUsersPage })))
+const ComplaintsPage = lazy(() => import('@/pages/management/ComplaintsPage').then(module => ({ default: module.ComplaintsPage })))
+const CustomersPage = lazy(() => import('@/pages/management/CustomersPage').then(module => ({ default: module.CustomersPage })))
 const AdminHotelReviewRequestsPage = lazy(() => import('@/pages/admin/AdminHotelReviewRequestsPage').then(module => ({ default: module.AdminHotelReviewRequestsPage })))
+const AdminProfilePage = lazy(() => import('@/pages/admin/AdminProfilePage').then(module => ({ default: module.AdminProfilePage })))
 const HotelReviewRequestsPage = lazy(() => import('@/pages/management/hotels/HotelReviewRequestsPage').then(module => ({ default: module.HotelReviewRequestsPage })))
 const HotelProfileEditGuard = lazy(() => import('@/pages/management/hotels/HotelProfileEditGuard').then(module => ({ default: module.HotelProfileEditGuard })))
 const AdminOverviewPage = lazy(() => import('@/pages/admin/AdminOverviewPage').then(module => ({ default: module.AdminOverviewPage })))
 const HotelManagementListPage = lazy(() => import('@/pages/management/HotelManagementListPage').then(module => ({ default: module.HotelManagementListPage })))
-const ManagementPlaceholderPage = lazy(() => import('@/pages/management/ManagementPlaceholderPage').then(module => ({ default: module.ManagementPlaceholderPage })))
+const ReportsPage = lazy(() => import('@/pages/management/ReportsPage').then(module => ({ default: module.ReportsPage })))
 const HotelOverviewPage = lazy(() => import('@/pages/management/hotels').then(module => ({ default: module.HotelOverviewPage })))
 const HotelInfoPage = lazy(() => import('@/pages/management/hotels').then(module => ({ default: module.HotelInfoPage })))
 const HotelPhotosPage = lazy(() => import('@/pages/management/hotels').then(module => ({ default: module.HotelPhotosPage })))
@@ -74,8 +74,10 @@ const router = createBrowserRouter(createRoutesFromElements(<>
         >
           <Route path="admin" element={<Navigate to="/admin/overview" replace />} />
           <Route path="admin/overview" element={<AdminOverviewPage />} />
+          <Route path="admin/profile" element={<AdminProfilePage />} />
           <Route path="admin/hotel-review-requests" element={<AdminHotelReviewRequestsPage />} />
           <Route path="admin/users" element={<AdminUsersPage />} />
+          <Route path="system-status" element={<SystemStatusPage />} />
           <Route path="hotel-review-requests/:requestId" element={<HotelReviewRequestPage />} />
 
           {/* CẤP 1: Danh sách Khách sạn & Thêm mới */}
@@ -102,63 +104,15 @@ const router = createBrowserRouter(createRoutesFromElements(<>
 
           {/* CẤP 1: Các phân hệ toàn hệ thống */}
           <Route path="bookings" element={<HotelModulePage module="bookings" />} />
-          <Route
-            path="customers"
-            element={
-              <ManagementPlaceholderPage
-                kicker="DỮ LIỆU KHÁCH HÀNG"
-                title="Quản lý Khách hàng"
-                description="Tra cứu thông tin khách lưu trú, lịch sử đặt phòng và hồ sơ liên hệ khách hàng thân thiết."
-                icon={<UserOutlined />}
-              />
-            }
-          />
-          <Route
-            path="vouchers"
-            element={
-              <ManagementPlaceholderPage
-                kicker="MARKETING & KHUYẾN MÃI"
-                title="Quản lý Voucher & Ưu đãi"
-                description="Tạo mã giảm giá, chương trình khuyến mãi theo mùa và thiết lập điều kiện áp dụng cho từng khách sạn."
-                icon={<TagOutlined />}
-              />
-            }
-          />
-          <Route
-            path="complaints"
-            element={
-              <ManagementPlaceholderPage
-                kicker="DỊCH VỤ KHÁCH HÀNG"
-                title="Tiếp nhận & Xử lý Khiếu nại"
-                description="Theo dõi phản hồi, khiếu nại chất lượng phòng từ khách và cập nhật tiến độ giải quyết nhanh chóng."
-                icon={<MessageOutlined />}
-              />
-            }
-          />
-          <Route
-            path="finance"
-            element={
-              <ManagementPlaceholderPage
-                kicker="TÀI CHÍNH & DÒNG TIỀN"
-                title="Quản lý Doanh thu & Tài chính"
-                description="Giám sát doanh thu lưu trú, công nợ, đối soát thanh toán và dòng tiền chi tiết theo từng ngày."
-                icon={<CreditCardOutlined />}
-              />
-            }
-          />
-          <Route
-            path="reports"
-            element={
-              <ManagementPlaceholderPage
-                kicker="BÁO CÁO & PHÂN TÍCH"
-                title="Báo cáo Doanh thu & Vận hành"
-                description="Thống kê hiệu suất kinh doanh, tỷ lệ lấp đầy phòng (ADR, RevPAR) và báo cáo tăng trưởng theo tháng."
-                icon={<BarChartOutlined />}
-              />
-            }
-          />
+          <Route path="staff" element={<Navigate to="/hotels" replace />} />
+          <Route path="customers" element={<CustomersPage />} />
+          <Route path="vouchers" element={<VouchersPage />} />
+          <Route path="complaints" element={<ComplaintsPage />} />
+          <Route path="complaints/:complaintId" element={<ComplaintsPage />} />
+          <Route path="finance" element={<FinanceDashboardPage />} />
+          <Route path="refunds" element={<RefundsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="contracts" element={<HotelModulePage module="contracts" />} />
-          <Route path="financial-access" element={<HotelModulePage module="financial-access" />} />
 
           {/* Redirects từ routes cũ */}
           <Route path="management/hotels" element={<Navigate to="/hotels" replace />} />
@@ -170,7 +124,6 @@ const router = createBrowserRouter(createRoutesFromElements(<>
           <Route path="management/finance" element={<Navigate to="/finance" replace />} />
           <Route path="management/reports" element={<Navigate to="/reports" replace />} />
           <Route path="management/contracts" element={<Navigate to="/contracts" replace />} />
-          <Route path="management/financial-access" element={<Navigate to="/financial-access" replace />} />
         </Route>
 
         {/* Public / Customer Main Layout Routes */}
@@ -181,8 +134,9 @@ const router = createBrowserRouter(createRoutesFromElements(<>
             <Route path="payment/return" element={<PaymentReturnPage />} />
             <Route path="account" element={<ProfilePage />} />
             <Route path="my-bookings" element={<MyBookingsPage />} />
+            <Route path="account/saved-stays" element={<AccountSavedStaysPage />} />
             <Route path="my-complaints" element={<MyComplaintsPage />} />
-            <Route path="staff" element={<HotelStaffPage />} />
+            <Route path="my-refunds" element={<MyRefundsPage />} />
           </Route>
           <Route index element={<StayVibeHomePage />} />
           <Route path="explore" element={<HotelSearchPage />} />
@@ -190,7 +144,6 @@ const router = createBrowserRouter(createRoutesFromElements(<>
           <Route path="services" element={<ClientTripServices />} />
           <Route path="saved-stays" element={<ClientSavedStays />} />
           <Route path="stays/:hotelId" element={<HotelDetailPage />} />
-          <Route path="system-status" element={<SystemStatusPage />} />
           <Route path="management/live" element={<Navigate to="/" replace />} />
           <Route path="reset-password" element={<ResetPasswordPage />} />
           <Route path="login" element={<LoginPage />} />

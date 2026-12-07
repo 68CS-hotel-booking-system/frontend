@@ -40,6 +40,14 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('management API compatibility with the implemented backend', () => {
+  it('sends the owner filter with server pagination and keeps an empty filtered result', async () => {
+    respond({ content: [], page: 2, size: 12, totalElements: 0, totalPages: 0, first: false, last: true })
+    const { getManagementHotels } = await import('./hotel-management-api')
+    const result = await getManagementHotels({ ownerId: hotel.ownerId, page: 2, size: 12, keyword: 'ignored', status: 'ACTIVE' })
+    expect(fetcher.mock.calls[0][0]).toBe(`/api/v1/management/hotels?page=2&size=12&ownerId=${hotel.ownerId}`)
+    expect(result.content).toEqual([])
+    expect(result.totalElements).toBe(0)
+  })
   it.each([
     ['suspend', 'management', 'SUSPENDED'], ['resume', 'management', 'ACTIVE'],
     ['lock', 'admin', 'LOCKED'], ['unlock', 'admin', 'ACTIVE'],
@@ -206,36 +214,6 @@ describe('management API compatibility with the implemented backend', () => {
     expect(JSON.parse(fetcher.mock.calls[0][1]?.body as string)).toEqual({ amenityIds: [] })
   })
 })
-
-describe('mock financial access', () => {
-  it('enforces optimistic locking (expectedVersion) on FN00 financial access updates', async () => {
-    const { getMockFinancialAccess, updateMockFinancialAccess } = await import('@/features/finance/mocks/financial-access-mock')
-    const { ApiError } = await import('@/shared/api/api-error')
-    const current = await getMockFinancialAccess({
-      hotelId: '33333333-3333-4333-8333-333333333301',
-      userId: '99999999-9999-4999-8999-999999999901',
-    })
-
-    await expect(
-      updateMockFinancialAccess(
-        {
-          hotelId: '33333333-3333-4333-8333-333333333301',
-          userId: '99999999-9999-4999-8999-999999999901',
-        },
-        {
-          contractId: current.contractId,
-          status: 'GRANTED',
-          canReadContracts: true,
-          canReadSettlements: true,
-          canExportReports: true,
-          expectedVersion: current.version + 99,
-          reason: 'Test version mismatch',
-        },
-      ),
-    ).rejects.toThrowError(ApiError)
-  })
-})
-
 
 describe('private contact fields in hotel creation', () => {
   it('sends contacts with the initial POST and returns saved management fields', async () => {

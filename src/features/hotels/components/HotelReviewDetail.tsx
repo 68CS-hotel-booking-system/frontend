@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert, App, Button, Descriptions, Form, Input, Popconfirm, Skeleton, Space } from 'antd'
 import { Link } from 'react-router'
 import { useCurrentUser } from '@/features/auth'
+import { useHotelOwnerLookup } from '@/features/users'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
 import { rejectHotelReviewSchema } from '../api/hotel-review-api'
@@ -13,7 +14,8 @@ import { HotelReviewSnapshotView } from './HotelReviewSnapshotView'
 import { HotelReviewError } from './HotelReviewError'
 
 export function HotelReviewDetail({ requestId }: { requestId: string }) {
-  const { isAdmin } = useCurrentUser()
+  const { currentUser, isAdmin } = useCurrentUser()
+  const ownerLookup = useHotelOwnerLookup(undefined, isAdmin)
   const { message } = App.useApp()
   const query = useHotelReview(requestId)
   const mutation = useHotelReviewDecision()
@@ -23,6 +25,13 @@ export function HotelReviewDetail({ requestId }: { requestId: string }) {
   if (query.isPending) return <Skeleton active paragraph={{ rows: 8 }} />
   if (query.isError) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   const review = query.data
+  const formatActor = (actorId: string | null) => {
+    if (!actorId) return 'Chưa xét duyệt'
+    if (currentUser?.id === actorId) return currentUser.fullName || currentUser.email
+    const matchedOwner = ownerLookup.owners.find((owner) => owner.id === actorId)
+    if (matchedOwner) return `${matchedOwner.fullName} (${matchedOwner.email})`
+    return <span title={actorId} className="font-mono text-xs">{actorId.slice(0, 8)}…</span>
+  }
   const decide = async (action: 'approve' | 'reject', reason = '') => {
     if (!isAdmin || review.status !== 'PENDING' || mutation.isPending) return
     try {
@@ -46,9 +55,9 @@ export function HotelReviewDetail({ requestId }: { requestId: string }) {
     </Space>
     <Descriptions bordered column={{ xs: 1, sm: 1, md: 2 }} size="small" items={[
       { key: 'submittedAt', label: 'Thời điểm gửi', children: new Date(review.submittedAt).toLocaleString('vi-VN') },
-      { key: 'submittedBy', label: 'Người gửi', children: <span className="break-all">{review.submittedBy}</span> },
+      { key: 'submittedBy', label: 'Người gửi', children: formatActor(review.submittedBy) },
       { key: 'reviewedAt', label: 'Thời điểm xét duyệt', children: review.reviewedAt ? new Date(review.reviewedAt).toLocaleString('vi-VN') : 'Chưa xét duyệt' },
-      { key: 'reviewedBy', label: 'Người xét duyệt', children: <span className="break-all">{review.reviewedBy ?? 'Chưa xét duyệt'}</span> },
+      { key: 'reviewedBy', label: 'Người xét duyệt', children: formatActor(review.reviewedBy) },
     ]} />
     {review.reason && <Alert type="warning" showIcon title="Lý do cần bổ sung" description={<p className="whitespace-pre-wrap m-0">{review.reason}</p>} />}
     <HotelReviewSnapshotView snapshot={review.snapshot} />

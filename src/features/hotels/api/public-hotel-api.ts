@@ -3,6 +3,7 @@ import { http } from '@/shared/api/http'
 import { amenitySchema } from '../model/hotel'
 
 export const publicHotelResponseSchema = z.object({
+  acceptingBookings: z.boolean().optional(),
   id: z.string().uuid(),
   cityId: z.string().uuid(),
   name: z.string(),
@@ -14,6 +15,10 @@ export const publicHotelResponseSchema = z.object({
   starRating: z.number().nullable(),
   checkInTime: z.string(),
   checkOutTime: z.string(),
+  cancellationPolicy: z.enum(['FLEXIBLE', 'MODERATE', 'NON_REFUNDABLE']).optional(),
+  freeCancellationHours: z.number().int().min(0).max(720).optional(),
+  partialRefundHours: z.number().int().min(0).max(719).optional(),
+  partialRefundPercent: z.number().int().min(0).max(99).optional(),
   amenities: z.array(amenitySchema).optional(),
 })
 
