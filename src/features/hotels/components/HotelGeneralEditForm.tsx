@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo } from 'react'
 import { App as AntApp, Button, Input, InputNumber, Rate, Select } from 'antd'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import {
   ClockCircleOutlined,
   CompassOutlined,
@@ -107,8 +107,8 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
     }
   }
 
-  const checkInValue = form.watch('checkInTime')
-  const checkOutValue = form.watch('checkOutTime')
+  const checkInValue = useWatch({ control: form.control, name: 'checkInTime' })
+  const checkOutValue = useWatch({ control: form.control, name: 'checkOutTime' })
 
   const errorEntries = Object.entries(form.formState.errors).filter(
     (entry): entry is [string, { message: string }] => Boolean(entry[1]?.message),

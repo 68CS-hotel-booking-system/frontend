@@ -129,7 +129,7 @@ export function HotelReviewRequestsPage() {
                     onClick={send}
                     loading={submit.isPending}
                     disabled={!readiness.data?.ready || readiness.isFetching || latestQuery.isFetching || typeof version !== 'number'}
-                    className="!bg-[#0b5f53] hover:!bg-[#08473e] !rounded-lg font-medium"
+                    className="enabled:!bg-[#0b5f53] enabled:hover:!bg-[#08473e] disabled:!bg-[#e5ecea] disabled:!text-[#5f736e] disabled:!border-[#cbd8d4] !rounded-lg font-medium"
                   >
                     {latest?.status === 'REJECTED' ? 'Gửi lại hồ sơ' : 'Gửi hồ sơ xét duyệt'}
                   </Button>

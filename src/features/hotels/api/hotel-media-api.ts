@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { ApiError } from '@/shared/api/api-error'
 import { http } from '@/shared/api/http'
 import { getManagementHotelDetail } from './hotel-management-api'
 
@@ -80,11 +81,18 @@ export async function getHotelImages(
   hotelId: string,
   signal?: AbortSignal,
 ): Promise<HotelImageDto[]> {
-  return http.request(`/management/hotels/${encodeURIComponent(hotelId)}/images`, {
-    method: 'GET',
-    signal,
-    schema: hotelImageListResponseSchema,
-  })
+  try {
+    return await http.request(`/management/hotels/${encodeURIComponent(hotelId)}/images`, {
+      method: 'GET',
+      signal,
+      schema: hotelImageListResponseSchema,
+    })
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return []
+    }
+    throw error
+  }
 }
 
 export { getMediaAccess, mediaAccessResponseSchema, type MediaAccessDto } from '@/shared/api/media-access'
