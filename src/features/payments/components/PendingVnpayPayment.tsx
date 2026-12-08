@@ -122,12 +122,12 @@ export function PendingVnpayPayment({ bookingId, expiresAt, amount, currency, ro
             </span>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2" /><path d="M3 10h18m-5 5h2M5 3h13" strokeLinecap="round" /></svg>
           </label>
-          <button type="button" className="pending-pay-primary" disabled={locked} onClick={() => start('portal')}>
+          <button type="button" className="pending-pay-primary" disabled={locked || (mutation.error instanceof ApiError && mutation.error.status === 503)} onClick={() => start('portal')}>
             {mutation.isPending && mutation.variables === 'portal' ? 'Đang mở cổng VNPay…' : `Thanh toán ${money(amount)}`}
           </button>
         </fieldset>}
     {!expired && !paid && payment?.status === 'FAILED' && <Alert type="warning" showIcon title="Thanh toán chưa thành công" />}
-    {mutation.isError && <Alert type="error" showIcon title="Chưa thể mở thanh toán" description={errorMessage(mutation.error)} />}
+    {mutation.isError && <Alert type="error" showIcon title="Chưa thể mở thanh toán" description={mutation.error instanceof ApiError && mutation.error.status === 503 && mutation.error.message ? mutation.error.message : errorMessage(mutation.error)} />}
     {query.isError && <Alert type="warning" showIcon title="Chưa cập nhật được trạng thái" description={errorMessage(query.error)} />}
     {(payment || footerAction) && (
       <div className="pending-pay-card-footer">
