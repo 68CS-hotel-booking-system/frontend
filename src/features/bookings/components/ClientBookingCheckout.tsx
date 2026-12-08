@@ -145,9 +145,10 @@ export function ClientBookingCheckout({ selection, user, hotelName, roomName, co
         currency={flow.current?.currency}
         appliedCode={flow.voucherCode}
         appliedDiscountAmount={flow.current?.discountAmount}
-        disabled={busy || flow.uncertain || flow.quote.isFetching}
+        errorText={flow.voucherError}
+        disabled={busy || flow.uncertain || flow.quote.isFetching || flow.applyingVoucher}
         onApply={flow.changeVoucher}
-        onRemove={() => flow.changeVoucher(undefined)}
+        onRemove={() => void flow.changeVoucher(undefined)}
       />
       <section className="checkout-quote" aria-live="polite">
         {flow.availability.isFetching && <p role="status">Đang kiểm tra phòng trống…</p>}

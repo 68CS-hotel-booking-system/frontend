@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiError } from '@/shared/api/api-error'
+import { ApiError, errorMessage } from '@/shared/api/api-error'
 import { getSession } from '@/shared/api/session'
 import { usePublicHotelVouchers } from '@/features/vouchers'
 import { createBooking, getAvailability, quoteStay, type BookerForm } from '../api/booking-api'
@@ -9,6 +9,8 @@ import { hasInitialPriceChanged, quoteFingerprint, type CheckoutQuote, type Chec
 
 export function useClientCheckout(selection: CheckoutSelection, customerId: string, initialPrice?: { totalAmount: number; currency: string }) {
   const [voucherCode, setVoucherCode] = useState<string>()
+  const [voucherError, setVoucherError] = useState<string>()
+  const [applyingVoucher, setApplyingVoucher] = useState(false)
   const quoteInput = { ...selection.input, ...(voucherCode ? { voucherCode } : {}) }
   const client = useQueryClient()
   const inFlight = useRef(false)
@@ -88,9 +90,34 @@ export function useClientCheckout(selection: CheckoutSelection, customerId: stri
     inFlight.current = true
     try { return await submit.mutateAsync(contacts) } finally { inFlight.current = false }
   }
-  function changeVoucher(code?: string) {
-    if (inFlight.current || uncertain || submit.data) return
-    setVoucherCode(code); setReplacement(undefined); setAccepted(undefined); setConflict(false); submit.reset()
+  async function changeVoucher(code?: string) {
+    if (inFlight.current || uncertain || submit.data || applyingVoucher) return
+    const normalized = code?.trim() ? code.trim().toUpperCase() : undefined
+    if (!normalized) {
+      setVoucherCode(undefined)
+      setVoucherError(undefined)
+      setReplacement(undefined)
+      setAccepted(undefined)
+      setConflict(false)
+      submit.reset()
+      return
+    }
+    setApplyingVoucher(true)
+    setVoucherError(undefined)
+    try {
+      const nextInput = { ...selection.input, voucherCode: normalized }
+      const validated = await quoteStay(selection.hotelId, nextInput)
+      client.setQueryData(['bookings', 'checkout-quote', selection.hotelId, nextInput], validated)
+      setVoucherCode(normalized)
+      setReplacement(undefined)
+      setAccepted(undefined)
+      setConflict(false)
+      submit.reset()
+    } catch (error) {
+      setVoucherError(errorMessage(error))
+    } finally {
+      setApplyingVoucher(false)
+    }
   }
-  return { voucherCode, changeVoucher, vouchers, availability, available, quote, current, submit, reserve, uncertain, priceChanged, needsAcceptance, acceptPrice: (value: boolean) => setAccepted(value ? fingerprint : undefined) }
+  return { voucherCode, voucherError, applyingVoucher, changeVoucher, vouchers, availability, available, quote, current, submit, reserve, uncertain, priceChanged, needsAcceptance, acceptPrice: (value: boolean) => setAccepted(value ? fingerprint : undefined) }
 }

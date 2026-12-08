@@ -14,8 +14,9 @@ export interface CheckoutVoucherProps {
   currency?: string
   appliedCode?: string
   appliedDiscountAmount?: number
+  errorText?: string
   disabled: boolean
-  onApply: (code: string) => void
+  onApply: (code: string) => void | Promise<void>
   onRemove: () => void
 }
 
@@ -67,6 +68,7 @@ export function CheckoutVoucher({
   currency = 'VND',
   appliedCode,
   appliedDiscountAmount,
+  errorText,
   disabled,
   onApply,
   onRemove,
@@ -147,7 +149,11 @@ export function CheckoutVoucher({
               Áp dụng
             </button>
           </div>
-          {errors.code && <p role="alert" className="checkout-voucher-error">{errors.code.message}</p>}
+          {(errors.code || errorText) && (
+            <p role="alert" className="checkout-voucher-error">
+              {errors.code?.message ?? errorText}
+            </p>
+          )}
         </form>
       )}
 
