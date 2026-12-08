@@ -93,12 +93,14 @@ it.each(['/', '/experiences', '/my-bookings', '/account', '/account?section=secu
   expect(state.navigate).toHaveBeenCalledWith('/account')
 })
 
-it('links experiences, services and saved stays to their own routes', () => {
+it('links experiences, services, booking guide and saved stays to their own routes', () => {
   const html = renderHeader()
   expect(html).toContain('Trải nghiệm')
   expect(html).toContain('Dịch vụ')
+  expect(html).toContain('Hướng dẫn')
   expect(html).toContain('href="/experiences"')
   expect(html).toContain('href="/services"')
+  expect(html).toContain('href="/booking-guide"')
   expect(html).toContain('href="/saved-stays"')
 })
 

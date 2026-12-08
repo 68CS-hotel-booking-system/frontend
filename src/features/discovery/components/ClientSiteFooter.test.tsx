@@ -16,7 +16,7 @@ function renderFooter(path = '/') {
 
 it('links guests to available customer pages without advertising unfinished services', () => {
   const html = renderFooter()
-  for (const path of ['/explore', '/my-bookings', '/my-complaints', '/account', '/login', '/register']) {
+  for (const path of ['/explore', '/booking-guide', '/my-bookings', '/my-complaints', '/account', '/login', '/register']) {
     expect(html).toContain(`href="${path}"`)
   }
   expect(html).not.toContain('Đăng ký khách sạn')

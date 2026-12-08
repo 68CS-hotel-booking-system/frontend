@@ -35,6 +35,7 @@ export function ClientExperiences() {
 }
 
 const tripServices = [
+  { title: 'Hướng dẫn đặt phòng từng bước', detail: 'Xem chi tiết 12 bước đặt phòng kèm ảnh chụp thực tế từ tìm kiếm, áp mã giảm giá đến thanh toán VNPay.', to: '/booking-guide', action: 'Xem hướng dẫn' },
   { title: 'Chọn chỗ nghỉ', detail: 'Chọn ngày lưu trú và số khách để xem phòng còn trống cùng giá cho kỳ nghỉ.', to: '/explore', action: 'Tìm chỗ nghỉ' },
   { title: 'Theo dõi đặt phòng', detail: 'Mở đơn để xem trạng thái, hạn thanh toán và tiếp tục thanh toán VNPAY khi đơn đang chờ.', to: '/my-bookings', action: 'Xem đơn đặt phòng' },
   { title: 'Cập nhật thông tin liên hệ', detail: 'Kiểm tra số điện thoại và thông tin tài khoản trước khi xác nhận đơn.', to: '/account', action: 'Mở tài khoản' },
