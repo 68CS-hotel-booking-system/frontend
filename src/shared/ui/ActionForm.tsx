@@ -4,6 +4,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockNonPhoneKeyDown, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import { formInputSchema, type FormAction } from '../model/form-action'
 
 export interface ActionMutation {
@@ -100,7 +101,15 @@ export function ActionForm({
                   <Input
                     {...input}
                     id={id + field.key}
-                    autoComplete={field.key === 'email' ? 'email' : 'off'}
+                    type={field.key === 'phone' ? 'tel' : undefined}
+                    inputMode={field.key === 'phone' ? 'tel' : undefined}
+                    onKeyDown={field.key === 'phone' ? blockNonPhoneKeyDown : undefined}
+                    onChange={
+                      field.key === 'phone'
+                        ? (event) => input.onChange(sanitizePhoneInput(event.target.value))
+                        : input.onChange
+                    }
+                    autoComplete={field.key === 'email' ? 'email' : field.key === 'phone' ? 'tel' : 'off'}
                   />
                 )
               }

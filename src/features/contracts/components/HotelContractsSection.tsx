@@ -22,6 +22,7 @@ import {
 import { Controller, useForm } from 'react-hook-form'
 import { errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockInvalidDecimalPaste, blockNonDecimalKeyDown } from '@/shared/lib/numeric-input'
 import { useDataMode } from '@/shared/lib/data-mode-context'
 import { EmptyState } from '@/shared/ui/EmptyState'
 import { ErrorState } from '@/shared/ui/ErrorState'
@@ -333,6 +334,9 @@ function MockHotelContractsSection({
                   render={({ field }) => (
                     <InputNumber
                       id={`${formId}-commissionPercentage`}
+                      inputMode="decimal"
+                      onKeyDown={(e) => blockNonDecimalKeyDown(e)}
+                      onPaste={(e) => blockInvalidDecimalPaste(e)}
                       min={1}
                       max={50}
                       step={0.5}

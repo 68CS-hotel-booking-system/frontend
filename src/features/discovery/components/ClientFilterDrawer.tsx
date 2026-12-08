@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { formatCurrencyAmount } from '@/shared/lib/format'
+import { blockNonIntegerKeyDown, sanitizeIntegerInput } from '@/shared/lib/numeric-input'
 import { listingFilterDraftSchema, type ListingFilterDraft, type ListingFilters } from '../model/client-listing-search'
 import { ClientReferenceIcon } from './ClientReferenceIcon'
 
@@ -57,9 +58,11 @@ export function ClientFilterDrawer({ initial, onApply, onClose }: {
           <details className="ref-price-details"><summary>Nhập khoảng giá</summary><div className="ref-date-grid">
             {(['minPrice', 'maxPrice'] as const).map(key => <label className="ref-field" key={key}>{key === 'minPrice' ? 'Giá tối thiểu' : 'Giá tối đa'}
               <Controller name={key} control={form.control} render={({ field }) => <input
-                ref={field.ref} name={field.name} onBlur={field.onBlur} type="number" min="0" placeholder="Không giới hạn"
+                ref={field.ref} name={field.name} onBlur={field.onBlur} type="text" inputMode="numeric" placeholder="Không giới hạn"
+                onKeyDown={blockNonIntegerKeyDown}
                 value={field.value ?? ''} onChange={event => {
-                  const value = event.target.value === '' ? '' : Number(event.target.value)
+                  const cleaned = sanitizeIntegerInput(event.target.value)
+                  const value = cleaned === '' ? '' : Number(cleaned)
                   field.onChange(value)
                   setRangeMax(current => Math.max(current, value === '' ? 0 : value))
                 }}

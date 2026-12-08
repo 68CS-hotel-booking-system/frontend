@@ -7,6 +7,7 @@ import { useCurrentUser, useSession } from '@/features/auth'
 import { PaymentButton } from '@/features/payments'
 import { errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockNonIntegerKeyDown, blockNonPhoneKeyDown, sanitizeInputEvent, sanitizeIntegerInput, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import { bookerFormSchema, localDate, type BookerForm, type PreparedBookingQuote, type StayForm } from '../api/booking-api'
 import { useBookingCheckout } from '../hooks/use-booking-checkout'
 import { AdminBookingNotice } from './AdminBookingNotice'
@@ -74,7 +75,10 @@ export function BookingCheckout({ hotelId, hotelName, stay: controlledStay, init
           </div>
           <details className="stay-guest-picker"><summary><span><small>Khách &amp; phòng</small><strong>{stay.adults + stay.children} khách · {stay.quantity} phòng</strong></span><span aria-hidden="true">⌄</span></summary>
             <div className="stay-guest-options">{(['adults', 'children', 'quantity'] as const).map((key) => <label key={key}><span>{{ adults: 'Người lớn', children: 'Trẻ em', quantity: 'Số phòng' }[key]}</span>
-              <input type="number" min={key === 'children' ? 0 : 1} max={50} value={Number.isFinite(stay[key]) ? stay[key] : ''} onChange={(event) => changeStay({ ...stay, [key]: event.target.valueAsNumber })} /></label>)}</div>
+              <input type="text" inputMode="numeric" value={Number.isFinite(stay[key]) ? stay[key] : ''} onKeyDown={blockNonIntegerKeyDown} onChange={(event) => {
+                const cleaned = sanitizeIntegerInput(event.target.value)
+                changeStay({ ...stay, [key]: cleaned === '' ? Number.NaN : Number(cleaned) })
+              }} /></label>)}</div>
           </details>
         </fieldset>
         {!flow.validation.success && <p role="alert" className="stay-field-error">{flow.validation.error.issues[0].message}</p>}
@@ -105,7 +109,7 @@ export function BookingCheckout({ hotelId, hotelName, stay: controlledStay, init
           try { await flow.submit(value) } catch (error) { applyApiFieldErrors(error, booker.setError); setConfirm(null); onQuoteInvalidated?.() }
         })}><fieldset disabled={flow.busy} className="stay-contact-fields"><legend>Thông tin người đặt và nhận phòng</legend>
           {(['fullName', 'email', 'phone'] as const).map((name) => <label key={name} htmlFor={`booker-${name}`}><span>{{ fullName: 'Họ và tên', email: 'Email liên hệ', phone: 'Số điện thoại liên hệ' }[name]}</span>
-            <input {...booker.register(name)} id={`booker-${name}`} type={name === 'email' ? 'email' : name === 'phone' ? 'tel' : 'text'} autoComplete={name === 'fullName' ? 'name' : name === 'phone' ? 'tel' : 'email'} aria-invalid={Boolean(booker.formState.errors[name])} aria-describedby={booker.formState.errors[name] ? `booker-${name}-error` : undefined} />
+            <input {...booker.register(name)} id={`booker-${name}`} type={name === 'email' ? 'email' : name === 'phone' ? 'tel' : 'text'} inputMode={name === 'phone' ? 'tel' : undefined} onKeyDown={name === 'phone' ? blockNonPhoneKeyDown : undefined} onInput={name === 'phone' ? (event) => sanitizeInputEvent(event, sanitizePhoneInput) : undefined} autoComplete={name === 'fullName' ? 'name' : name === 'phone' ? 'tel' : 'email'} aria-invalid={Boolean(booker.formState.errors[name])} aria-describedby={booker.formState.errors[name] ? `booker-${name}-error` : undefined} />
             {booker.formState.errors[name] && <span className="stay-field-error" id={`booker-${name}-error`}>{booker.formState.errors[name]?.message}</span>}
           </label>)}<button className="stay-reserve-button" type="submit" disabled={flow.busy}>{flow.create.isPending ? 'Đang tạo đơn…' : 'Xác nhận tạo đơn đặt phòng'}</button>
         </fieldset></form>}

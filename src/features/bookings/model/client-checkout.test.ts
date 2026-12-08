@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkoutContacts, checkoutDetailHref, checkoutHref, parseCheckoutSelection, quoteFingerprint, type CheckoutQuote } from './client-checkout'
+import { checkoutContacts, checkoutDetailHref, checkoutHref, hasInitialPriceChanged, parseCheckoutSelection, quoteFingerprint, type CheckoutQuote } from './client-checkout'
 
 const hotelId = '11111111-1111-4111-8111-111111111111'
 const roomTypeId = '22222222-2222-4222-8222-222222222222'
@@ -40,4 +40,60 @@ it('detects changes in breakdown and nightly prices even when the grand total st
   expect(quoteFingerprint(quote)).toBe(quoteFingerprint(structuredClone(quote)))
   expect(quoteFingerprint(quote)).not.toBe(quoteFingerprint({ ...quote, roomSubtotalAmount: 1900000, surchargeAmount: 100000 }))
   expect(quoteFingerprint(quote)).not.toBe(quoteFingerprint({ ...quote, items: [{ ...quote.items[0], nightlyPrices: [{ stayDate: stay.checkIn, unitPrice: 900000 }] }] }))
+})
+
+describe('hasInitialPriceChanged', () => {
+  const baseQuote: CheckoutQuote = {
+    hotelId,
+    checkIn: stay.checkIn,
+    checkOut: stay.checkOut,
+    nights: 2,
+    currency: 'VND',
+    roomSubtotalAmount: 2900000,
+    surchargeAmount: 0,
+    discountAmount: 0,
+    totalAmount: 2900000,
+    items: [],
+  }
+
+  it('returns false when quote or initialPrice is undefined', () => {
+    expect(hasInitialPriceChanged(undefined, { totalAmount: 2900000, currency: 'VND' }, false)).toBe(false)
+    expect(hasInitialPriceChanged(baseQuote, undefined, false)).toBe(false)
+  })
+
+  it('returns false when a voucher reduces totalAmount but roomSubtotal + surcharge matches initialPrice', () => {
+    const discountedQuote: CheckoutQuote = {
+      ...baseQuote,
+      discountAmount: 435000,
+      totalAmount: 2465000,
+    }
+    expect(hasInitialPriceChanged(discountedQuote, { totalAmount: 2900000, currency: 'VND' }, true)).toBe(false)
+  })
+
+  it('returns false when a voucher is applied with surcharge and roomSubtotal + surcharge matches initialPrice', () => {
+    const discountedQuote: CheckoutQuote = {
+      ...baseQuote,
+      roomSubtotalAmount: 2800000,
+      surchargeAmount: 100000,
+      discountAmount: 435000,
+      totalAmount: 2465000,
+    }
+    expect(hasInitialPriceChanged(discountedQuote, { totalAmount: 2900000, currency: 'VND' }, true)).toBe(false)
+  })
+
+  it('returns true when the underlying pre-voucher total changed while a voucher is applied', () => {
+    const repricedQuote: CheckoutQuote = {
+      ...baseQuote,
+      roomSubtotalAmount: 3100000,
+      discountAmount: 465000,
+      totalAmount: 2635000,
+    }
+    expect(hasInitialPriceChanged(repricedQuote, { totalAmount: 2900000, currency: 'VND' }, true)).toBe(true)
+  })
+
+  it('checks totalAmount and currency directly when no voucher is applied', () => {
+    expect(hasInitialPriceChanged(baseQuote, { totalAmount: 2900000, currency: 'VND' }, false)).toBe(false)
+    expect(hasInitialPriceChanged({ ...baseQuote, totalAmount: 3000000 }, { totalAmount: 2900000, currency: 'VND' }, false)).toBe(true)
+    expect(hasInitialPriceChanged(baseQuote, { totalAmount: 2900000, currency: 'USD' }, false)).toBe(true)
+  })
 })

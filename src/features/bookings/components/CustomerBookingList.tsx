@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { CalendarOutlined, ClockCircleOutlined, EnvironmentOutlined, ReloadOutlined, TeamOutlined } from '@ant-design/icons'
 import { Button, Modal } from 'antd'
 import { Link } from 'react-router'
@@ -11,7 +11,7 @@ import { CancellationDialog } from './CancellationDialog'
 import { tripGroups, useCustomerTrips } from '../hooks/use-customer-trips'
 import { bookingStatusLabels } from '../model/booking-display'
 import { checkoutDate, checkoutMoney } from '../model/client-checkout'
-import { BookingDetailsDrawer } from './BookingList'
+import { CustomerBookingDetailDrawer } from './CustomerBookingDetailDrawer'
 import '@/shared/styles/customer-trips.css'
 
 const tabs = [
@@ -48,6 +48,12 @@ export function CustomerBookingList({ CoverImage, initialTab = 'upcoming' }: { C
   const [tab, setTab] = useState<(typeof tabs)[number]['id']>(initialTab)
   const [status, setStatus] = useState('')
   const [selectedId, setSelectedId] = useState<string>()
+  const detailTrigger = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (selectedId) return
+    const frame = window.requestAnimationFrame(() => detailTrigger.current?.focus({ preventScroll: true }))
+    return () => window.cancelAnimationFrame(frame)
+  }, [selectedId])
   const [now, setNow] = useState(Date.now)
   const upcoming = useCustomerTrips(tripGroups.upcoming)
   const completed = useCustomerTrips(tripGroups.completed)
@@ -138,8 +144,13 @@ export function CustomerBookingList({ CoverImage, initialTab = 'upcoming' }: { C
   }
 
   const currentTab = tabs.find(item => item.id === tab)!
-  const [cancellationId, setCancellationId] = useState<string>()
+  const [cancellationBooking, setCancellationBooking] = useState<BookingSummary>()
   const [reviewBookingId, setReviewBookingId] = useState<string>()
+
+  function openDetails(bookingId: string, trigger: HTMLElement) {
+    detailTrigger.current = trigger
+    setSelectedId(bookingId)
+  }
 
   return <section className="customer-trips" aria-label="Danh sách đặt phòng">
     <div className="tr-toolbar">
@@ -166,7 +177,7 @@ export function CustomerBookingList({ CoverImage, initialTab = 'upcoming' }: { C
       <>
         <ul className="tr-list">
           {bookings.map(booking => <CustomerTripCard key={booking.id} booking={booking} now={now} CoverImage={CoverImage}
-            onDetails={() => setSelectedId(booking.id)} onCancel={() => setCancellationId(booking.id)} onReview={() => setReviewBookingId(booking.id)} cancelling={Boolean(cancellationId)} />)}
+            onDetails={trigger => openDetails(booking.id, trigger)} onCancel={() => setCancellationBooking(booking)} onReview={() => setReviewBookingId(booking.id)} cancelling={Boolean(cancellationBooking)} />)}
         </ul>
         {hasPartialError && <ErrorState error={activeError} onRetry={retryActive} />}
         {hasNextPage && <Button className="tr-more" loading={isFetchingNextPage} disabled={isFetching && !isFetchingNextPage} onClick={loadMore}>Xem thêm</Button>}
@@ -177,8 +188,8 @@ export function CustomerBookingList({ CoverImage, initialTab = 'upcoming' }: { C
       <p>Khi có đơn phù hợp, thông tin chuyến đi sẽ xuất hiện tại đây.</p>
       <Link to="/explore" className="tr-explore">Khám phá chỗ nghỉ</Link>
     </div>}
-    <BookingDetailsDrawer selectedId={selectedId} onClose={() => setSelectedId(undefined)} />
-    {cancellationId && <CancellationDialog bookingId={cancellationId} onClose={() => setCancellationId(undefined)} />}
+    <CustomerBookingDetailDrawer selectedId={selectedId} onClose={() => setSelectedId(undefined)} />
+    {cancellationBooking && <CancellationDialog bookingId={cancellationBooking.id} hotelId={cancellationBooking.hotelId} onClose={() => setCancellationBooking(undefined)} />}
     <Modal open={Boolean(reviewBookingId)} title="Đánh giá kỳ nghỉ" onCancel={() => setReviewBookingId(undefined)} footer={null} destroyOnHidden mask={{ closable: false }}>
       {reviewBookingId && <BookingGuestReview bookingId={reviewBookingId} />}
     </Modal>
@@ -186,7 +197,7 @@ export function CustomerBookingList({ CoverImage, initialTab = 'upcoming' }: { C
 }
 
 function CustomerTripCard({ booking, now, CoverImage, onDetails, onCancel, onReview, cancelling }: {
-  booking: BookingSummary; now: number; CoverImage: Cover; onDetails: () => void; onCancel: () => void; onReview: () => void; cancelling: boolean
+  booking: BookingSummary; now: number; CoverImage: Cover; onDetails: (trigger: HTMLElement) => void; onCancel: () => void; onReview: () => void; cancelling: boolean
 }) {
   const { hotel } = usePublicHotelDetailQuery(booking.hotelId)
   const expiredHold = isExpiredHold(booking, now)
@@ -216,7 +227,7 @@ function CustomerTripCard({ booking, now, CoverImage, onDetails, onCancel, onRev
           {pending && booking.expiresAt && <p className="tr-deadline"><ClockCircleOutlined />Thanh toán trước {tripDateTime.format(new Date(booking.expiresAt))}</p>}
           <div className="tr-buttons">
             {pending && <Link className="tr-pay-link" to={`/stays/${booking.hotelId}/booking/${booking.id}`}>Tiếp tục thanh toán</Link>}
-            <Button onClick={onDetails}>Xem chi tiết</Button>
+            <Button onClick={event => onDetails(event.currentTarget)}>Xem chi tiết</Button>
             {booking.status === 'CHECKED_OUT' && <Button onClick={onReview}>Đánh giá kỳ nghỉ</Button>}
             {(pending || booking.status === 'CONFIRMED') && <button disabled={cancelling} className="tr-link is-danger" type="button" onClick={onCancel}>Hủy đặt phòng</button>}
             {hasRefundLink && <Link to={`/my-refunds?bookingId=${encodeURIComponent(booking.id)}`}>Theo dõi hoàn tiền</Link>}
@@ -225,7 +236,7 @@ function CustomerTripCard({ booking, now, CoverImage, onDetails, onCancel, onRev
       </div>
       <div className="tr-foot">
         <span>Đặt ngày {tripDate.format(new Date(booking.createdAt))}</span>
-        <button className="tr-support" type="button" onClick={onDetails}>Liên hệ hỗ trợ</button>
+        <button className="tr-support" type="button" onClick={event => onDetails(event.currentTarget)}>Liên hệ hỗ trợ</button>
       </div>
     </article>
   </li>

@@ -5,6 +5,7 @@ import { Alert, App, Button, InputNumber, TimePicker } from 'antd'
 import dayjs from 'dayjs'
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockInvalidIntegerPaste, blockNonIntegerKeyDown, parseIntegerInputNumber } from '@/shared/lib/numeric-input'
 import { errorMessage } from '@/shared/api/api-error'
 import {
   cancellationPolicyDefaults,
@@ -325,6 +326,11 @@ export function HotelPoliciesForm({ hotel }: { hotel: ManagementHotelDetail }) {
                       <InputNumber
                         id="policy-free-hours"
                         size="large"
+                        inputMode="numeric"
+                        precision={0}
+                        parser={parseIntegerInputNumber}
+                        onKeyDown={blockNonIntegerKeyDown}
+                        onPaste={blockInvalidIntegerPaste}
                         style={{ width: '100%' }}
                         min={selectedType === 'MODERATE' ? 2 : 1}
                         max={720}
@@ -358,6 +364,11 @@ export function HotelPoliciesForm({ hotel }: { hotel: ManagementHotelDetail }) {
                           <InputNumber
                             id="policy-partial-hours"
                             size="large"
+                            inputMode="numeric"
+                            precision={0}
+                            parser={parseIntegerInputNumber}
+                            onKeyDown={blockNonIntegerKeyDown}
+                            onPaste={blockInvalidIntegerPaste}
                             style={{ width: '100%' }}
                             min={1}
                             max={719}
@@ -389,6 +400,11 @@ export function HotelPoliciesForm({ hotel }: { hotel: ManagementHotelDetail }) {
                           <InputNumber
                             id="policy-partial-percent"
                             size="large"
+                            inputMode="numeric"
+                            precision={0}
+                            parser={parseIntegerInputNumber}
+                            onKeyDown={blockNonIntegerKeyDown}
+                            onPaste={blockInvalidIntegerPaste}
                             style={{ width: '100%' }}
                             min={1}
                             max={99}

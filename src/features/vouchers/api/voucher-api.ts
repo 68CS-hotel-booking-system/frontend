@@ -31,11 +31,26 @@ export const voucherFormSchema = z.object({
 })
 export type Voucher = z.infer<typeof voucherSchema>
 export type VoucherValues = z.infer<typeof voucherFormSchema>
+
+export const publicVoucherSchema = z.object({
+  id: z.uuid(),
+  code: z.string(),
+  name: z.string(),
+  discountType: z.enum(['PERCENT', 'FIXED']),
+  discountValue: money,
+  maxDiscountAmount: money.nullable(),
+  minOrderAmount: money,
+  endsAt: z.iso.datetime({ offset: true }),
+  remainingUses: z.number().int().nonnegative(),
+})
+export type PublicVoucher = z.infer<typeof publicVoucherSchema>
+
 export function voucherPayload(v: VoucherValues) {
  const valid = voucherFormSchema.parse(v)
  return { ...valid, startsAt: new Date(valid.startsAt + '+07:00').toISOString(), endsAt: new Date(valid.endsAt + '+07:00').toISOString() }
 }
 const base = (hotelId: string) => `/management/hotels/${encodeURIComponent(hotelId)}/vouchers`
+export const listPublicHotelVouchers = (hotelId: string, signal?: AbortSignal) => http.request(`/hotels/${encodeURIComponent(hotelId)}/vouchers`, { signal, schema: z.array(publicVoucherSchema) })
 export const listVouchers = (hotelId: string, page: number, signal?: AbortSignal) => http.request(`${base(hotelId)}?page=${page}&size=10`, { signal, schema: pageSchema(voucherSchema) })
 export const createVoucher = (hotelId: string, values: VoucherValues) => http.request(base(hotelId), { method: 'POST', body: voucherPayload(values), schema: voucherSchema })
 export const toggleVoucher = (hotelId: string, voucher: Voucher) => http.request(`${base(hotelId)}/${encodeURIComponent(voucher.id)}`, { method: 'PATCH', body: { enabled: !voucher.enabled, expectedVersion: voucher.version }, schema: voucherSchema })

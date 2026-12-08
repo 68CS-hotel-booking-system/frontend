@@ -41,6 +41,10 @@ it.each([
 ])('uses the matching footer layout on %s without unfinished policy actions', (path, footerClass) => {
   const html = renderFooter(path)
   expect(html).toContain(footerClass)
+  if (footerClass === 'hotel-detail-site-footer') {
+    expect(html).toContain('hotel-detail-footer-inner')
+    expect(html).toContain('ref-footer-legal')
+  }
   expect(html).toContain('href="/my-bookings"')
   expect(html).not.toContain('<button')
 })

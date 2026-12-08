@@ -1,0 +1,68 @@
+.booking-cancellation-dialog {
+  --cancel-ink: #222222;
+  --cancel-muted: #6a6a6a;
+  --cancel-border: #ebebeb;
+  color: var(--cancel-ink);
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+.booking-cancellation-dialog .ant-modal-container {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.booking-cancellation-dialog .ant-modal-header {
+  flex: none;
+  margin: 0;
+  padding: 24px 68px 20px 24px;
+  border-bottom: 1px solid var(--cancel-border);
+  background: #ffffff;
+}
+
+.booking-cancellation-dialog .ant-modal-title { color: var(--cancel-ink); font-size: 20px; line-height: 1.4; }
+.booking-cancellation-dialog .ant-modal-close { top: 16px; right: 16px; width: 44px; height: 44px; border-radius: 8px; color: var(--cancel-muted); }
+.booking-cancellation-dialog .ant-modal-body { min-height: 0; padding: 24px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b0b0b0 #ffffff; }
+.booking-cancellation-dialog .ant-modal-footer { flex: none; margin: 0; padding: 16px 24px; border-top: 1px solid var(--cancel-border); }
+.booking-cancellation-dialog .ant-modal-footer .ant-btn { min-height: 44px; padding-inline: 24px; border-radius: 8px; box-shadow: none; font-weight: 600; }
+.booking-cancellation-dialog .ant-btn-dangerous.ant-btn-primary:not(:disabled) { background: #ba1a1a; }
+.booking-cancellation-dialog .ant-btn-dangerous.ant-btn-primary:hover:not(:disabled) { background: #930b0b; }
+
+.booking-cancellation-content { display: flex; flex-direction: column; align-items: stretch; gap: 16px; font-size: 14px; line-height: 1.6; }
+.booking-cancellation-content :is(p, dl, dd) { margin: 0; }
+.booking-cancellation-intro { font-size: 16px; }
+.booking-cancellation-policy { color: var(--cancel-muted); }
+.booking-cancellation-policy strong { color: var(--cancel-ink); }
+.booking-cancellation-amounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-block: 20px; border-block: 1px solid var(--cancel-border); font-variant-numeric: tabular-nums; }
+.booking-cancellation-amounts dt { margin-bottom: 4px; color: var(--cancel-muted); }
+.booking-cancellation-amounts dd { font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.booking-cancellation-amounts dd span { color: var(--cancel-muted); font-size: 14px; font-weight: 400; }
+.booking-cancellation-deadlines { display: grid; gap: 12px; font-variant-numeric: tabular-nums; }
+.booking-cancellation-deadlines > div { display: flex; justify-content: space-between; gap: 12px; }
+.booking-cancellation-deadlines dt { color: var(--cancel-muted); }
+.booking-cancellation-deadlines dd { text-align: right; font-weight: 500; }
+.booking-cancellation-note { color: var(--cancel-muted); }
+.booking-cancellation-refund { color: var(--cancel-muted); }
+.booking-cancellation-refund strong { color: var(--cancel-ink); }
+.booking-cancellation-dialog .ant-alert { border-radius: 8px; }
+.booking-cancellation-retry { align-self: flex-start; min-height: 44px; }
+.booking-cancellation-policy-link { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 44px; color: var(--cancel-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.booking-cancellation-policy-link:hover { color: #b80930; }
+.booking-cancellation-dialog :is(a, button):focus-visible { outline: 2px solid var(--cancel-ink); outline-offset: 3px; }
+.booking-cancellation-dialog ::selection { background: #ffe4ea; color: var(--cancel-ink); }
+.booking-cancellation-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 639px) {
+  .booking-cancellation-dialog .ant-modal-header { padding: 20px 64px 16px 20px; }
+  .booking-cancellation-dialog .ant-modal-title { font-size: 18px; }
+  .booking-cancellation-dialog .ant-modal-close { top: 12px; right: 12px; }
+  .booking-cancellation-dialog .ant-modal-body { padding: 20px; }
+  .booking-cancellation-dialog .ant-modal-footer { padding: 16px 20px; }
+  .booking-cancellation-dialog .ant-modal-footer .ant-btn { width: 100%; }
+  .booking-cancellation-deadlines > div { flex-direction: column; gap: 2px; }
+  .booking-cancellation-deadlines dd { text-align: left; }
+}

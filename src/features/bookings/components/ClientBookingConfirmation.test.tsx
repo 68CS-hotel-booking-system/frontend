@@ -30,12 +30,18 @@ it('lets the customer pay or cancel an active pending booking from the confirmat
   expect(markup).toContain('Đang lấy mã QR từ VNPay')
   expect(markup).not.toContain('Hiện mã QR')
   expect(markup).toContain('Hoàn tất thanh toán')
+  expect(markup).toContain('Hạn thanh toán')
+  expect(markup).not.toContain('Giữ phòng còn')
+  expect(markup).toContain('pending-pay-steps')
+  expect(markup).toContain('pending-pay-card-footer')
   expect(markup).toContain('Hủy đặt phòng')
 })
 
 it('closes payment and cancel options when the hold expires before the booking status updates', () => {
   const markup = renderConfirmation('PENDING_PAYMENT', hotelId, '2000-01-01T00:00:00Z')
   expect(markup).toContain('00:00')
+  expect(markup).toContain('Đã hết hạn thanh toán')
+  expect(markup).not.toContain('Đã hết thời gian giữ phòng')
   expect(markup).not.toContain('Hiện mã QR')
   expect(markup).not.toContain('aria-label="VNPay"')
   expect(markup).not.toContain('Hủy đặt phòng')

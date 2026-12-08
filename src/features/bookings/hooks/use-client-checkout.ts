@@ -2,9 +2,10 @@ import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '@/shared/api/api-error'
 import { getSession } from '@/shared/api/session'
+import { usePublicHotelVouchers } from '@/features/vouchers'
 import { createBooking, getAvailability, quoteStay, type BookerForm } from '../api/booking-api'
 import { bookingIntentSignature, resolveBookingIdempotencyKey, type BookingIdempotencyState } from '../model/booking-idempotency'
-import { quoteFingerprint, type CheckoutQuote, type CheckoutSelection } from '../model/client-checkout'
+import { hasInitialPriceChanged, quoteFingerprint, type CheckoutQuote, type CheckoutSelection } from '../model/client-checkout'
 
 export function useClientCheckout(selection: CheckoutSelection, customerId: string, initialPrice?: { totalAmount: number; currency: string }) {
   const [voucherCode, setVoucherCode] = useState<string>()
@@ -18,11 +19,12 @@ export function useClientCheckout(selection: CheckoutSelection, customerId: stri
   const [unavailable, setUnavailable] = useState(false)
   const [uncertain, setUncertain] = useState(false)
   const availability = useQuery({ queryKey: ['bookings', 'checkout-availability', selection.hotelId, selection.stay], queryFn: ({ signal }) => getAvailability(selection.hotelId, selection.stay, signal), retry: false })
+  const vouchers = usePublicHotelVouchers(selection.hotelId)
   const available = !unavailable && !availability.isError && !availability.isFetching && Boolean(availability.data?.roomTypes.some(room => room.roomTypeId === selection.roomTypeId && room.isAvailable))
   const quote = useQuery({ queryKey: ['bookings', 'checkout-quote', selection.hotelId, quoteInput], queryFn: ({ signal }) => quoteStay(selection.hotelId, quoteInput, signal), enabled: available, retry: false, staleTime: Infinity, refetchOnMount: 'always', refetchOnWindowFocus: false, refetchOnReconnect: false })
   const current = replacement ?? quote.data
   const fingerprint = current ? quoteFingerprint(current) : undefined
-  const priceChanged = conflict || Boolean(current && initialPrice && (initialPrice.totalAmount !== current.totalAmount || initialPrice.currency !== current.currency))
+  const priceChanged = conflict || hasInitialPriceChanged(current, initialPrice, Boolean(voucherCode))
   const needsAcceptance = priceChanged && accepted !== fingerprint
   const submit = useMutation({ retry: false, mutationFn: async ({ booker, guest }: { booker: BookerForm; guest?: BookerForm }) => {
     const actorToken = getSession()?.accessToken
@@ -90,5 +92,5 @@ export function useClientCheckout(selection: CheckoutSelection, customerId: stri
     if (inFlight.current || uncertain || submit.data) return
     setVoucherCode(code); setReplacement(undefined); setAccepted(undefined); setConflict(false); submit.reset()
   }
-  return { voucherCode, changeVoucher, availability, available, quote, current, submit, reserve, uncertain, priceChanged, needsAcceptance, acceptPrice: (value: boolean) => setAccepted(value ? fingerprint : undefined) }
+  return { voucherCode, changeVoucher, vouchers, availability, available, quote, current, submit, reserve, uncertain, priceChanged, needsAcceptance, acceptPrice: (value: boolean) => setAccepted(value ? fingerprint : undefined) }
 }

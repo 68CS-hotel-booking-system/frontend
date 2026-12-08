@@ -48,7 +48,8 @@ export function HotelDetailPage() {
   const [tabsStuck, setTabsStuck] = useState(false)
   const [tabIndicator, setTabIndicator] = useState<{ left: number; width: number } | null>(null)
   const activeSection = visibleSection || location.hash.replace(/^#stay-/, '') || 'about'
-  const detailReady = Boolean(detail.hotel)
+  // Both requests must finish before section anchors exist in the rendered page.
+  const detailReady = Boolean(detail.hotel) && !detail.isLoading && !detail.isError
   useEffect(() => {
     if (!detailReady) return
     const ids = detailSections.map(([id]) => id)
