@@ -56,7 +56,12 @@ export function updateListingFilters(params: URLSearchParams, value: ListingFilt
 }
 
 export function parseListingSearch(params: URLSearchParams) {
-  const stay = listingStaySchema.safeParse({ cityId: params.get('cityId') ?? '', checkIn: params.get('checkIn') ?? '', checkOut: params.get('checkOut') ?? '', adults: Number(params.get('adults') ?? 0), children: Number(params.get('children') ?? 0) })
+  const adultsRaw = params.has('adults')
+    ? Number(params.get('adults'))
+    : params.has('guests')
+      ? Number(params.get('guests'))
+      : 0
+  const stay = listingStaySchema.safeParse({ cityId: params.get('cityId') ?? '', checkIn: params.get('checkIn') ?? '', checkOut: params.get('checkOut') ?? '', adults: adultsRaw, children: Number(params.get('children') ?? 0) })
   const filters = listingFiltersSchema.safeParse({ minPrice: params.has('minPrice') ? Number(params.get('minPrice')) : undefined, maxPrice: params.has('maxPrice') ? Number(params.get('maxPrice')) : undefined, starRating: params.has('starRating') ? Number(params.get('starRating')) : undefined, sort: params.get('sort') ?? 'name' })
   const page = z.coerce.number().int().nonnegative().safeParse(params.get('page') ?? 0)
   if (!stay.success || !filters.success || !page.success) return null
