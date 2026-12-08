@@ -17,7 +17,22 @@ export function ClientSiteFooter() {
     ] },
   ]
   const locale = <div className="cf-footer-locale ref-footer-prefs"><span className="ref-pref-label"><ClientFigmaIcon name="globe" />Tiếng Việt (VN)</span><span className="ref-pref-label">₫ VND</span></div>
-  if (isHotelDetail) return <footer className="hotel-detail-site-footer"><div><span>© {new Date().getFullYear()} StayHub</span><Link to="/explore">Tìm chỗ nghỉ</Link><Link to="/my-bookings">Đặt phòng của tôi</Link><Link to="/services">Dịch vụ</Link></div>{locale}</footer>
+  if (isHotelDetail) return (
+    <footer className="hotel-detail-site-footer">
+      <div className="ref-wrap hotel-detail-footer-inner">
+        <div className="ref-footer-legal">
+          <span>© {new Date().getFullYear()} StayHub</span>
+          <span className="ref-dot-sep" aria-hidden="true">·</span>
+          <Link to="/explore">Tìm chỗ nghỉ</Link>
+          <span className="ref-dot-sep" aria-hidden="true">·</span>
+          <Link to="/my-bookings">Đặt phòng của tôi</Link>
+          <span className="ref-dot-sep" aria-hidden="true">·</span>
+          <Link to="/services">Dịch vụ</Link>
+        </div>
+        {locale}
+      </div>
+    </footer>
+  )
   return <footer className="ref-ui ref-site-footer"><div className="ref-wrap">
     <div className="ref-footer-cols">{groups.map(group => <section key={group.title}><h2 className="ref-footer-heading">{group.title}</h2><ul className="ref-footer-list">{group.links.map(link => <li key={link.label}><Link to={link.to}>{link.label}</Link></li>)}</ul></section>)}</div>
     <div className="ref-footer-bottom"><div className="ref-footer-legal"><span>© {new Date().getFullYear()} StayHub</span></div>{locale}</div>

@@ -4,7 +4,6 @@ import { useCurrentUser } from '@/features/auth'
 import { usePublicHotelDetailQuery } from '@/features/hotels'
 import { ClientBookingCheckout, parseCheckoutSelection } from '@/features/bookings'
 import { useCover, usePublicGallery } from '@/features/discovery'
-import '@/shared/styles/hotel-stay-detail.css'
 import '@/shared/styles/client-checkout.css'
 import '@/shared/styles/checkout-reference.css'
 

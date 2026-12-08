@@ -9,6 +9,7 @@ import { ClientListingCard, ClientListingSkeleton } from './ClientListingCard'
 import { ClientListingSearchBar } from './ClientListingSearchBar'
 import { ClientReferenceIcon } from './ClientReferenceIcon'
 import { ClientFilterDrawer } from './ClientFilterDrawer'
+import { WelcomeCoverCarousel } from './WelcomeCoverCarousel'
 
 const CITY_ORDER = ['Hà Nội', 'TP. Hồ Chí Minh', 'Thành phố Hồ Chí Minh', 'Đà Nẵng', 'Hội An', 'Huế', 'Đà Lạt', 'Phú Quốc', 'Cần Thơ', 'Hải Phòng', 'Nha Trang', 'Sa Pa']
 
@@ -60,7 +61,7 @@ export function ClientListings({ showPromotion = true, home = false }: { showPro
           <p>Chọn điểm đến, xem phòng còn trống và đặt kỳ nghỉ tiếp theo cùng StayHub.</p>
           <Link to="/experiences" viewTransition className="stayhub-inline-link">Khám phá điểm đến <span aria-hidden="true">→</span></Link>
         </div>
-        <div className="stayhub-welcome-media"><img src="/assets/resort-warm.jpg" alt="" width={1200} height={800} decoding="async" fetchPriority="high" /></div>
+        <WelcomeCoverCarousel hotels={hotels} />
       </div>
     </section>}
     <ClientListingSearchBar form={flow.form} cities={flow.cities.data ?? []} onSubmit={flow.submit} />

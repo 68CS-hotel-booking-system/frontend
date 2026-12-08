@@ -5,6 +5,7 @@ import { HotelAmenitiesManager, RoomTypeAmenitiesSummary } from '@/features/hote
 import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { blockInvalidIntegerPaste, blockNonIntegerKeyDown, parseIntegerInputNumber } from '@/shared/lib/numeric-input'
 import { buildRoomTypeEditPayload, type ManagementRoomType } from '../api/room-type-api'
 import { useManagementRoomMutations } from '../hooks/use-management-room-mutations'
 
@@ -253,8 +254,13 @@ function EditRoomTypeEditor({
                           <InputNumber
                             id="edit-room-type-adults"
                             size="large"
+                            inputMode="numeric"
+                            precision={0}
                             min={1}
                             max={32767}
+                            parser={parseIntegerInputNumber}
+                            onKeyDown={blockNonIntegerKeyDown}
+                            onPaste={blockInvalidIntegerPaste}
                             className="w-full"
                             value={field.value}
                             onChange={(val) => field.onChange(val ?? 1)}
@@ -278,8 +284,13 @@ function EditRoomTypeEditor({
                           <InputNumber
                             id="edit-room-type-children"
                             size="large"
+                            inputMode="numeric"
+                            precision={0}
                             min={0}
                             max={32767}
+                            parser={parseIntegerInputNumber}
+                            onKeyDown={blockNonIntegerKeyDown}
+                            onPaste={blockInvalidIntegerPaste}
                             className="w-full"
                             value={field.value}
                             onChange={(val) => field.onChange(val ?? 0)}
@@ -321,7 +332,9 @@ function EditRoomTypeEditor({
                             min={0}
                             precision={0}
                             formatter={(val) => `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                            parser={(val) => (val ? Number(val.replace(/\$\s?|(,*)/g, '')) : (null as unknown as number))}
+                            parser={parseIntegerInputNumber}
+                            onKeyDown={blockNonIntegerKeyDown}
+                            onPaste={(e) => blockInvalidIntegerPaste(e, { allowCommas: true })}
                             suffix="VND/đêm"
                             placeholder={
                               roomType?.basePrice !== undefined

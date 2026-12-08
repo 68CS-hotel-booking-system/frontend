@@ -20,6 +20,15 @@ export function checkoutDetailHref(selection: CheckoutSelection) {
 export function quoteFingerprint(quote: CheckoutQuote) {
   return JSON.stringify([quote.hotelId, quote.checkIn, quote.checkOut, quote.currency, quote.roomSubtotalAmount, quote.surchargeAmount, quote.discountAmount, quote.totalAmount, quote.items.map(item => [item.roomTypeId, item.quantity, item.adults, item.children, item.subtotalAmount, item.nightlyPrices])])
 }
+export function hasInitialPriceChanged(
+  quote: Pick<CheckoutQuote, 'roomSubtotalAmount' | 'surchargeAmount' | 'totalAmount' | 'currency'> | undefined,
+  initialPrice: { totalAmount: number; currency: string } | undefined,
+  hasVoucher: boolean,
+): boolean {
+  if (!quote || !initialPrice) return false
+  const comparableTotal = hasVoucher ? quote.roomSubtotalAmount + quote.surchargeAmount : quote.totalAmount
+  return initialPrice.totalAmount !== comparableTotal || initialPrice.currency !== quote.currency
+}
 export function checkoutContacts(user: { fullName: string; email: string; phone: string | null }, changeGuest: boolean, values: BookerForm) {
   const booker = bookerFormSchema.parse({ fullName: user.fullName, email: user.email, phone: user.phone ?? '' })
   return { booker, guest: changeGuest ? bookerFormSchema.parse(values) : undefined }

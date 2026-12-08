@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Button, Form, Input, Modal, Select } from 'antd'
 import { useId } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import { blockNonPhoneKeyDown, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import { type CreateUserFormValues, createUserSchema } from '../model/create-user-form-schema'
 
 interface CreateUserModalProps {
@@ -99,6 +100,11 @@ function CreateUserForm({
           render={({ field }) => (
             <Input
               {...field}
+              type="tel"
+              inputMode="tel"
+              maxLength={20}
+              onKeyDown={blockNonPhoneKeyDown}
+              onChange={(event) => field.onChange(sanitizePhoneInput(event.target.value))}
               placeholder="0912345678"
               id={id + '-phone'}
               autoComplete="tel"

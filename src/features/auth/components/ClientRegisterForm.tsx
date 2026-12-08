@@ -15,6 +15,7 @@ import {
 } from '@ant-design/icons'
 import { errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import { blockNonPhoneKeyDown, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import { registerRequestSchema, type RegisterRequest } from '../api/auth-contracts'
 import { useAuthAction } from '../hooks/use-auth-action'
 
@@ -230,6 +231,9 @@ export function ClientRegisterForm({
                 type="tel"
                 autoComplete="tel"
                 inputMode="tel"
+                maxLength={20}
+                onKeyDown={blockNonPhoneKeyDown}
+                onChange={(event) => field.onChange(sanitizePhoneInput(event.target.value))}
                 placeholder="0912 345 678"
                 disabled={busy}
                 aria-invalid={Boolean(errors.phone)}

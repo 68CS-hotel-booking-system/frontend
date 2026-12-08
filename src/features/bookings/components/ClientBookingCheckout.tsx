@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Alert } from 'antd'
+import { Clock3 } from 'lucide-react'
 import { Link, Navigate, useLocation } from 'react-router'
 import { ApiError, errorMessage } from '@/shared/api/api-error'
+import { blockNonPhoneKeyDown, sanitizeInputEvent, sanitizePhoneInput } from '@/shared/lib/numeric-input'
 import {
   cancellationPolicyLabel,
   computePolicyDeadlines,
@@ -99,7 +101,7 @@ export function ClientBookingCheckout({ selection, user, hotelName, roomName, co
         {!profileComplete && <Alert type="warning" showIcon title="Cần hoàn thiện thông tin tài khoản" description={<span>Kiểm tra họ tên, email và số điện thoại liên hệ (tối đa 20 ký tự) trước khi đặt phòng. <Link to={`/account?returnTo=${encodeURIComponent(location.pathname + location.search)}`}>Cập nhật hồ sơ</Link></span>} />}
         {!user.emailVerified && <Alert type="warning" showIcon title="Vui lòng xác minh email tài khoản trước khi đặt phòng." />}
         <fieldset disabled={busy} aria-label="Thông tin người nhận phòng">
-          <div className="checkout-contact-fields">{(['fullName', 'email', 'phone'] as const).map(name => <label key={name} htmlFor={`checkout-${name}`}><span>{{ fullName: 'Họ và tên người nhận', phone: 'Số điện thoại liên hệ', email: 'Địa chỉ email' }[name]}</span><input {...form.register(name)} id={`checkout-${name}`} type={name === 'phone' ? 'tel' : name === 'email' ? 'email' : 'text'} readOnly={!changeGuest} autoComplete={name === 'fullName' ? 'name' : name === 'phone' ? 'tel' : 'email'} maxLength={name === 'fullName' ? 100 : name === 'phone' ? 20 : 255} aria-invalid={Boolean(form.formState.errors[name])} aria-describedby={form.formState.errors[name] ? `checkout-${name}-error` : undefined} />{form.formState.errors[name] && <span className="checkout-field-error" role="alert" id={`checkout-${name}-error`}>{form.formState.errors[name]?.message}</span>}</label>)}</div>
+          <div className="checkout-contact-fields">{(['fullName', 'email', 'phone'] as const).map(name => <label key={name} htmlFor={`checkout-${name}`}><span>{{ fullName: 'Họ và tên người nhận', phone: 'Số điện thoại liên hệ', email: 'Địa chỉ email' }[name]}</span><input {...form.register(name)} id={`checkout-${name}`} type={name === 'phone' ? 'tel' : name === 'email' ? 'email' : 'text'} inputMode={name === 'phone' ? 'tel' : undefined} onKeyDown={name === 'phone' ? blockNonPhoneKeyDown : undefined} onInput={name === 'phone' ? event => sanitizeInputEvent(event, sanitizePhoneInput) : undefined} readOnly={!changeGuest} autoComplete={name === 'fullName' ? 'name' : name === 'phone' ? 'tel' : 'email'} maxLength={name === 'fullName' ? 100 : name === 'phone' ? 20 : 255} aria-invalid={Boolean(form.formState.errors[name])} aria-describedby={form.formState.errors[name] ? `checkout-${name}-error` : undefined} />{form.formState.errors[name] && <span className="checkout-field-error" role="alert" id={`checkout-${name}-error`}>{form.formState.errors[name]?.message}</span>}</label>)}</div>
           <label className="checkout-checkbox"><input type="checkbox" checked={changeGuest} onChange={event => { setChangeGuest(event.target.checked); if (!event.target.checked) form.reset(profile, { keepDirtyValues: false, keepDirty: false, keepErrors: false }) }} /><span>Người nhận phòng khác với người đặt</span></label>
           <p className="checkout-muted">{changeGuest ? 'Thông tin này chỉ áp dụng cho đơn đặt phòng, không thay đổi hồ sơ tài khoản.' : 'Tích ô phía trên nếu người nhận phòng có thông tin khác.'}</p>
         </fieldset>
@@ -119,7 +121,15 @@ export function ClientBookingCheckout({ selection, user, hotelName, roomName, co
           <div><dt>Hoàn tiền</dt><dd>Hoàn về tài khoản/thẻ VNPay đã thanh toán ban đầu</dd></div>
         </dl>
         {policyDeadlines.config.cancellationPolicy !== 'NON_REFUNDABLE' && policyDeadlines.isPastFreeWindow && (
-          <Alert type="warning" showIcon title="Đặt sát giờ nhận phòng" description="Đơn này đã qua mốc hủy miễn phí 100%; nếu hủy sau khi thanh toán sẽ áp dụng mức hoàn theo mốc còn lại (hoặc 0%)." />
+          <div className="checkout-policy-notice" role="note" aria-label="Lưu ý đặt sát giờ nhận phòng">
+            <span className="checkout-policy-notice-icon" aria-hidden="true">
+              <Clock3 size={18} strokeWidth={2} />
+            </span>
+            <div className="checkout-policy-notice-body">
+              <strong>Đặt sát giờ nhận phòng</strong>
+              <p>Đơn này đã qua mốc hủy miễn phí 100%; nếu hủy sau khi thanh toán sẽ áp dụng mức hoàn theo mốc còn lại (hoặc 0%).</p>
+            </div>
+          </div>
         )}
       </section>
     </form>
@@ -128,7 +138,17 @@ export function ClientBookingCheckout({ selection, user, hotelName, roomName, co
         {coverUrl && coverUrl !== failedCover && <img src={coverUrl} alt="" width="72" height="72" onError={() => setFailedCover(coverUrl)} />}
         <div><span>Khách sạn</span><h2>{hotelName}</h2><p>{roomName}</p></div>
       </div>
-      <CheckoutVoucher appliedCode={flow.voucherCode} disabled={busy || flow.uncertain || flow.quote.isFetching} onApply={flow.changeVoucher} onRemove={() => flow.changeVoucher(undefined)} />
+      <CheckoutVoucher
+        vouchers={flow.vouchers?.data}
+        vouchersLoading={flow.vouchers?.isPending}
+        roomSubtotalAmount={flow.current?.roomSubtotalAmount}
+        currency={flow.current?.currency}
+        appliedCode={flow.voucherCode}
+        appliedDiscountAmount={flow.current?.discountAmount}
+        disabled={busy || flow.uncertain || flow.quote.isFetching}
+        onApply={flow.changeVoucher}
+        onRemove={() => flow.changeVoucher(undefined)}
+      />
       <section className="checkout-quote" aria-live="polite">
         {flow.availability.isFetching && <p role="status">Đang kiểm tra phòng trống…</p>}
         {flow.availability.isError && <Alert type="error" title="Không kiểm tra được phòng trống" description={errorMessage(flow.availability.error)} action={<button type="button" onClick={() => void flow.availability.refetch()}>Thử lại</button>} />}

@@ -13,6 +13,17 @@ import {
   UndoOutlined,
 } from '@ant-design/icons'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
+import {
+  blockInvalidDecimalPaste,
+  blockInvalidIntegerPaste,
+  blockNonDecimalKeyDown,
+  blockNonIntegerKeyDown,
+  blockNonPhoneKeyDown,
+  blockNonTimeKeyDown,
+  parseIntegerInputNumber,
+  sanitizePhoneInput,
+  sanitizeTimeInput,
+} from '@/shared/lib/numeric-input'
 import { errorMessage } from '@/shared/api/api-error'
 import { SectionCard } from '@/shared/ui/SectionCard'
 import { buildHotelPatch } from '../model/hotel-update'
@@ -165,7 +176,11 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                             {...field}
                             id={`${formId}-contactPhone`}
                             size="large"
+                            type="tel"
+                            inputMode="tel"
                             maxLength={16}
+                            onKeyDown={blockNonPhoneKeyDown}
+                            onChange={(event) => field.onChange(sanitizePhoneInput(event.target.value))}
                             aria-label="Số điện thoại liên hệ"
                             prefix={<PhoneOutlined className="text-[#5c726d]" />}
                             placeholder="Ví dụ: 0901 234 567"
@@ -217,8 +232,13 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                           <InputNumber
                             id={`${formId}-starRating`}
                             size="large"
+                            inputMode="numeric"
+                            precision={0}
                             min={1}
                             max={5}
+                            parser={parseIntegerInputNumber}
+                            onKeyDown={blockNonIntegerKeyDown}
+                            onPaste={blockInvalidIntegerPaste}
                             value={field.value}
                             onChange={(val) => field.onChange(val)}
                             style={{ width: 84 }}
@@ -358,6 +378,9 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                               {...field}
                               id={`${formId}-latitude`}
                               size="large"
+                              inputMode="decimal"
+                              onKeyDown={(e) => blockNonDecimalKeyDown(e, { allowNegative: true })}
+                              onPaste={(e) => blockInvalidDecimalPaste(e, { allowNegative: true })}
                               value={field.value ?? undefined}
                               step={0.0001}
                               style={{ width: '100%' }}
@@ -384,6 +407,9 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                               {...field}
                               id={`${formId}-longitude`}
                               size="large"
+                              inputMode="decimal"
+                              onKeyDown={(e) => blockNonDecimalKeyDown(e, { allowNegative: true })}
+                              onPaste={(e) => blockInvalidDecimalPaste(e, { allowNegative: true })}
                               value={field.value ?? undefined}
                               step={0.0001}
                               style={{ width: '100%' }}
@@ -427,6 +453,10 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                         {...field}
                         id={`${formId}-checkInTime`}
                         size="large"
+                        inputMode="numeric"
+                        maxLength={5}
+                        onKeyDown={blockNonTimeKeyDown}
+                        onChange={(event) => field.onChange(sanitizeTimeInput(event.target.value))}
                         prefix={<ClockCircleOutlined className="text-[#5c726d]" />}
                         placeholder="14:00"
                         className="!rounded-lg font-mono text-sm tabular-nums"
@@ -472,6 +502,10 @@ export function HotelGeneralEditForm({ hotel, cities }: HotelGeneralEditFormProp
                         {...field}
                         id={`${formId}-checkOutTime`}
                         size="large"
+                        inputMode="numeric"
+                        maxLength={5}
+                        onKeyDown={blockNonTimeKeyDown}
+                        onChange={(event) => field.onChange(sanitizeTimeInput(event.target.value))}
                         prefix={<ClockCircleOutlined className="text-[#5c726d]" />}
                         placeholder="12:00"
                         className="!rounded-lg font-mono text-sm tabular-nums"
