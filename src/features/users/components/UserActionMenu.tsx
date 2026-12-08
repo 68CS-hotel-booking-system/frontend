@@ -21,6 +21,7 @@ export function UserActionMenu({
   onViewDetail,
 }: UserActionMenuProps) {
   const isLocked = user.status === 'LOCKED' || user.status === 'INACTIVE'
+  const isSelf = user.id === currentUserId
 
   const items: MenuProps['items'] = [
     {
@@ -37,9 +38,10 @@ export function UserActionMenu({
     },
     {
       key: 'change-role',
+      disabled: isSelf,
       label: (
-        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
-          <span className="material-symbols-outlined" style={{ fontSize: '16px', color: '#5F6B76' }}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', opacity: isSelf ? 0.45 : 1 }}>
+          <span className="material-symbols-outlined" aria-hidden="true" style={{ fontSize: '16px', color: '#5F6B76' }}>
             manage_accounts
           </span>
           Đổi vai trò
@@ -65,7 +67,7 @@ export function UserActionMenu({
     },
     {
       key: 'toggle-lock',
-      disabled: user.id === currentUserId,
+      disabled: isSelf,
       danger: !isLocked,
       label: (
         <span
@@ -75,10 +77,12 @@ export function UserActionMenu({
             gap: '8px',
             fontSize: '12px',
             color: isLocked ? '#1F7A4D' : undefined,
+            opacity: isSelf ? 0.45 : 1,
           }}
         >
           <span
             className="material-symbols-outlined"
+            aria-hidden="true"
             style={{ fontSize: '16px', color: isLocked ? '#1F7A4D' : undefined }}
           >
             {isLocked ? 'lock_open' : 'lock'}
