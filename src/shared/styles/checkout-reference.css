@@ -169,9 +169,9 @@
   gap: 14px;
   margin-top: 20px;
   padding: 16px 18px;
-  border: 1px solid #f0dec0;
+  border: 1px solid var(--sh-warning-border);
   border-radius: var(--ref-radius-md);
-  background: #fffcf7;
+  background: var(--sh-warning-bg);
   color: var(--ref-fg);
 }
 .checkout-reference .checkout-policy-notice-icon {
@@ -198,7 +198,7 @@
   margin: 4px 0 0;
   font-size: 13.5px;
   line-height: 1.5;
-  color: #5c4928;
+  color: var(--sh-warning-body);
 }
 
 /* Scope consumer Airbnb light overrides for any remaining AntD alerts on checkout */
@@ -208,25 +208,25 @@
   font-family: var(--ref-font-body);
 }
 .checkout-reference .ant-alert-warning {
-  background: #fffcf7;
-  border: 1px solid #f0dec0;
+  background: var(--sh-warning-bg);
+  border: 1px solid var(--sh-warning-border);
   color: var(--ref-fg);
 }
 .checkout-reference .ant-alert-warning .ant-alert-icon,
 .checkout-reference .ant-alert-warning .ant-alert-title {
-  color: #7a4d00;
+  color: var(--sh-warning-text);
 }
 .checkout-reference .ant-alert-warning .ant-alert-description {
-  color: #5c4928;
+  color: var(--sh-warning-body);
 }
 .checkout-reference .ant-alert-error {
-  background: #fff6f5;
-  border: 1px solid #f5c6bf;
+  background: var(--sh-danger-bg);
+  border: 1px solid var(--sh-danger-border);
   color: var(--ref-fg);
 }
 .checkout-reference .ant-alert-error .ant-alert-icon,
 .checkout-reference .ant-alert-error .ant-alert-title {
-  color: var(--ref-danger);
+  color: var(--sh-danger-text);
 }
 
 .checkout-reference .checkout-stay-summary {

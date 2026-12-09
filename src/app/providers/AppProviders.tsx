@@ -4,7 +4,7 @@ import { App as AntApp, ConfigProvider } from 'antd'
 import viVN from 'antd/locale/vi_VN'
 import { DataModeProvider } from '@/shared/lib/data-mode'
 import { queryClient } from '@/shared/lib/query-client'
-import { PARTNER_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
+import { PARTNER_THEME_COLORS, SEMANTIC_ANTD_TOKENS } from '@/shared/theme/colors'
 import { AppErrorBoundary } from '@/shared/ui/AppErrorBoundary'
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -14,10 +14,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       theme={{
         token: {
           colorPrimary: PARTNER_THEME_COLORS.primary,
-          colorInfo: SEMANTIC_COLORS.info,
-          colorSuccess: SEMANTIC_COLORS.success,
-          colorWarning: SEMANTIC_COLORS.warning,
-          colorError: SEMANTIC_COLORS.danger,
+          ...SEMANTIC_ANTD_TOKENS,
           colorText: PARTNER_THEME_COLORS.ink,
           colorTextSecondary: PARTNER_THEME_COLORS.inkSecondary,
           colorBgLayout: PARTNER_THEME_COLORS.canvas,

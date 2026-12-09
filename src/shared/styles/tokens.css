@@ -36,22 +36,23 @@
   --sh-on-accent: #ffffff;
   --sh-success: #0f7a5f;
   --sh-success-text: #08473e;
-  --sh-success-bg: #eaf6f1;
-  --sh-success-border: #bfe0d3;
+  --sh-success-bg: #f4fbf7;
+  --sh-success-border: #c5e4d6;
 
   --sh-warning: #9a5b00;
-  --sh-warning-text: #7a4300;
-  --sh-warning-bg: #fff4e5;
-  --sh-warning-border: #ebd0a2;
+  --sh-warning-text: #7a4d00;
+  --sh-warning-body: #5c4928;
+  --sh-warning-bg: #fffcf5;
+  --sh-warning-border: #f0dec0;
 
   --sh-danger: #b42318;
   --sh-danger-hover: #911b12;
   --sh-danger-text: #911b12;
-  --sh-danger-bg: #fef3f2;
-  --sh-danger-border: #f5c2be;
+  --sh-danger-bg: #fff6f5;
+  --sh-danger-border: #f5c6bf;
 
   --sh-info: #1d4f82;
   --sh-info-text: #163d66;
-  --sh-info-bg: #edf4fb;
-  --sh-info-border: #c5d9ef;
+  --sh-info-bg: #f5f9fe;
+  --sh-info-border: #cddff2;
 }
