@@ -5,10 +5,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSessionIdentity } from '@/shared/hooks/use-session-identity'
 import { errorMessage } from '@/shared/api/api-error'
 import { cancellationPolicyLabel, formatVnDateTime } from '@/shared/lib/cancellation-policy'
-import { CLIENT_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
+import { CLIENT_THEME_COLORS, SEMANTIC_ANTD_TOKENS } from '@/shared/theme/colors'
 import { PageLoading } from '@/shared/ui/PageLoading'
 import { cancelCustomerBooking, getCancellationQuote } from '../api/booking-api'
 import { bookingKeys, useBookingAction } from '../hooks/use-bookings'
+import { buildCancellationDialogCopy } from '../model/cancellation-copy'
 import { checkoutMoney } from '../model/client-checkout'
 import '@/shared/styles/booking-cancellation.css'
 
@@ -26,6 +27,7 @@ export function CancellationDialog({ bookingId, hotelId, onClose, onCancelled }:
   const quote = useQuery({ queryKey: ['cancellation-quote', identity, bookingId], queryFn: ({ signal }) => getCancellationQuote(bookingId, signal), retry: false, staleTime: 0 })
   const cancel = useBookingAction((body: { expectedVersion: number; expectedRefundAmount: number }) => cancelCustomerBooking(bookingId, undefined, body))
   const data = quote.data
+  const copy = data ? buildCancellationDialogCopy(data) : null
   const needsReload = quote.isError || cancel.isError || (data && !data.canCancel)
 
   useEffect(() => {
@@ -53,9 +55,10 @@ export function CancellationDialog({ bookingId, hotelId, onClose, onCancelled }:
   return <ConfigProvider theme={{
     token: {
       colorPrimary: CLIENT_THEME_COLORS.primary,
-      colorError: SEMANTIC_COLORS.danger,
-      colorWarning: SEMANTIC_COLORS.warning,
-      colorSuccess: SEMANTIC_COLORS.success,
+      ...SEMANTIC_ANTD_TOKENS,
+      colorText: CLIENT_THEME_COLORS.ink,
+      colorTextSecondary: CLIENT_THEME_COLORS.meta,
+      colorBorder: CLIENT_THEME_COLORS.border,
       fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
     },
     components: { Button: { borderRadius: 8 } },
@@ -63,14 +66,17 @@ export function CancellationDialog({ bookingId, hotelId, onClose, onCancelled }:
     <Modal open centered width={560} className="booking-cancellation-dialog" title="Xác nhận hủy đặt phòng"
       onCancel={() => { if (!cancel.isPending) onClose() }} closable={!cancel.isPending}
       mask={{ closable: false }}
-      footer={<Button danger type="primary" loading={cancel.isPending}
-        disabled={!data?.canCancel || quote.isFetching || quote.isError || cancel.isError}
-        onClick={() => void confirm()}>Xác nhận hủy</Button>}>
+      footer={<>
+        <Button disabled={cancel.isPending} onClick={onClose}>Quay lại</Button>
+        <Button danger type="primary" loading={cancel.isPending}
+          disabled={!data?.canCancel || quote.isFetching || quote.isError || cancel.isError}
+          onClick={() => void confirm()}>Xác nhận hủy</Button>
+      </>}>
       <div className="booking-cancellation-content" aria-busy={quote.isFetching || cancel.isPending}>
         {quote.isPending ? <PageLoading /> : quote.isError ? (
           <Alert type="error" showIcon title="Chưa kiểm tra được chính sách hủy" description={errorMessage(quote.error)} />
-        ) : data && <>
-          <p className="booking-cancellation-intro" role="status">{data.message}</p>
+        ) : data && copy && <>
+          {copy.intro && <p className="booking-cancellation-intro" role="status">{copy.intro}</p>}
           {data.cancellationPolicy && (
             <p className="booking-cancellation-policy">Chính sách áp dụng: <strong>{cancellationPolicyLabel(data.cancellationPolicy)}</strong></p>
           )}
@@ -81,17 +87,29 @@ export function CancellationDialog({ bookingId, hotelId, onClose, onCancelled }:
             </dd></div>
           </dl>
           <dl className="booking-cancellation-deadlines">
-            {data.freeCancellationUntil && <div><dt>Hủy miễn phí 100%</dt><dd>Trước {formatVnDateTime(data.freeCancellationUntil)}</dd></div>}
-            {data.partialRefundUntil && <div><dt>Hoàn tiền một phần</dt><dd>Trước {formatVnDateTime(data.partialRefundUntil)}</dd></div>}
+            {data.freeCancellationUntil && (
+              <div>
+                <dt>{copy.freeDeadlinePassed ? 'Mốc hủy miễn phí 100%' : 'Hủy miễn phí 100%'}</dt>
+                <dd className={copy.freeDeadlinePassed ? 'is-passed' : undefined}>
+                  <span>Trước {formatVnDateTime(data.freeCancellationUntil)}</span>
+                  {copy.freeDeadlinePassed && <span className="booking-cancellation-passed-tag">Đã qua</span>}
+                </dd>
+              </div>
+            )}
+            {data.partialRefundUntil && (
+              <div>
+                <dt>{copy.partialDeadlinePassed ? 'Mốc hoàn tiền một phần' : 'Hoàn tiền một phần'}</dt>
+                <dd className={copy.partialDeadlinePassed ? 'is-passed' : undefined}>
+                  <span>Trước {formatVnDateTime(data.partialRefundUntil)}</span>
+                  {copy.partialDeadlinePassed && <span className="booking-cancellation-passed-tag">Đã qua</span>}
+                </dd>
+              </div>
+            )}
             <div><dt>Hạn chót hủy</dt><dd>Trước {formatVnDateTime(data.cutoff)}</dd></div>
           </dl>
-          <p className="booking-cancellation-note">Các mốc thời gian tính theo giờ Việt Nam.</p>
-          {data.refundAmount > 0 && <p className="booking-cancellation-refund">
-            Tiền hoàn về tài khoản/thẻ VNPay đã thanh toán ban đầu. Yêu cầu hoàn tiền được tạo khi hủy; theo dõi tiến độ tại <strong>Hoàn tiền của tôi</strong>.
-          </p>}
-          {data.canCancel && (data.cancellationFeeAmount ?? 0) > 0 && data.refundAmount === 0 && (
-            <Alert type="warning" showIcon title="Hủy đơn không được hoàn tiền (0 ₫)"
-              description="Đơn đã qua mốc hoàn tiền hoặc thuộc gói Không hoàn tiền. Nếu xác nhận hủy, phòng sẽ được giải phóng và toàn bộ số tiền đã thanh toán sẽ không được hoàn lại." />
+          <p className="booking-cancellation-note">Các mốc hoàn hủy tính lùi từ giờ nhận phòng tiêu chuẩn (14:00, giờ Việt Nam).</p>
+          {copy.notice && (
+            <Alert type={copy.notice.type} showIcon title={copy.notice.title} description={copy.notice.description} />
           )}
         </>}
         {cancel.isError && <Alert type="error" showIcon title="Chưa hủy được đặt phòng" description={errorMessage(cancel.error)} />}

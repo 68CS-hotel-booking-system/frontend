@@ -19,7 +19,7 @@ import { errorMessage } from '@/shared/api/api-error'
 import { UserAvatar, useAuthAction, useCurrentUser } from '@/features/auth'
 import { MAIN_NAV_GROUPS } from '@/config/navigation.config'
 import { formatRoleLabel } from '@/shared/lib/format'
-import { PARTNER_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
+import { PARTNER_THEME_COLORS, SEMANTIC_ANTD_TOKENS } from '@/shared/theme/colors'
 
 const ADMIN_DASHBOARD_FONT_FAMILY =
   "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
@@ -211,19 +211,7 @@ export function AdminLayout() {
         token: {
           fontFamily: ADMIN_DASHBOARD_FONT_FAMILY,
           colorPrimary: PARTNER_THEME_COLORS.primary,
-          colorInfo: PARTNER_THEME_COLORS.primary,
-          colorSuccess: SEMANTIC_COLORS.success,
-          colorSuccessBg: SEMANTIC_COLORS.successBg,
-          colorSuccessBorder: SEMANTIC_COLORS.successBorder,
-          colorSuccessText: SEMANTIC_COLORS.successText,
-          colorWarning: SEMANTIC_COLORS.warning,
-          colorWarningBg: SEMANTIC_COLORS.warningBg,
-          colorWarningBorder: SEMANTIC_COLORS.warningBorder,
-          colorWarningText: SEMANTIC_COLORS.warningText,
-          colorError: SEMANTIC_COLORS.danger,
-          colorErrorBg: SEMANTIC_COLORS.dangerBg,
-          colorErrorBorder: SEMANTIC_COLORS.dangerBorder,
-          colorErrorText: SEMANTIC_COLORS.dangerText,
+          ...SEMANTIC_ANTD_TOKENS,
           colorText: PARTNER_THEME_COLORS.ink,
           colorTextSecondary: PARTNER_THEME_COLORS.muted,
           colorTextPlaceholder: PARTNER_THEME_COLORS.muted,
