@@ -209,7 +209,7 @@ function CustomerTripCard({ booking, now, CoverImage, onDetails, onCancel, onRev
   const checkInCutoffMs = computeCheckInInstantMs(booking.checkIn, checkInTime)
   const pastCheckInCutoff = booking.status === 'CONFIRMED' && checkInCutoffMs !== null && now >= checkInCutoffMs
   const displayStatus = cancelled ? 'CANCELLED' : booking.status
-  const hasRefundLink = booking.status === 'CANCELLED' || booking.status === 'EXPIRED'
+  const hasRefundLink = booking.status === 'CANCELLED'
   return <li className={cancelled ? 'tr-item is-cancelled' : 'tr-item'}>
     <article className="tr-card">
       <div className="tr-main">

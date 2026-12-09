@@ -51,6 +51,11 @@ export function RoomTypeDailyRatesPanel({ hotelId, hotelName, roomTypes = [], ho
   const [editingRate, setEditingRate] = useState<DailyRoomRate | null>(null)
   const [singleAmount, setSingleAmount] = useState<number | null>(null)
   const [singleError, setSingleError] = useState<string | null>(null)
+  const singleValidationError = singleError ?? (
+    singleAmount !== null && (!Number.isSafeInteger(singleAmount) || singleAmount <= 0)
+      ? 'Nhập giá phòng nguyên dương lớn hơn 0 (VND).'
+      : null
+  )
   const today = localRateDate()
   const { control, setValue, clearErrors, handleSubmit, formState: { errors } } = useForm<SetRoomRatesFormValues>({
     resolver: zodResolver(setRoomRatesFormSchema),
@@ -222,8 +227,8 @@ export function RoomTypeDailyRatesPanel({ hotelId, hotelName, roomTypes = [], ho
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <Form.Item className="!mb-0 sm:w-64" label="Giá riêng mỗi đêm (VND)" htmlFor="bulk-night-price" layout="vertical"
             validateStatus={errors.amount ? 'error' : undefined} help={errors.amount?.message}>
-            <Controller name="amount" control={control} render={({ field }) => <InputNumber controls={false} keyboard={false} changeOnWheel={false} inputMode="numeric" id="bulk-night-price" className="!w-full"
-              min={1} max={Number.MAX_SAFE_INTEGER} precision={0} parser={parseIntegerInputNumber} onKeyDown={blockNonIntegerKeyDown} onPaste={(e) => blockInvalidIntegerPaste(e, { allowCommas: true })} value={field.value || null} onChange={(value) => field.onChange(value ?? 0)}
+            <Controller name="amount" control={control} render={({ field }) => <InputNumber controls={false} keyboard={false} changeOnWheel={false} changeOnBlur={false} inputMode="numeric" id="bulk-night-price" className="!w-full"
+              max={Number.MAX_SAFE_INTEGER} precision={0} parser={parseIntegerInputNumber} onKeyDown={blockNonIntegerKeyDown} onPaste={(e) => blockInvalidIntegerPaste(e, { allowCommas: true })} value={field.value === 0 ? null : field.value} onChange={(value) => field.onChange(value ?? 0)}
               placeholder="Nhập số tiền" disabled={!canWrite} />} />
           </Form.Item>
           <Button type="primary" htmlType="submit" loading={mutation.isPending} disabled={!canWrite || startDate < today}
@@ -246,8 +251,8 @@ export function RoomTypeDailyRatesPanel({ hotelId, hotelName, roomTypes = [], ho
         <div><dt className="text-xs text-[#556b66]">Giá đang áp dụng</dt><dd className="m-0 mt-1 font-medium text-[#13221f] tabular-nums">{editingRate ? money(editingRate.effectivePrice) : '—'}{editingRate && <div className="mt-1"><PriceSourceTag source={editingRate.source} /></div>}</dd></div>
       </dl>
       <Form.Item label="Giá riêng mới (VND / phòng / đêm)" htmlFor="single-night-price" layout="vertical"
-        validateStatus={singleError ? 'error' : undefined} help={singleError}>
-        <InputNumber controls={false} keyboard={false} changeOnWheel={false} inputMode="numeric" id="single-night-price" className="!w-full" min={1} max={Number.MAX_SAFE_INTEGER} precision={0}
+        validateStatus={singleValidationError ? 'error' : undefined} help={singleValidationError}>
+        <InputNumber controls={false} keyboard={false} changeOnWheel={false} changeOnBlur={false} inputMode="numeric" id="single-night-price" className="!w-full" max={Number.MAX_SAFE_INTEGER} precision={0}
           parser={parseIntegerInputNumber} onKeyDown={blockNonIntegerKeyDown} onPaste={(e) => blockInvalidIntegerPaste(e, { allowCommas: true })}
           value={singleAmount} onChange={(value) => { setSingleAmount(value); setSingleError(null) }} disabled={mutation.isPending} placeholder="Nhập số tiền" />
       </Form.Item>

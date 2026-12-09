@@ -41,9 +41,10 @@ export function useClientListings() {
   const query = useQuery({ queryKey: ['discovery', 'search', parsed?.search], queryFn: ({ signal }) => searchHotels(parsed!.search, signal), enabled: Boolean(parsed), retry: false })
   function submit(value: ListingStay) {
     const search = updateListingStay(params, value).toString()
-    void navigate({ pathname: '/explore', search, hash: '#stays' }, {
-      viewTransition: pathname !== '/explore',
-    })
+    void navigate(
+      { pathname: '/explore', search, ...(pathname !== '/explore' ? { hash: '#stays' } : {}) },
+      { viewTransition: pathname !== '/explore' },
+    )
   }
   function selectCity(id: string) {
     const next = new URLSearchParams(params)

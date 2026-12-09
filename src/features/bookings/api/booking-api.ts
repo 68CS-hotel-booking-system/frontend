@@ -63,9 +63,29 @@ export type StayForm = z.infer<typeof stayFormSchema>
 export function localDate(offset = 0) {
   return offset === 0 ? vnTodayIso() : addIsoDays(vnTodayIso(), offset)
 }
+const allowedPhoneChars = /^[+0-9 ().-]+$/
+const internationalPhone = /^\+[1-9][0-9]{7,14}$/
+const localVnPhone = /^0[2-9][0-9]{8,9}$/
+
+function isValidBookingPhone(value: string) {
+  const trimmed = value.trim()
+  if (!allowedPhoneChars.test(trimmed)) return false
+  const compact = trimmed.replace(/[ ().-]/g, '')
+  return internationalPhone.test(compact) || localVnPhone.test(compact)
+}
+
 export const bookerFormSchema = z.object({
   fullName: z.string().trim().min(1, 'Nhập họ tên.').max(100),
-  email: z.email('Nhập email hợp lệ.').max(255), phone: z.string().trim().min(1, 'Nhập số điện thoại liên hệ.').max(20),
+  email: z.email('Nhập email hợp lệ.').max(255),
+  phone: z
+    .string()
+    .trim()
+    .min(1, 'Nhập số điện thoại liên hệ.')
+    .max(20, 'Số điện thoại không được vượt quá 20 ký tự.')
+    .refine(
+      isValidBookingPhone,
+      'Số điện thoại không hợp lệ. Vui lòng nhập số Việt Nam (10–11 chữ số) hoặc kèm mã quốc gia (ví dụ +84901234567).',
+    ),
 })
 export type BookerForm = z.infer<typeof bookerFormSchema>
 export interface QuoteInput {

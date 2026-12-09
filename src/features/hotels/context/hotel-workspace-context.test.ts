@@ -31,3 +31,10 @@ it('does not count stale resource data after a load failure', () => {
   expect(completion.sections.photos).toBe(false)
   expect(completion.percent).toBe(20)
 })
+
+it('requires hotel contact phone or email for basic info completion', () => {
+  const base = { name: 'Demo', address: '123 Street', cityId: 'city-1', description: 'Nice hotel' }
+  expect(calculateHotelCompletion(base).sections.info).toBe(false)
+  expect(calculateHotelCompletion({ ...base, contactPhone: '+84901234567' }).sections.info).toBe(true)
+  expect(calculateHotelCompletion({ ...base, contactEmail: 'contact@hotel.test' }).sections.info).toBe(true)
+})
