@@ -1122,3 +1122,12 @@
 .ref-od-media { display: block; width: 100%; height: auto; }
 .ref-od-media-cover { object-fit: cover; }
 .ref-host-media img { aspect-ratio: 4 / 5; }
+
+#stays { scroll-margin-top: 96px; }
+.ant-popover .ref-pop,
+.ant-popover .hotel-calendar,
+.ant-popover .client-guest-dropdown,
+.ant-modal-content {
+  background: #ffffff !important;
+  opacity: 1 !important;
+}

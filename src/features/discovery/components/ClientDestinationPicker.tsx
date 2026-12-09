@@ -41,7 +41,8 @@ export function ClientDestinationPicker({ value, cities, onChange }: {
     {value && <button type="button" className="ref-btn ref-btn-quiet" onClick={() => choose('')}>Xóa điểm đến</button>}
   </div>
   return <Popover content={content} open={open} onOpenChange={visible => { setOpen(visible); if (visible) { setQuery(''); setActive(0) } }} trigger="click" arrow={false}
-    placement="bottomLeft" afterOpenChange={visible => { if (visible) input.current?.focus({ preventScroll: true }) }}
+    placement="bottomLeft" autoAdjustOverflow={false} getPopupContainer={node => node.parentElement ?? document.body}
+    afterOpenChange={visible => { if (visible) input.current?.focus({ preventScroll: true }) }}
     styles={{ container: { padding: 0, boxShadow: 'none', background: 'transparent' } }}>
     <button ref={trigger} type="button" className="ref-seg-btn" aria-expanded={open} aria-haspopup="listbox">
       <span className="ref-seg-label">Điểm đến</span><span className={`ref-seg-value${selected ? ' ref-is-set' : ''}`}>{selected?.name || 'Tìm kiếm điểm đến'}</span>

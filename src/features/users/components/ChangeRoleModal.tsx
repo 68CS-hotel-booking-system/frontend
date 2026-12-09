@@ -133,7 +133,7 @@ export function ChangeRoleModal({
       open={open}
       onCancel={busy ? undefined : onClose}
       footer={null}
-      destroyOnClose
+      destroyOnHidden
     >
       <RoleSelectForm
         key={user.id + user.role}

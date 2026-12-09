@@ -291,17 +291,20 @@ export function HotelDetailPage() {
           <div className="rooms">{detail.roomTypes.map(room => {
           const state = valid && !inventory.isError ? inventory.data?.roomTypes.find(r => r.roomTypeId === room.id) : undefined
           const capacity = state?.maxOccupancy ?? room.maxOccupancy
+          const totalSelectedGuests = params.adults + params.children
+          const overCapacity = valid && ((capacity != null && totalSelectedGuests > capacity) || params.adults > room.maxAdults || params.children > room.maxChildren)
+          const unavailableRoom = overCapacity || (valid && !inventory.isFetching && !inventory.isError && (!state?.isAvailable || state.pricePerNight == null))
           const selectedRoom = roomId === room.id
           const stockClass = !valid || inventory.isFetching
             ? 'room-stock'
-            : inventory.isError || (state && !state.isAvailable)
+            : inventory.isError || overCapacity || (state && !state.isAvailable)
               ? 'room-stock is-unavailable'
               : state?.isAvailable && state.availableQuantity <= 2
                 ? 'room-stock is-low'
                 : state?.isAvailable
                   ? 'room-stock is-available'
                   : 'room-stock'
-          const stockText = !valid ? 'Chọn ngày để kiểm tra phòng trống' : inventory.isFetching ? 'Đang kiểm tra phòng trống…' : inventory.isError ? 'Chưa xác định tình trạng phòng' : state?.isAvailable ? `Còn ${state.availableQuantity} phòng phù hợp` : 'Không có phòng phù hợp với lựa chọn này'
+          const stockText = !valid ? 'Chọn ngày để kiểm tra phòng trống' : overCapacity ? `Vượt sức chứa tối đa (${capacity ?? room.maxAdults} khách)` : inventory.isFetching ? 'Đang kiểm tra phòng trống…' : inventory.isError ? 'Chưa xác định tình trạng phòng' : state?.isAvailable ? `Còn ${state.availableQuantity} phòng phù hợp` : 'Không có phòng phù hợp với lựa chọn này'
           return <article key={room.id} className={`hotel-room-card${selectedRoom ? ' is-selected' : ''}`}>
             <div className="hotel-room-content">
             <PublicRoomTypePhotos hotelId={hotelId} roomTypeId={room.id} name={room.name} />
@@ -314,17 +317,17 @@ export function HotelDetailPage() {
               <div className="room-buy-main">
                 {valid && inventory.isFetching ? <p>Đang tải giá…</p> : state?.pricePerNight != null ? (
                   <p className="room-price">{money(state.pricePerNight, state.currency)}<span>/ đêm</span></p>
-                ) : <p>{!valid ? 'Chọn ngày để xem giá' : 'Chưa có giá phù hợp'}</p>}
+                ) : <p>{!valid ? 'Chọn ngày để xem giá' : overCapacity ? `Tối đa ${capacity ?? room.maxAdults} khách` : 'Chưa có giá phù hợp'}</p>}
                 {valid && !inventory.isFetching && !inventory.isError && state?.totalEstimatedPrice != null && (
                   <small>{money(state.totalEstimatedPrice, state.currency)} / {nights} đêm · tạm tính</small>
                 )}
                 <p className={stockClass}>{stockText}</p>
               </div>
-              <button type="button" className="room-cta" aria-pressed={selectedRoom} onClick={event => {
+              <button type="button" className="room-cta" aria-pressed={selectedRoom} disabled={unavailableRoom && !selectedRoom} onClick={event => {
                 update({ roomTypeId: room.id })
                 if (window.matchMedia('(max-width: 1023px)').matches) openBooking(event.currentTarget)
                 else if (!valid) filters.current?.querySelector<HTMLButtonElement>('.hotel-stay-date-trigger')?.focus()
-              }}>{selectedRoom ? 'Đã chọn phòng' : 'Chọn phòng'}</button>
+              }}>{selectedRoom ? 'Đã chọn phòng' : unavailableRoom ? 'Không khả dụng' : 'Chọn phòng'}</button>
             </div>
           </article>
         })}</div>

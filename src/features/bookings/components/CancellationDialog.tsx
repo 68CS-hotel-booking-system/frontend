@@ -63,9 +63,12 @@ export function CancellationDialog({ bookingId, hotelId, onClose, onCancelled }:
     <Modal open centered width={560} className="booking-cancellation-dialog" title="Xác nhận hủy đặt phòng"
       onCancel={() => { if (!cancel.isPending) onClose() }} closable={!cancel.isPending}
       mask={{ closable: false }}
-      footer={<Button danger type="primary" loading={cancel.isPending}
-        disabled={!data?.canCancel || quote.isFetching || quote.isError || cancel.isError}
-        onClick={() => void confirm()}>Xác nhận hủy</Button>}>
+      footer={<div className="flex justify-end gap-2">
+        <Button disabled={cancel.isPending} onClick={onClose}>Quay lại</Button>
+        <Button danger type="primary" loading={cancel.isPending}
+          disabled={!data?.canCancel || quote.isFetching || quote.isError || cancel.isError}
+          onClick={() => void confirm()}>Xác nhận hủy</Button>
+      </div>}>
       <div className="booking-cancellation-content" aria-busy={quote.isFetching || cancel.isPending}>
         {quote.isPending ? <PageLoading /> : quote.isError ? (
           <Alert type="error" showIcon title="Chưa kiểm tra được chính sách hủy" description={errorMessage(quote.error)} />

@@ -594,10 +594,9 @@ export function ApiHotelContractsSection({
                     className="w-full"
                     size="large"
                     inputMode="decimal"
+                    changeOnBlur={false}
                     onKeyDown={(e) => blockNonDecimalKeyDown(e)}
                     onPaste={(e) => blockInvalidDecimalPaste(e)}
-                    min={0}
-                    max={100}
                     step={0.01}
                     suffix="%"
                     value={field.value}
