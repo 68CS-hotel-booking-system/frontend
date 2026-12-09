@@ -101,4 +101,29 @@ describe('CustomerBookingDetailContent', () => {
     expect(html).toContain('Theo dõi hoàn tiền')
     expect(html).not.toContain('Tiếp tục thanh toán')
   })
+
+  it('renders QR check-in voucher for CONFIRMED and CHECKED_IN bookings and hides it for PENDING_PAYMENT or CANCELLED', () => {
+    const confirmedHtml = renderContent({ ...baseBooking, status: 'CONFIRMED' })
+    expect(confirmedHtml).toContain('Phiếu nhận phòng tại quầy')
+    expect(confirmedHtml).toContain('Sao chép mã')
+    expect(confirmedHtml).toContain('cbd-voucher-qr')
+    expect(confirmedHtml).toContain('<svg')
+    expect(confirmedHtml).not.toContain('#0b5f53')
+    expect(confirmedHtml).not.toContain('ant-table')
+    expect(confirmedHtml).not.toContain('ant-alert-info')
+
+    const checkedInHtml = renderContent({ ...baseBooking, status: 'CHECKED_IN' })
+    expect(checkedInHtml).toContain('Phiếu nhận phòng tại quầy')
+    expect(checkedInHtml).toContain('cbd-voucher-qr')
+
+    const pendingHtml = renderContent({
+      ...baseBooking,
+      status: 'PENDING_PAYMENT',
+      expiresAt: '2099-01-01T12:00:00Z',
+    })
+    expect(pendingHtml).not.toContain('Phiếu nhận phòng tại quầy')
+
+    const cancelledHtml = renderContent({ ...baseBooking, status: 'CANCELLED' })
+    expect(cancelledHtml).not.toContain('Phiếu nhận phòng tại quầy')
+  })
 })

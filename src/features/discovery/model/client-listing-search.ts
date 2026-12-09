@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { earliestBookableCheckInDate, SAME_DAY_CUTOFF_MESSAGE, vnTodayIso } from '@/shared/lib/business-time'
 import type { HotelSearchParams } from '../api/search-api'
 
 export const listingFiltersSchema = z.object({
@@ -17,9 +18,14 @@ export const listingStaySchema = z.object({
 }).superRefine((v, ctx) => {
   if (v.adults + v.children > 50) ctx.addIssue({ code: 'custom', path: ['adults'], message: 'Mỗi phòng hỗ trợ tối đa 50 khách khi tìm kiếm.' })
   if (!v.checkIn && !v.checkOut) return
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
+  const today = vnTodayIso()
+  const earliestCheckIn = earliestBookableCheckInDate()
   const nights = (Date.parse(v.checkOut) - Date.parse(v.checkIn)) / 86400000
-  if (!v.checkIn || !v.checkOut || v.checkIn < today || !Number.isFinite(nights) || nights <= 0 || nights > 30) {
+  if (v.checkIn === today && v.checkIn < earliestCheckIn) {
+    ctx.addIssue({ code: 'custom', path: ['checkIn'], message: SAME_DAY_CUTOFF_MESSAGE })
+    return
+  }
+  if (!v.checkIn || !v.checkOut || v.checkIn < earliestCheckIn || !Number.isFinite(nights) || nights <= 0 || nights > 30) {
     ctx.addIssue({ code: 'custom', path: ['checkOut'], message: 'Chọn ngày từ hôm nay, trả phòng sau nhận phòng và tối đa 30 đêm.' })
   }
 })

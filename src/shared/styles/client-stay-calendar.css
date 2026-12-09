@@ -12,6 +12,7 @@
 .hotel-calendar-heading { padding-top: 1px; }
 .hotel-calendar-heading h2 { margin: 0 0 4px; font-size: 22px; font-weight: 700; line-height: 27.5px; letter-spacing: -.55px; }
 .hotel-calendar-heading p { margin: 0; color: #717171; font-size: 14px; line-height: 21px; }
+.hotel-calendar-cutoff-note { display: block; margin-top: 4px; color: #7a4300; font-size: 12px; font-weight: 500; line-height: 1.4; }
 .hotel-calendar-inputs { display: flex; flex-shrink: 0; padding: 1px; border: 1px solid #222; border-radius: 8px; box-shadow: 0 1px 2px #0000000d; }
 .hotel-calendar-input { display: flex; align-items: center; width: 138px; padding: 8px 14px; gap: 8px; }
 .hotel-calendar-input + .hotel-calendar-input { border-left: 1px solid #2222224d; }

@@ -1,0 +1,57 @@
+:root {
+  /* === StayHub Canonical Color System === */
+
+  /* Partner Portal & Admin Console (Operate mode — Partner Teal) */
+  --sh-partner-primary: #0b5f53;
+  --sh-partner-primary-hover: #08473e;
+  --sh-partner-primary-active: #063730;
+  --sh-partner-primary-soft: #e6f3f0;
+  --sh-partner-primary-tint: #f2f8f6;
+  --sh-partner-canvas: #f4f8f7;
+  --sh-partner-surface: #ffffff;
+  --sh-partner-surface-soft: #f7faf9;
+  --sh-partner-ink: #12211d;
+  --sh-partner-ink-secondary: #344a44;
+  --sh-partner-muted: #52625d;
+  --sh-partner-border: #dce7e3;
+  --sh-partner-border-strong: #bfd0ca;
+  --sh-partner-scrim: rgba(18, 33, 29, 0.58);
+
+  /* Customer Booking Portal (Persuade / Hospitality — StayHub Crimson) */
+  --sh-client-primary: #d90b38;
+  --sh-client-primary-hover: #b80930;
+  --sh-client-primary-active: #9e0829;
+  --sh-client-primary-soft: #fff0f3;
+  --sh-client-canvas: #ffffff;
+  --sh-client-surface: #ffffff;
+  --sh-client-surface-soft: #f7f7f7;
+  --sh-client-ink: #222222;
+  --sh-client-ink-secondary: #3f3f3f;
+  --sh-client-muted: #636363;
+  --sh-client-meta: #6a6a6a;
+  --sh-client-border: #dddddd;
+  --sh-client-border-soft: #ebebeb;
+
+  /* Shared Semantic Status Tokens (WCAG AA >= 4.5:1) */
+  --sh-on-accent: #ffffff;
+  --sh-success: #0f7a5f;
+  --sh-success-text: #08473e;
+  --sh-success-bg: #eaf6f1;
+  --sh-success-border: #bfe0d3;
+
+  --sh-warning: #9a5b00;
+  --sh-warning-text: #7a4300;
+  --sh-warning-bg: #fff4e5;
+  --sh-warning-border: #ebd0a2;
+
+  --sh-danger: #b42318;
+  --sh-danger-hover: #911b12;
+  --sh-danger-text: #911b12;
+  --sh-danger-bg: #fef3f2;
+  --sh-danger-border: #f5c2be;
+
+  --sh-info: #1d4f82;
+  --sh-info-text: #163d66;
+  --sh-info-bg: #edf4fb;
+  --sh-info-border: #c5d9ef;
+}

@@ -190,6 +190,88 @@
   color: #ffffff;
 }
 
+.customer-trip-drawer .cbd-voucher {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid var(--ref-border, #dddddd);
+  border-radius: var(--ref-radius-md, 16px);
+  background: #ffffff;
+}
+
+.customer-trip-drawer .cbd-voucher-qr {
+  flex: none;
+  padding: 8px;
+  border: 1px solid var(--ref-border-soft, #ebebeb);
+  border-radius: var(--ref-radius-sm, 8px);
+  background: #ffffff;
+}
+
+.customer-trip-drawer .cbd-voucher-body {
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.customer-trip-drawer .cbd-voucher-body h3 {
+  font-family: var(--ref-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ref-fg, #222222);
+}
+
+.customer-trip-drawer .cbd-voucher-desc,
+.customer-trip-drawer .cbd-voucher-hotel,
+.customer-trip-drawer .cbd-voucher-times {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ref-muted, #6a6a6a);
+}
+
+.customer-trip-drawer .cbd-voucher-hotel strong,
+.customer-trip-drawer .cbd-voucher-times strong {
+  color: var(--ref-fg, #222222);
+}
+
+.customer-trip-drawer .cbd-voucher-code-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 2px;
+}
+
+.customer-trip-drawer .cbd-voucher-code {
+  padding: 4px 10px;
+  border: 1px solid var(--ref-border, #dddddd);
+  border-radius: var(--ref-radius-sm, 8px);
+  background: var(--ref-surface-warm, #f7f7f7);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ref-fg, #222222);
+}
+
+.customer-trip-drawer .cbd-voucher-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ref-border, #dddddd);
+  border-radius: var(--ref-radius-sm, 8px);
+  background: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ref-fg, #222222);
+  cursor: pointer;
+}
+
+.customer-trip-drawer .cbd-voucher-copy:hover {
+  background: var(--ref-surface-warm, #f7f7f7);
+}
+
 .customer-trip-drawer .cbd-section {
   padding-top: 24px;
   border-top: 1px solid var(--ref-border-soft, #ebebeb);
@@ -490,6 +572,11 @@
 
   .customer-trip-drawer .cbd-kv-list dd {
     text-align: left;
+  }
+
+  .customer-trip-drawer .cbd-voucher {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

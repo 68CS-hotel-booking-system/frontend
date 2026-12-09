@@ -4,6 +4,7 @@ import { App as AntApp, ConfigProvider } from 'antd'
 import viVN from 'antd/locale/vi_VN'
 import { DataModeProvider } from '@/shared/lib/data-mode'
 import { queryClient } from '@/shared/lib/query-client'
+import { PARTNER_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
 import { AppErrorBoundary } from '@/shared/ui/AppErrorBoundary'
 
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -12,21 +13,20 @@ export function AppProviders({ children }: { children: ReactNode }) {
       locale={viVN}
       theme={{
         token: {
-          colorPrimary: '#006A6A',
-          colorInfo: '#4B607C',
-          colorSuccess: '#0D6B40',
-          colorWarning: '#8A5A00',
-          colorError: '#BA1A1A',
-          colorText: '#191C1C',
-          colorTextSecondary: '#3F4948',
-          colorBgLayout: '#F4FBFB',
-          colorBgContainer: '#FFFFFF',
-          colorBorder: '#BEC9C8',
+          colorPrimary: PARTNER_THEME_COLORS.primary,
+          colorInfo: SEMANTIC_COLORS.info,
+          colorSuccess: SEMANTIC_COLORS.success,
+          colorWarning: SEMANTIC_COLORS.warning,
+          colorError: SEMANTIC_COLORS.danger,
+          colorText: PARTNER_THEME_COLORS.ink,
+          colorTextSecondary: PARTNER_THEME_COLORS.inkSecondary,
+          colorBgLayout: PARTNER_THEME_COLORS.canvas,
+          colorBgContainer: PARTNER_THEME_COLORS.surface,
+          colorBorder: PARTNER_THEME_COLORS.border,
           borderRadius: 8,
           borderRadiusLG: 16,
           controlHeight: 40,
-          fontFamily:
-            "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
         },
         components: {
           Button: {
@@ -35,17 +35,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
           },
           Card: {
             borderRadiusLG: 16,
-            colorBorderSecondary: '#E2E9E9',
+            colorBorderSecondary: PARTNER_THEME_COLORS.border,
           },
           Tabs: {
-            inkBarColor: '#006A6A',
-            itemSelectedColor: '#006A6A',
-            itemHoverColor: '#005050',
+            inkBarColor: PARTNER_THEME_COLORS.primary,
+            itemSelectedColor: PARTNER_THEME_COLORS.primary,
+            itemHoverColor: PARTNER_THEME_COLORS.primaryHover,
           },
           Table: {
-            headerBg: '#EEF5F5',
-            headerColor: '#191C1C',
-            borderColor: '#BEC9C8',
+            headerBg: PARTNER_THEME_COLORS.surfaceSoft,
+            headerColor: PARTNER_THEME_COLORS.ink,
+            borderColor: PARTNER_THEME_COLORS.border,
           },
         },
       }}
