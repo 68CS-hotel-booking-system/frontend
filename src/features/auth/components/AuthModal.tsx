@@ -292,16 +292,18 @@ export function AuthModal({
           ref={cardRef}
           style={{ transformOrigin }}
         >
-          {/* Nút đóng góc phải */}
-          <button
-            ref={closeButtonRef}
-            type="button"
-            className="auth-modal-close-btn"
-            onClick={onClose}
-            aria-label="Đóng"
-          >
-            <CloseOutlined />
-          </button>
+          {/* Thanh đóng riêng phía trên để không bị vùng cuộn che khuất */}
+          <div className="auth-modal-top-bar">
+            <button
+              ref={closeButtonRef}
+              type="button"
+              className="auth-modal-close-btn"
+              onClick={onClose}
+              aria-label="Đóng"
+            >
+              <CloseOutlined />
+            </button>
+          </div>
 
           {/* Nội dung modal */}
           <div className="auth-modal-body" ref={bodyRef}>

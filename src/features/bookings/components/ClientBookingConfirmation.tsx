@@ -1,8 +1,9 @@
 import { useCallback, useContext, useState } from 'react'
-import { Alert, Button, Modal } from 'antd'
+import { Alert, Button, Modal, QRCode } from 'antd'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, UNSAFE_DataRouterContext, useBlocker } from 'react-router'
 import { errorMessage } from '@/shared/api/api-error'
+import { vnTodayIso } from '@/shared/lib/business-time'
 import { PendingVnpayPayment } from '@/features/payments'
 import { cancelCustomerBooking, getBooking } from '../api/booking-api'
 import { CancellationDialog } from './CancellationDialog'
@@ -63,8 +64,21 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
   const roomNames = booking.items.map(item => item.roomTypeName).join(', ')
   const stay = `${checkoutDate(booking.checkIn)} – ${checkoutDate(booking.checkOut)} · ${booking.nights} đêm`
   const guestCount = `${booking.adults} người lớn${booking.children > 0 ? ` · ${booking.children} trẻ em` : ''}`
+  const checkInHhmm = (booking.standardCheckInTime ?? '14:00').slice(0, 5)
+  const checkOutHhmm = (booking.standardCheckOutTime ?? '12:00').slice(0, 5)
+  const freeMs = booking.freeCancellationUntil ? Date.parse(booking.freeCancellationUntil) : null
+  const partialMs = booking.partialRefundUntil ? Date.parse(booking.partialRefundUntil) : null
+  const isSameDay = booking.checkIn === vnTodayIso(new Date(now))
+  const hasActiveFree = freeMs !== null && Number.isFinite(freeMs) && now < freeMs
+  const hasActivePartial = partialMs !== null && Number.isFinite(partialMs) && now < partialMs
+  const isExplicitNonRefundable =
+    booking.cancellationPolicy === 'NON_REFUNDABLE'
+    || (Boolean(booking.cancellationPolicy) && !hasActiveFree && !hasActivePartial)
+  const isSameDayNonRefundable = isSameDay && !hasActiveFree && !hasActivePartial
+  const showNonRefundableWarning = pending && activeHold && (isExplicitNonRefundable || isSameDayNonRefundable)
   const rows = [
     ['Lưu trú', stay],
+    ['Giờ nhận / trả phòng', `Nhận từ ${checkInHhmm} · Trả trước ${checkOutHhmm}`],
     ['Hạng phòng', roomNames],
     ['Số khách', guestCount],
     ['Người đặt', [booking.booker.fullName, booking.booker.phone].filter(Boolean).join(' · ')],
@@ -115,6 +129,15 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
         </section>
       </div>
       {pending ? <div className="pending-pay-side">
+        {showNonRefundableWarning && (
+          <Alert
+            type="warning"
+            showIcon
+            style={{ marginBottom: 16 }}
+            title={isSameDay ? 'Đơn đặt trong ngày — Không hoàn tiền (0%)' : 'Lưu ý: Đơn không hoàn tiền sau khi thanh toán'}
+            description={`Nếu hủy sau khi thanh toán hoặc không đến nhận phòng (No-show), bạn sẽ được hoàn 0 ₫. Vui lòng kiểm tra kỹ ngày lưu trú và giờ nhận phòng (từ ${checkInHhmm}), trả phòng (trước ${checkOutHhmm}) trước khi thanh toán.`}
+          />
+        )}
         <PendingVnpayPayment
           bookingId={booking.id}
           expiresAt={booking.expiresAt}
@@ -133,6 +156,15 @@ export function ClientBookingConfirmation({ hotelId, bookingId, customerId, cove
       </div> : <aside className="pending-pay-card" aria-label="Tóm tắt đơn">
         <dl className="pending-pay-cost"><div className="pending-pay-total"><dt>Tổng tiền đơn</dt>
           <dd>{checkoutMoney(booking.totalAmount, booking.currency)}</dd></div></dl>
+        {booking.status === 'CONFIRMED' && (
+          <div className="pending-pay-qr">
+            <strong>Phiếu nhận phòng tại quầy</strong>
+            <div className="pending-pay-qr-frame" aria-label="Mã QR nhận phòng">
+              <QRCode value={booking.bookingCode} size={120} type="svg" bordered={false} />
+            </div>
+            <p>Xuất trình mã QR hoặc mã đơn tại quầy lễ tân khi nhận phòng.</p>
+          </div>
+        )}
         <Link to="/my-bookings" className="pending-pay-primary">Xem đơn đặt phòng của tôi</Link>
       </aside>}
     </div>

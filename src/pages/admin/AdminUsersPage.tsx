@@ -57,7 +57,7 @@ export function AdminUsersPage() {
     isCreateModalOpen, setIsCreateModalOpen, handleCreateUser,
   } = useAdminUsers()
   return (
-    <div className="w-full max-w-6xl mx-auto flex flex-col gap-6">
+    <div className="w-full max-w-6xl mx-auto flex flex-col gap-6 min-w-0">
       <PageHeader
         kicker="QUẢN TRỊ HỆ THỐNG"
         title="Quản lý người dùng"
@@ -79,6 +79,8 @@ export function AdminUsersPage() {
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
+          minWidth: 0,
+          maxWidth: '100%',
         }}
       >
         {/* TAB ROW WITH SMOOTH UNDERLINE INDICATOR */}
@@ -415,7 +417,7 @@ export function AdminUsersPage() {
         </div>
 
         {/* TABLE */}
-        <div style={{ overflowX: 'auto' }}>
+        <div style={{ overflowX: 'auto', width: '100%', maxWidth: '100%' }}>
           <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
             <thead>
               <tr

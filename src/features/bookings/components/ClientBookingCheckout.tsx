@@ -120,14 +120,24 @@ export function ClientBookingCheckout({ selection, user, hotelName, roomName, co
           )}
           <div><dt>Hoàn tiền</dt><dd>Hoàn về tài khoản/thẻ VNPay đã thanh toán ban đầu</dd></div>
         </dl>
-        {policyDeadlines.config.cancellationPolicy !== 'NON_REFUNDABLE' && policyDeadlines.isPastFreeWindow && (
-          <div className="checkout-policy-notice" role="note" aria-label="Lưu ý đặt sát giờ nhận phòng">
+        {(policyDeadlines.isNonRefundableNow || policyDeadlines.isPastFreeWindow) && (
+          <div className="checkout-policy-notice" role="note" aria-label="Lưu ý điều kiện hoàn hủy">
             <span className="checkout-policy-notice-icon" aria-hidden="true">
               <Clock3 size={18} strokeWidth={2} />
             </span>
             <div className="checkout-policy-notice-body">
-              <strong>Đặt sát giờ nhận phòng</strong>
-              <p>Đơn này đã qua mốc hủy miễn phí 100%; nếu hủy sau khi thanh toán sẽ áp dụng mức hoàn theo mốc còn lại (hoặc 0%).</p>
+              <strong>
+                {policyDeadlines.isNonRefundableNow
+                  ? (policyDeadlines.isSameDayBooking
+                      ? 'Đặt sát giờ nhận phòng — Không hoàn tiền (0%)'
+                      : 'Không hoàn tiền sau khi thanh toán (0%)')
+                  : 'Đặt sát giờ nhận phòng'}
+              </strong>
+              <p>
+                {policyDeadlines.isNonRefundableNow
+                  ? 'Đơn đặt này không áp dụng hoàn tiền nếu bạn hủy sau khi thanh toán hoặc không đến nhận phòng (0 ₫).'
+                  : `Đơn đã qua mốc hủy miễn phí 100%; nếu hủy trước ${formatVnDateTime(policyDeadlines.partialUntilMs!)} sẽ được hoàn ${policyDeadlines.config.partialRefundPercent}%, sau mốc này hoàn 0%.`}
+              </p>
             </div>
           </div>
         )}
@@ -145,9 +155,10 @@ export function ClientBookingCheckout({ selection, user, hotelName, roomName, co
         currency={flow.current?.currency}
         appliedCode={flow.voucherCode}
         appliedDiscountAmount={flow.current?.discountAmount}
-        disabled={busy || flow.uncertain || flow.quote.isFetching}
+        errorText={flow.voucherError}
+        disabled={busy || flow.uncertain || flow.quote.isFetching || flow.applyingVoucher}
         onApply={flow.changeVoucher}
-        onRemove={() => flow.changeVoucher(undefined)}
+        onRemove={() => void flow.changeVoucher(undefined)}
       />
       <section className="checkout-quote" aria-live="polite">
         {flow.availability.isFetching && <p role="status">Đang kiểm tra phòng trống…</p>}

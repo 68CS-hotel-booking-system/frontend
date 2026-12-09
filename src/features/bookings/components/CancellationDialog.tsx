@@ -1,12 +1,14 @@
+import { useEffect } from 'react'
 import { App, Alert, Button, ConfigProvider, Modal } from 'antd'
 import { ExportOutlined } from '@ant-design/icons'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSessionIdentity } from '@/shared/hooks/use-session-identity'
 import { errorMessage } from '@/shared/api/api-error'
 import { cancellationPolicyLabel, formatVnDateTime } from '@/shared/lib/cancellation-policy'
+import { CLIENT_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
 import { PageLoading } from '@/shared/ui/PageLoading'
 import { cancelCustomerBooking, getCancellationQuote } from '../api/booking-api'
-import { useBookingAction } from '../hooks/use-bookings'
+import { bookingKeys, useBookingAction } from '../hooks/use-bookings'
 import { checkoutMoney } from '../model/client-checkout'
 import '@/shared/styles/booking-cancellation.css'
 
@@ -26,6 +28,12 @@ export function CancellationDialog({ bookingId, hotelId, onClose, onCancelled }:
   const data = quote.data
   const needsReload = quote.isError || cancel.isError || (data && !data.canCancel)
 
+  useEffect(() => {
+    if (data && !data.canCancel) {
+      void client.invalidateQueries({ queryKey: bookingKeys.all })
+    }
+  }, [client, data])
+
   function reloadQuote() {
     cancel.reset()
     void quote.refetch()
@@ -43,15 +51,24 @@ export function CancellationDialog({ bookingId, hotelId, onClose, onCancelled }:
     } catch { /* Show the server error and require a fresh quote before retrying. */ }
   }
   return <ConfigProvider theme={{
-    token: { colorPrimary: '#d90b38', fontFamily: "'Be Vietnam Pro', system-ui, sans-serif" },
+    token: {
+      colorPrimary: CLIENT_THEME_COLORS.primary,
+      colorError: SEMANTIC_COLORS.danger,
+      colorWarning: SEMANTIC_COLORS.warning,
+      colorSuccess: SEMANTIC_COLORS.success,
+      fontFamily: "'Be Vietnam Pro', system-ui, sans-serif",
+    },
     components: { Button: { borderRadius: 8 } },
   }}>
     <Modal open centered width={560} className="booking-cancellation-dialog" title="Xác nhận hủy đặt phòng"
       onCancel={() => { if (!cancel.isPending) onClose() }} closable={!cancel.isPending}
       mask={{ closable: false }}
-      footer={<Button danger type="primary" loading={cancel.isPending}
-        disabled={!data?.canCancel || quote.isFetching || quote.isError || cancel.isError}
-        onClick={() => void confirm()}>Xác nhận hủy</Button>}>
+      footer={<div className="flex justify-end gap-2">
+        <Button disabled={cancel.isPending} onClick={onClose}>Quay lại</Button>
+        <Button danger type="primary" loading={cancel.isPending}
+          disabled={!data?.canCancel || quote.isFetching || quote.isError || cancel.isError}
+          onClick={() => void confirm()}>Xác nhận hủy</Button>
+      </div>}>
       <div className="booking-cancellation-content" aria-busy={quote.isFetching || cancel.isPending}>
         {quote.isPending ? <PageLoading /> : quote.isError ? (
           <Alert type="error" showIcon title="Chưa kiểm tra được chính sách hủy" description={errorMessage(quote.error)} />

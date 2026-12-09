@@ -4,46 +4,46 @@
 
 :root {
   /* 3.1 Color Tokens (Brand & Semantic aliases kept on :root for AntD portals) */
-  --teal: #0b5f53;
-  --teal-dark: #08473e;
-  --teal-soft: #d9f0ea;
-  --teal-tint: #eef8f5;
-  --success: #0f7a5f;
-  --danger: #9b2c22;
-  --chart-pending: #946412;
+  --teal: var(--sh-partner-primary);
+  --teal-dark: var(--sh-partner-primary-hover);
+  --teal-soft: var(--sh-partner-primary-soft);
+  --teal-tint: var(--sh-partner-primary-tint);
+  --success: var(--sh-success);
+  --danger: var(--sh-danger);
+  --chart-pending: var(--sh-warning);
   --chart-confirmed: #4e9b86;
-  --chart-completed: #0b5f53;
-  --chart-cancel: #b45143;
+  --chart-completed: var(--sh-partner-primary);
+  --chart-cancel: var(--sh-danger);
 
   /* Material token backward compatibility aliases */
-  --md-sys-color-primary: #0b5f53;
-  --md-sys-color-on-primary: #ffffff;
-  --md-sys-color-primary-container: #d9f0ea;
-  --md-sys-color-on-primary-container: #08473e;
-  --md-sys-color-secondary: #344a44;
-  --md-sys-color-surface: #ffffff;
-  --md-sys-color-on-surface: #12211d;
-  --md-sys-color-on-surface-variant: #5f736e;
-  --md-sys-color-outline: #5f736e;
-  --md-sys-color-outline-subtle: #dce7e3;
-  --md-sys-color-error: #9b2c22;
+  --md-sys-color-primary: var(--sh-partner-primary);
+  --md-sys-color-on-primary: var(--sh-on-accent);
+  --md-sys-color-primary-container: var(--sh-partner-primary-soft);
+  --md-sys-color-on-primary-container: var(--sh-partner-primary-hover);
+  --md-sys-color-secondary: var(--sh-partner-ink-secondary);
+  --md-sys-color-surface: var(--sh-partner-surface);
+  --md-sys-color-on-surface: var(--sh-partner-ink);
+  --md-sys-color-on-surface-variant: var(--sh-partner-muted);
+  --md-sys-color-outline: var(--sh-partner-muted);
+  --md-sys-color-outline-subtle: var(--sh-partner-border);
+  --md-sys-color-error: var(--sh-danger);
 }
 
 .admin-console-shell {
-  --bg: #f4f8f7;
-  --surface: #ffffff;
-  --surface-soft: #f7fbfa;
-  --ink: #12211d;
-  --ink-2: #344a44;
-  --muted: #5f736e;
-  --border: #dce7e3;
-  --border-strong: #bfd3cd;
+  --bg: var(--sh-partner-canvas);
+  --surface: var(--sh-partner-surface);
+  --surface-soft: var(--sh-partner-surface-soft);
+  --ink: var(--sh-partner-ink);
+  --ink-2: var(--sh-partner-ink-secondary);
+  --muted: var(--sh-partner-muted);
+  --border: var(--sh-partner-border);
+  --border-strong: var(--sh-partner-border-strong);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
   --shadow-sm: 0 1px 2px rgba(8, 36, 31, 0.04), 0 8px 24px rgba(8, 36, 31, 0.035);
   --shadow-md: 0 18px 50px rgba(8, 36, 31, 0.14);
-  --focus-ring: #0b5f53;
+  --focus-ring: var(--sh-partner-primary);
   --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   font-family: var(--font-sans);
   color: var(--ink);

@@ -8,7 +8,8 @@ import { PaymentButton } from '@/features/payments'
 import { errorMessage } from '@/shared/api/api-error'
 import { applyApiFieldErrors } from '@/shared/lib/form-errors'
 import { blockNonIntegerKeyDown, blockNonPhoneKeyDown, sanitizeInputEvent, sanitizeIntegerInput, sanitizePhoneInput } from '@/shared/lib/numeric-input'
-import { bookerFormSchema, localDate, type BookerForm, type PreparedBookingQuote, type StayForm } from '../api/booking-api'
+import { defaultBookableStayRange } from '@/shared/lib/business-time'
+import { bookerFormSchema, type BookerForm, type PreparedBookingQuote, type StayForm } from '../api/booking-api'
 import { useBookingCheckout } from '../hooks/use-booking-checkout'
 import { AdminBookingNotice } from './AdminBookingNotice'
 
@@ -17,7 +18,7 @@ const dateLabel = (date: string) => date.split('-').reverse().join('/')
 const money = (value: number, currency = 'VND') => new Intl.NumberFormat('vi-VN', { style: 'currency', currency }).format(value)
 
 export function BookingCheckout({ hotelId, hotelName, stay: controlledStay, initialStay, onStayChange, preparedQuote, onQuoteInvalidated }: Props) {
-  const [localStay, setLocalStay] = useState<StayForm>(() => ({ checkIn: localDate(), checkOut: localDate(1), adults: 1, children: 0, quantity: 1, ...initialStay }))
+  const [localStay, setLocalStay] = useState<StayForm>(() => ({ ...defaultBookableStayRange(), adults: 1, children: 0, quantity: 1, ...initialStay }))
   const stay = controlledStay ?? localStay
   const changeStay = onStayChange ?? setLocalStay
   const flow = useBookingCheckout(hotelId, stay, preparedQuote)

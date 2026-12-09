@@ -1,3 +1,5 @@
+import { vnTodayIso } from './business-time'
+
 export const cancellationPolicyTypes = ['FLEXIBLE', 'MODERATE', 'NON_REFUNDABLE'] as const
 export type CancellationPolicyType = (typeof cancellationPolicyTypes)[number]
 
@@ -177,11 +179,15 @@ export function computePolicyDeadlines(
   freeUntilMs: number | null
   partialUntilMs: number | null
   isPastFreeWindow: boolean
+  isSameDayBooking: boolean
+  isNonRefundableNow: boolean
 } {
   const config = normalizePolicyConfig(policy)
+  const isSameDayBooking = checkInDate === vnTodayIso(new Date(nowMs))
   const checkInMs = computeCheckInInstantMs(checkInDate, checkInTime)
   if (checkInMs === null) {
-    return { config, freeUntilMs: null, partialUntilMs: null, isPastFreeWindow: config.cancellationPolicy === 'NON_REFUNDABLE' }
+    const isNonRefundableNow = config.cancellationPolicy === 'NON_REFUNDABLE'
+    return { config, freeUntilMs: null, partialUntilMs: null, isPastFreeWindow: isNonRefundableNow, isSameDayBooking, isNonRefundableNow }
   }
   const freeUntilMs =
     (config.cancellationPolicy === 'FLEXIBLE' || config.cancellationPolicy === 'MODERATE') && config.freeCancellationHours > 0
@@ -192,5 +198,8 @@ export function computePolicyDeadlines(
       ? checkInMs - config.partialRefundHours * 3_600_000
       : null
   const isPastFreeWindow = freeUntilMs === null || nowMs >= freeUntilMs
-  return { config, freeUntilMs, partialUntilMs, isPastFreeWindow }
+  const isNonRefundableNow =
+    config.cancellationPolicy === 'NON_REFUNDABLE'
+    || (isPastFreeWindow && (partialUntilMs === null || nowMs >= partialUntilMs))
+  return { config, freeUntilMs, partialUntilMs, isPastFreeWindow, isSameDayBooking, isNonRefundableNow }
 }

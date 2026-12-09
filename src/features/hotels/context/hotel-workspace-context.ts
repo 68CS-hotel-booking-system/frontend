@@ -60,7 +60,8 @@ export function calculateHotelCompletion(
     }
   }
 
-  const infoDone = Boolean(hotel.name && hotel.address && hotel.cityId && hotel.description)
+  const hasContact = Boolean(hotel.contactPhone?.trim() || hotel.contactEmail?.trim())
+  const infoDone = Boolean(hotel.name && hotel.address && hotel.cityId && hotel.description && hasContact)
   const photosDone = hotel.imageCount !== undefined ? hotel.imageCount > 0 : Boolean(hotel.coverImageUrl)
   const amenitiesDone = Boolean(hotel.amenityIds && hotel.amenityIds.length > 0)
   const roomsDone = Boolean(hotel.roomTypes && hotel.roomTypes.length > 0)

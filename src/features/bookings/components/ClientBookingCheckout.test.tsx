@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { expect, it, vi } from 'vitest'
+import { earliestBookableCheckInDate, addIsoDays } from '@/shared/lib/business-time'
 import { parseCheckoutSelection } from '../model/client-checkout'
 import { ClientBookingCheckout } from './ClientBookingCheckout'
 
@@ -70,14 +71,25 @@ it('keeps confirmation available for a customer retry after an uncertain idempot
 
 it('renders the Airbnb-styled policy notice instead of an ant-alert warning when past the free cancellation window', () => {
   const hotelId = '11111111-1111-4111-8111-111111111111'
-  const todayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
-  const outDate = new Date(Date.parse(todayStr + 'T00:00:00Z') + 2 * 86400000).toISOString().slice(0, 10)
-  const selection = parseCheckoutSelection(hotelId, new URLSearchParams({ roomTypeId: '22222222-2222-4222-8222-222222222222', checkIn: todayStr, checkOut: outDate, adults: '2' }))!
+  const checkInStr = earliestBookableCheckInDate()
+  const outDate = addIsoDays(checkInStr, 2)
+  const selection = parseCheckoutSelection(hotelId, new URLSearchParams({ roomTypeId: '22222222-2222-4222-8222-222222222222', checkIn: checkInStr, checkOut: outDate, adults: '2' }))!
   const html = renderToStaticMarkup(<MemoryRouter><ClientBookingCheckout selection={selection}
     user={{ id: hotelId, fullName: 'Khách', email: 'guest@test.local', phone: '0900000000', emailVerified: true }}
     hotelName="Khách sạn" roomName="Deluxe" checkInTime="14:00:00" checkOutTime="12:00:00"
     cancellationPolicy={{ cancellationPolicy: 'FLEXIBLE', freeCancellationHours: 48, partialRefundHours: 0, partialRefundPercent: 0 }} /></MemoryRouter>)
   expect(html).toContain('checkout-policy-notice')
-  expect(html).toContain('Đặt sát giờ nhận phòng')
+  expect(html).toContain('Không hoàn tiền')
+  expect(html).toContain('0%')
   expect(html).not.toContain('ant-alert-warning')
+
+  const partialCheckIn = addIsoDays(checkInStr, 2)
+  const partialCheckOut = addIsoDays(partialCheckIn, 2)
+  const moderateSelection = parseCheckoutSelection(hotelId, new URLSearchParams({ roomTypeId: '22222222-2222-4222-8222-222222222222', checkIn: partialCheckIn, checkOut: partialCheckOut, adults: '2' }))!
+  const moderateHtml = renderToStaticMarkup(<MemoryRouter><ClientBookingCheckout selection={moderateSelection}
+    user={{ id: hotelId, fullName: 'Khách', email: 'guest@test.local', phone: '0900000000', emailVerified: true }}
+    hotelName="Khách sạn" roomName="Deluxe" checkInTime="14:00:00" checkOutTime="12:00:00"
+    cancellationPolicy={{ cancellationPolicy: 'MODERATE', freeCancellationHours: 168, partialRefundHours: 24, partialRefundPercent: 50 }} /></MemoryRouter>)
+  expect(moderateHtml).toContain('checkout-policy-notice')
+  expect(moderateHtml).toContain('hoàn 50%')
 })

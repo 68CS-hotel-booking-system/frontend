@@ -8,6 +8,7 @@ import { PublicGuestReviews, usePublicGuestReviews } from '@/features/guest-revi
 import { PublicRoomTypePhotos } from '@/features/rooms'
 import { AuthModal, useSession } from '@/features/auth'
 import { cancellationPolicyLabel, getHotelCancellationTiers, summarizeHotelCancellationPolicy } from '@/shared/lib/cancellation-policy'
+import { earliestBookableCheckInDate } from '@/shared/lib/business-time'
 import { ClientGuestPicker, ClientStayDatePicker, ClientHotelGallery, HotelDetailActions, HotelDetailIcon, HotelAmenityIcon, useStayQuote, type StayParams } from '@/features/discovery'
 import '@/shared/styles/stay-detail-design.css'
 
@@ -158,8 +159,8 @@ export function HotelDetailPage() {
   // This customer flow always reserves exactly one room, including old links with quantity > 1.
   const params: StayParams = { checkIn: url.get('checkIn') ?? '', checkOut: url.get('checkOut') ?? '', adults: Number(url.get('adults') ?? 1), children: Number(url.get('children') ?? 0), quantity: 1 }
   const nights = (Date.parse(params.checkOut) - Date.parse(params.checkIn)) / 86400000
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
-  const valid = Boolean(params.checkIn && params.checkOut && params.checkIn >= today && nights > 0 && nights <= 30 && Number.isInteger(params.adults) && params.adults >= 1 && Number.isInteger(params.children) && params.children >= 0)
+  const earliestCheckIn = earliestBookableCheckInDate()
+  const valid = Boolean(params.checkIn && params.checkOut && params.checkIn >= earliestCheckIn && nights > 0 && nights <= 30 && Number.isInteger(params.adults) && params.adults >= 1 && Number.isInteger(params.children) && params.children >= 0)
   const acceptingBookings = detail.hotel?.acceptingBookings !== false
   const { inventory, quote, available } = useStayQuote(hotelId, params, roomId, valid && validId && acceptingBookings)
   const update = (values: Record<string, string>) => {
@@ -290,17 +291,20 @@ export function HotelDetailPage() {
           <div className="rooms">{detail.roomTypes.map(room => {
           const state = valid && !inventory.isError ? inventory.data?.roomTypes.find(r => r.roomTypeId === room.id) : undefined
           const capacity = state?.maxOccupancy ?? room.maxOccupancy
+          const totalSelectedGuests = params.adults + params.children
+          const overCapacity = valid && ((capacity != null && totalSelectedGuests > capacity) || params.adults > room.maxAdults || params.children > room.maxChildren)
+          const unavailableRoom = overCapacity || (valid && !inventory.isFetching && !inventory.isError && (!state?.isAvailable || state.pricePerNight == null))
           const selectedRoom = roomId === room.id
           const stockClass = !valid || inventory.isFetching
             ? 'room-stock'
-            : inventory.isError || (state && !state.isAvailable)
+            : inventory.isError || overCapacity || (state && !state.isAvailable)
               ? 'room-stock is-unavailable'
               : state?.isAvailable && state.availableQuantity <= 2
                 ? 'room-stock is-low'
                 : state?.isAvailable
                   ? 'room-stock is-available'
                   : 'room-stock'
-          const stockText = !valid ? 'Chọn ngày để kiểm tra phòng trống' : inventory.isFetching ? 'Đang kiểm tra phòng trống…' : inventory.isError ? 'Chưa xác định tình trạng phòng' : state?.isAvailable ? `Còn ${state.availableQuantity} phòng phù hợp` : 'Không có phòng phù hợp với lựa chọn này'
+          const stockText = !valid ? 'Chọn ngày để kiểm tra phòng trống' : overCapacity ? `Vượt sức chứa tối đa (${capacity ?? room.maxAdults} khách)` : inventory.isFetching ? 'Đang kiểm tra phòng trống…' : inventory.isError ? 'Chưa xác định tình trạng phòng' : state?.isAvailable ? `Còn ${state.availableQuantity} phòng phù hợp` : 'Không có phòng phù hợp với lựa chọn này'
           return <article key={room.id} className={`hotel-room-card${selectedRoom ? ' is-selected' : ''}`}>
             <div className="hotel-room-content">
             <PublicRoomTypePhotos hotelId={hotelId} roomTypeId={room.id} name={room.name} />
@@ -313,17 +317,17 @@ export function HotelDetailPage() {
               <div className="room-buy-main">
                 {valid && inventory.isFetching ? <p>Đang tải giá…</p> : state?.pricePerNight != null ? (
                   <p className="room-price">{money(state.pricePerNight, state.currency)}<span>/ đêm</span></p>
-                ) : <p>{!valid ? 'Chọn ngày để xem giá' : 'Chưa có giá phù hợp'}</p>}
+                ) : <p>{!valid ? 'Chọn ngày để xem giá' : overCapacity ? `Tối đa ${capacity ?? room.maxAdults} khách` : 'Chưa có giá phù hợp'}</p>}
                 {valid && !inventory.isFetching && !inventory.isError && state?.totalEstimatedPrice != null && (
                   <small>{money(state.totalEstimatedPrice, state.currency)} / {nights} đêm · tạm tính</small>
                 )}
                 <p className={stockClass}>{stockText}</p>
               </div>
-              <button type="button" className="room-cta" aria-pressed={selectedRoom} onClick={event => {
+              <button type="button" className="room-cta" aria-pressed={selectedRoom} disabled={unavailableRoom && !selectedRoom} onClick={event => {
                 update({ roomTypeId: room.id })
                 if (window.matchMedia('(max-width: 1023px)').matches) openBooking(event.currentTarget)
                 else if (!valid) filters.current?.querySelector<HTMLButtonElement>('.hotel-stay-date-trigger')?.focus()
-              }}>{selectedRoom ? 'Đã chọn phòng' : 'Chọn phòng'}</button>
+              }}>{selectedRoom ? 'Đã chọn phòng' : unavailableRoom ? 'Không khả dụng' : 'Chọn phòng'}</button>
             </div>
           </article>
         })}</div>
@@ -449,7 +453,7 @@ export function HotelDetailPage() {
             <strong className="book-price">{selectedInventory?.pricePerNight != null ? <>{money(selectedInventory.pricePerNight, selectedInventory.currency)} <small>/ đêm</small></> : 'Đặt phòng của bạn'}</strong>
           </div>
           <div className="hotel-stay-filters book-dates" ref={filters} role="group" aria-label="Ngày lưu trú và số khách">
-            <ClientStayDatePicker today={today} checkIn={params.checkIn} checkOut={params.checkOut} onChange={dates => update(dates)} />
+            <ClientStayDatePicker today={earliestCheckIn} checkIn={params.checkIn} checkOut={params.checkOut} onChange={dates => update(dates)} />
             <ClientGuestPicker label="Khách" showRoomCount autoAdjustOverflow value={{ adults: params.adults, children: params.children }} roomTypes={detail.roomTypes.map(room => ({ ...room, maxOccupancy: inventory.data?.roomTypes.find(r => r.roomTypeId === room.id)?.maxOccupancy ?? room.maxOccupancy }))} selectedRoomId={roomId} onChange={guests => update({ adults: String(guests.adults), children: String(guests.children) })} />
           </div>
           {!valid && <p className="book-note">Chọn ngày lưu trú hợp lệ (tối đa 30 đêm) và số khách để xem giá.</p>}

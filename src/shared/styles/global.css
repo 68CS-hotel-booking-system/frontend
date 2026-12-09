@@ -5,38 +5,38 @@
   --font-sans: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
 
-  /* === Champagne Bronze & Obsidian Brand Palette === */
-  --color-primary: #A67C37;
-  --color-primary-hover: #8E6728;
-  --color-primary-active: #73521D;
-  --color-primary-soft: #F9F5EB;
-  --color-primary-border: #DECBA4;
+  /* === StayHub Global Semantic Defaults (from tokens.css) === */
+  --color-primary: var(--sh-partner-primary);
+  --color-primary-hover: var(--sh-partner-primary-hover);
+  --color-primary-active: var(--sh-partner-primary-active);
+  --color-primary-soft: var(--sh-partner-primary-soft);
+  --color-primary-border: var(--sh-partner-border-strong);
 
-  --color-secondary: #2C4A52;
-  --color-secondary-hover: #1F363C;
-  --color-secondary-soft: #F0F4F5;
+  --color-secondary: var(--sh-partner-ink-secondary);
+  --color-secondary-hover: var(--sh-partner-ink);
+  --color-secondary-soft: var(--sh-partner-surface-soft);
 
-  --color-accent: #141413;
-  --color-accent-soft: #F3EFE6;
-  --color-gold-light: #E5C98B;
+  --color-accent: var(--sh-partner-ink);
+  --color-accent-soft: var(--sh-partner-surface-soft);
+  --color-gold-light: var(--sh-warning-border);
 
   /* === Architectural Backgrounds & Surfaces === */
-  --bg-canvas: #FAF8F5;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #F3EFE6;
-  --bg-obsidian: #141413;
-  --bg-glass: rgba(250, 248, 245, 0.92);
+  --bg-canvas: var(--sh-partner-canvas);
+  --bg-surface: var(--sh-partner-surface);
+  --bg-elevated: var(--sh-partner-surface-soft);
+  --bg-obsidian: var(--sh-partner-ink);
+  --bg-glass: rgba(244, 248, 247, 0.92);
 
   /* === Typography Colors === */
-  --text-primary: #141413;
-  --text-secondary: #524E46;
-  --text-muted: #7A7468;
-  --text-on-brand: #FFFFFF;
+  --text-primary: var(--sh-partner-ink);
+  --text-secondary: var(--sh-partner-ink-secondary);
+  --text-muted: var(--sh-partner-muted);
+  --text-on-brand: var(--sh-on-accent);
 
-  /* === Warm Limestone Borders === */
-  --border-subtle: #E6E1D6;
-  --border-strong: #CFC7B8;
-  --border-focus: #A67C37;
+  /* === Borders === */
+  --border-subtle: var(--sh-partner-border);
+  --border-strong: var(--sh-partner-border-strong);
+  --border-focus: var(--sh-partner-primary);
 
   /* === Architectural Radii === */
   --radius-xs: 4px;

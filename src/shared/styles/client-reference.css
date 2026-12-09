@@ -3,26 +3,26 @@
 @import './be-vietnam-pro.css';
 
       .ref-theme {
-        --ref-bg: #ffffff;
-        --ref-surface: #ffffff;
-        --ref-surface-warm: #f7f7f7;
+        --ref-bg: var(--sh-client-canvas);
+        --ref-surface: var(--sh-client-surface);
+        --ref-surface-warm: var(--sh-client-surface-soft);
 
-        --ref-fg: #222222;
-        --ref-fg-2: #3f3f3f;
-        --ref-muted: #6a6a6a;
-        --ref-meta: #929292;
+        --ref-fg: var(--sh-client-ink);
+        --ref-fg-2: var(--sh-client-ink-secondary);
+        --ref-muted: var(--sh-client-muted);
+        --ref-meta: var(--sh-client-meta);
 
-        --ref-border: #dddddd;
-        --ref-border-soft: #ebebeb;
+        --ref-border: var(--sh-client-border);
+        --ref-border-soft: var(--sh-client-border-soft);
 
-        --ref-accent: #d90b38;
-        --ref-accent-on: #ffffff;
-        --ref-accent-hover: #b80930;
-        --ref-accent-active: #9e0829;
+        --ref-accent: var(--sh-client-primary);
+        --ref-accent-on: var(--sh-on-accent);
+        --ref-accent-hover: var(--sh-client-primary-hover);
+        --ref-accent-active: var(--sh-client-primary-active);
 
-        --ref-success: #007004;
-        --ref-warn: #9a5b00;
-        --ref-danger: #c13515;
+        --ref-success: var(--sh-success);
+        --ref-warn: var(--sh-warning);
+        --ref-danger: var(--sh-danger);
 
         --ref-font-display: "Be Vietnam Pro", system-ui, sans-serif;
         --ref-font-body: "Be Vietnam Pro", system-ui, sans-serif;
@@ -1122,3 +1122,12 @@
 .ref-od-media { display: block; width: 100%; height: auto; }
 .ref-od-media-cover { object-fit: cover; }
 .ref-host-media img { aspect-ratio: 4 / 5; }
+
+#stays { scroll-margin-top: 96px; }
+.ant-popover .ref-pop,
+.ant-popover .hotel-calendar,
+.ant-popover .client-guest-dropdown,
+.ant-modal-content {
+  background: #ffffff !important;
+  opacity: 1 !important;
+}

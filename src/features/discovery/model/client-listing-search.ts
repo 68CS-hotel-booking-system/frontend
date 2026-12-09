@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { earliestBookableCheckInDate, SAME_DAY_CUTOFF_MESSAGE, vnTodayIso } from '@/shared/lib/business-time'
 import type { HotelSearchParams } from '../api/search-api'
 
 export const listingFiltersSchema = z.object({
@@ -17,9 +18,14 @@ export const listingStaySchema = z.object({
 }).superRefine((v, ctx) => {
   if (v.adults + v.children > 50) ctx.addIssue({ code: 'custom', path: ['adults'], message: 'Mỗi phòng hỗ trợ tối đa 50 khách khi tìm kiếm.' })
   if (!v.checkIn && !v.checkOut) return
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
+  const today = vnTodayIso()
+  const earliestCheckIn = earliestBookableCheckInDate()
   const nights = (Date.parse(v.checkOut) - Date.parse(v.checkIn)) / 86400000
-  if (!v.checkIn || !v.checkOut || v.checkIn < today || !Number.isFinite(nights) || nights <= 0 || nights > 30) {
+  if (v.checkIn === today && v.checkIn < earliestCheckIn) {
+    ctx.addIssue({ code: 'custom', path: ['checkIn'], message: SAME_DAY_CUTOFF_MESSAGE })
+    return
+  }
+  if (!v.checkIn || !v.checkOut || v.checkIn < earliestCheckIn || !Number.isFinite(nights) || nights <= 0 || nights > 30) {
     ctx.addIssue({ code: 'custom', path: ['checkOut'], message: 'Chọn ngày từ hôm nay, trả phòng sau nhận phòng và tối đa 30 đêm.' })
   }
 })
@@ -56,7 +62,12 @@ export function updateListingFilters(params: URLSearchParams, value: ListingFilt
 }
 
 export function parseListingSearch(params: URLSearchParams) {
-  const stay = listingStaySchema.safeParse({ cityId: params.get('cityId') ?? '', checkIn: params.get('checkIn') ?? '', checkOut: params.get('checkOut') ?? '', adults: Number(params.get('adults') ?? 0), children: Number(params.get('children') ?? 0) })
+  const adultsRaw = params.has('adults')
+    ? Number(params.get('adults'))
+    : params.has('guests')
+      ? Number(params.get('guests'))
+      : 0
+  const stay = listingStaySchema.safeParse({ cityId: params.get('cityId') ?? '', checkIn: params.get('checkIn') ?? '', checkOut: params.get('checkOut') ?? '', adults: adultsRaw, children: Number(params.get('children') ?? 0) })
   const filters = listingFiltersSchema.safeParse({ minPrice: params.has('minPrice') ? Number(params.get('minPrice')) : undefined, maxPrice: params.has('maxPrice') ? Number(params.get('maxPrice')) : undefined, starRating: params.has('starRating') ? Number(params.get('starRating')) : undefined, sort: params.get('sort') ?? 'name' })
   const page = z.coerce.number().int().nonnegative().safeParse(params.get('page') ?? 0)
   if (!stay.success || !filters.success || !page.success) return null
