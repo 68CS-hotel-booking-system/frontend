@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { ConfigProvider } from 'antd'
+import { CLIENT_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
 import { Outlet, useLocation, useNavigationType } from 'react-router'
 import {
   ClientHomeProvider,
@@ -43,7 +44,30 @@ function ClientHomeLayout() {
   }, [pathname, closeAuthModal])
 
   return (
-    <ConfigProvider theme={{ token: { colorPrimary: '#d90b38', colorInfo: '#245b91', colorText: '#222222', colorTextSecondary: '#6a6a6a', colorBorder: '#dddddd', colorBgLayout: '#ffffff', fontFamily: '"Be Vietnam Pro", system-ui, sans-serif', borderRadius: 12, controlHeight: 44 }, components: { Table: { headerBg: '#f7f7f7', headerColor: '#222222', borderColor: '#ebebeb', cellPaddingBlock: 18 } } }}>
+    <ConfigProvider theme={{
+      token: {
+        colorPrimary: CLIENT_THEME_COLORS.primary,
+        colorInfo: SEMANTIC_COLORS.info,
+        colorSuccess: SEMANTIC_COLORS.success,
+        colorWarning: SEMANTIC_COLORS.warning,
+        colorError: SEMANTIC_COLORS.danger,
+        colorText: CLIENT_THEME_COLORS.ink,
+        colorTextSecondary: CLIENT_THEME_COLORS.meta,
+        colorBorder: CLIENT_THEME_COLORS.border,
+        colorBgLayout: CLIENT_THEME_COLORS.canvas,
+        fontFamily: '"Be Vietnam Pro", system-ui, sans-serif',
+        borderRadius: 12,
+        controlHeight: 44,
+      },
+      components: {
+        Table: {
+          headerBg: CLIENT_THEME_COLORS.surfaceSoft,
+          headerColor: CLIENT_THEME_COLORS.ink,
+          borderColor: CLIENT_THEME_COLORS.borderSoft,
+          cellPaddingBlock: 18,
+        },
+      },
+    }}>
     <div className={`client-theme ref-theme stayhub-client min-h-screen flex flex-col${isHotelDetail ? ' hotel-detail-theme' : ''}`}>
       <ClientSvgSprite />
       <a className="skip-link" href="#main">

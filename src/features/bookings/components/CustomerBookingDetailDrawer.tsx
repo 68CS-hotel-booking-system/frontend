@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { CalendarOutlined } from '@ant-design/icons'
-import { Drawer } from 'antd'
+import { CalendarOutlined, CheckOutlined, CopyOutlined } from '@ant-design/icons'
+import { Drawer, QRCode } from 'antd'
 import { ComplaintForm } from '@/features/complaints'
 import { BookingGuestReview } from '@/features/guest-reviews'
+import { usePublicHotelDetailQuery } from '@/features/hotels'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { PageLoading } from '@/shared/ui/PageLoading'
 import type { BookingDetail } from '../api/booking-api'
@@ -77,6 +78,8 @@ export function CustomerBookingDetailDrawer({
 
 export function CustomerBookingDetailContent({ booking }: { booking: BookingDetail }) {
   const [now, setNow] = useState(Date.now)
+  const [copied, setCopied] = useState(false)
+  const { hotel } = usePublicHotelDetailQuery(booking.hotelId)
   const expiresAtMs = booking.expiresAt ? Date.parse(booking.expiresAt) : Number.NaN
   const hasPendingDeadline = booking.status === 'PENDING_PAYMENT' && Number.isFinite(expiresAtMs)
   const expiredHold = hasPendingDeadline && expiresAtMs <= now
@@ -90,12 +93,26 @@ export function CustomerBookingDetailContent({ booking }: { booking: BookingDeta
     return () => window.clearTimeout(timer)
   }, [hasPendingDeadline, expiredHold, expiresAtMs])
 
+  useEffect(() => {
+    if (!copied) return
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
   const isCustomerCancelled = booking.status === 'CANCELLED' || booking.status === 'EXPIRED' || expiredHold
   const displayStatus = isCustomerCancelled ? 'CANCELLED' : booking.status
   const statusLabel = bookingStatusLabels[displayStatus] ?? displayStatus
   const tone = badgeTone[displayStatus] ?? 'neutral'
   const showPaymentActions = booking.status === 'PENDING_PAYMENT' && !expiredHold
+  const showVoucher = booking.status === 'CONFIRMED' || booking.status === 'CHECKED_IN'
+  const standardCheckIn = (booking.standardCheckInTime ?? hotel?.checkInTime ?? '14:00').slice(0, 5)
+  const standardCheckOut = (booking.standardCheckOutTime ?? hotel?.checkOutTime ?? '12:00').slice(0, 5)
   const money = (value: number) => checkoutMoney(value, booking.currency)
+
+  function copyCode() {
+    void navigator.clipboard?.writeText(booking.bookingCode).catch(() => {})
+    setCopied(true)
+  }
 
   const bookerContact = [booking.booker.email, booking.booker.phone].filter(Boolean).join(' · ')
   const guestContact = [booking.guest.email, booking.guest.phone].filter(Boolean).join(' · ')
@@ -137,6 +154,35 @@ export function CustomerBookingDetailContent({ booking }: { booking: BookingDeta
           </div>
         )}
       </section>
+
+      {showVoucher && (
+        <section className="cbd-voucher" aria-labelledby="cbd-voucher-title">
+          <div className="cbd-voucher-qr">
+            <QRCode value={booking.bookingCode} size={112} type="svg" bordered={false} />
+          </div>
+          <div className="cbd-voucher-body">
+            <h3 id="cbd-voucher-title">Phiếu nhận phòng tại quầy</h3>
+            <p className="cbd-voucher-desc">
+              Xuất trình mã QR hoặc mã đặt phòng này tại quầy lễ tân khi đến nhận phòng.
+            </p>
+            <div className="cbd-voucher-code-row">
+              <code className="cbd-voucher-code">{booking.bookingCode}</code>
+              <button type="button" className="cbd-voucher-copy" onClick={copyCode}>
+                {copied ? <CheckOutlined aria-hidden="true" /> : <CopyOutlined aria-hidden="true" />}
+                <span>{copied ? 'Đã sao chép' : 'Sao chép mã'}</span>
+              </button>
+            </div>
+            {hotel && (
+              <p className="cbd-voucher-hotel">
+                <strong>{hotel.name}</strong> · {hotel.address}
+              </p>
+            )}
+            <p className="cbd-voucher-times">
+              Giờ nhận phòng chuẩn: <strong>{standardCheckIn}</strong> · Trả phòng: <strong>{standardCheckOut}</strong>
+            </p>
+          </div>
+        </section>
+      )}
 
       <section className="cbd-section" aria-labelledby="cbd-rooms-title">
         <h3 id="cbd-rooms-title">Phòng đã đặt</h3>

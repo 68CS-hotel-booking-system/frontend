@@ -233,6 +233,13 @@
   }
   .tr-link.is-danger { color: var(--danger); text-decoration-color: rgba(193, 53, 21, 0.4); }
   .tr-link:hover { text-decoration-thickness: 2px; }
+  .tr-cutoff-note {
+    margin: 4px 0 0;
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--muted);
+    text-align: center;
+  }
 
   .tr-foot {
     display: flex;

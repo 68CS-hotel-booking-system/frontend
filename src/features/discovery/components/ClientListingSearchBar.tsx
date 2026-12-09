@@ -1,4 +1,5 @@
 import type { UseFormReturn } from 'react-hook-form'
+import { earliestBookableCheckInDate } from '@/shared/lib/business-time'
 import type { ListingStay } from '../model/client-listing-search'
 import { ClientDestinationPicker } from './ClientDestinationPicker'
 import { ClientReferenceIcon } from './ClientReferenceIcon'
@@ -10,7 +11,7 @@ interface Props { form: UseFormReturn<ListingStay>; cities: { id: string; name: 
 export function ClientListingSearchBar({ form, cities, onSubmit }: Props) {
   const adults = form.watch('adults'), children = form.watch('children')
   const checkIn = form.watch('checkIn'), checkOut = form.watch('checkOut')
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
+  const today = earliestBookableCheckInDate()
   return <section className="ref-search-section" aria-label="Tìm kiếm chỗ nghỉ"><div className="ref-wrap">
     <form className="ref-search-bar" role="search" noValidate onSubmit={form.handleSubmit(onSubmit)}>
       <div className="ref-seg"><ClientDestinationPicker value={form.watch('cityId')} cities={cities} onChange={id => form.setValue('cityId', id, { shouldDirty: true })} /></div>

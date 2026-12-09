@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { localDate, type StayForm } from '../api/booking-api'
+import { defaultBookableStayRange, earliestBookableCheckInDate } from '@/shared/lib/business-time'
+import { type StayForm } from '../api/booking-api'
 
 export function StayCalendar({ stay, onChange, city }: { stay: StayForm; onChange: (value: StayForm) => void; city?: string }) {
   const [month, setMonth] = useState(() => {
@@ -27,11 +28,12 @@ export function StayCalendar({ stay, onChange, city }: { stay: StayForm; onChang
         {Array.from({ length: new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate() }, (_, index) => {
           const value = iso(new Date(date.getFullYear(), date.getMonth(), index + 1))
           const active = value === stay.checkIn || value === stay.checkOut
-          return <button key={value} type="button" data-date={value} aria-label={value.split('-').reverse().join('/')} aria-pressed={active} className={active ? 'is-selected' : value > stay.checkIn && value < stay.checkOut ? 'is-between' : ''} disabled={value < localDate()} onClick={() => choose(value)}>{index + 1}</button>
+          const minDate = earliestBookableCheckInDate()
+          return <button key={value} type="button" data-date={value} aria-label={value.split('-').reverse().join('/')} aria-pressed={active} className={active ? 'is-selected' : value > stay.checkIn && value < stay.checkOut ? 'is-between' : ''} disabled={value < minDate} onClick={() => choose(value)}>{index + 1}</button>
         })}
       </div>
     </div>)}</div>
-    <button type="button" className="stay-calendar-reset" onClick={() => { onChange({ ...stay, checkIn: localDate(), checkOut: localDate(1) }); setSelectingEnd(false); setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1)) }}>Đặt lại ngày</button>
+    <button type="button" className="stay-calendar-reset" onClick={() => { onChange({ ...stay, ...defaultBookableStayRange() }); setSelectingEnd(false); setMonth(new Date(new Date().getFullYear(), new Date().getMonth(), 1)) }}>Đặt lại ngày</button>
   </section>
 }
 function iso(date: Date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}` }
