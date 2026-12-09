@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { ConfigProvider } from 'antd'
-import { CLIENT_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
+import { CLIENT_THEME_COLORS, SEMANTIC_ANTD_TOKENS } from '@/shared/theme/colors'
 import { Outlet, useLocation, useNavigationType } from 'react-router'
 import {
   ClientHomeProvider,
@@ -47,10 +47,7 @@ function ClientHomeLayout() {
     <ConfigProvider theme={{
       token: {
         colorPrimary: CLIENT_THEME_COLORS.primary,
-        colorInfo: SEMANTIC_COLORS.info,
-        colorSuccess: SEMANTIC_COLORS.success,
-        colorWarning: SEMANTIC_COLORS.warning,
-        colorError: SEMANTIC_COLORS.danger,
+        ...SEMANTIC_ANTD_TOKENS,
         colorText: CLIENT_THEME_COLORS.ink,
         colorTextSecondary: CLIENT_THEME_COLORS.meta,
         colorBorder: CLIENT_THEME_COLORS.border,

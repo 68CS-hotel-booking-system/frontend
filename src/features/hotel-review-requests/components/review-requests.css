@@ -14,7 +14,7 @@
 
 .review-management-page .surface-card { padding: 20px; }
 .review-management-page .ant-alert-info,
-.review-request-detail .ant-alert-info { background: #f0f7f6; border-color: #cfe5dd; }
+.review-request-detail .ant-alert-info { background: var(--sh-info-bg); border-color: var(--sh-info-border); }
 .review-management-page .page-header-container .uppercase { font-size: 12px; }
 @media (max-width: 639px) {
   .review-management-page .surface-card { padding: 16px; }

@@ -43,9 +43,9 @@
 .amenity-tree-content .ant-tree-node-content-wrapper:focus-visible, .amenity-tree-content .ant-tree-treenode-focused .ant-tree-node-content-wrapper { outline: 2px solid #0b5f53; outline-offset: 2px; }
 .amenity-mobile-picker-btn.ant-btn { height: auto; min-height: 46px; white-space: normal; text-align: left; border-radius: 12px; border-color: #dce7e3; background: #ffffff; padding: 10px 14px; overflow-wrap: anywhere; }
 .amenity-editor summary { cursor: pointer; min-height: 40px; padding-block: 6px; font-weight: 600; color: #13221f; }
-.amenity-editor .ant-alert { background: #f7fbfa; border-color: #dce7e3; margin-block: 14px; }
-.amenity-editor .ant-alert-error { background: #fef2f2; border-color: #fecaca; }
-.amenity-editor .ant-alert-warning { background: #fffbeb; border-color: #fde68a; }
+.amenity-editor .ant-alert { background: var(--sh-info-bg); border-color: var(--sh-info-border); margin-block: 14px; }
+.amenity-editor .ant-alert-error { background: var(--sh-danger-bg); border-color: var(--sh-danger-border); }
+.amenity-editor .ant-alert-warning { background: var(--sh-warning-bg); border-color: var(--sh-warning-border); }
 .amenity-section > .ant-select { min-width: 160px; max-width: 100%; }
 @media (min-width: 600px) and (max-width: 899px) { .amenity-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023px) {

@@ -2083,3 +2083,83 @@ code {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* === StayHub Clean Airbnb-Inspired Semantic Alerts (Both Portals & Modals) === */
+.ant-alert {
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.ant-alert .ant-alert-title,
+.ant-alert .ant-alert-message {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ant-alert .ant-alert-description {
+  line-height: 1.55;
+}
+
+.ant-alert.ant-alert-warning {
+  background: var(--sh-warning-bg);
+  border-color: var(--sh-warning-border);
+  color: var(--sh-client-ink);
+}
+
+.ant-alert.ant-alert-warning .ant-alert-icon,
+.ant-alert.ant-alert-warning .ant-alert-title,
+.ant-alert.ant-alert-warning .ant-alert-message {
+  color: var(--sh-warning-text);
+}
+
+.ant-alert.ant-alert-warning .ant-alert-description {
+  color: var(--sh-warning-body);
+}
+
+.ant-alert.ant-alert-error {
+  background: var(--sh-danger-bg);
+  border-color: var(--sh-danger-border);
+  color: var(--sh-client-ink);
+}
+
+.ant-alert.ant-alert-error .ant-alert-icon,
+.ant-alert.ant-alert-error .ant-alert-title,
+.ant-alert.ant-alert-error .ant-alert-message {
+  color: var(--sh-danger-text);
+}
+
+.ant-alert.ant-alert-error .ant-alert-description {
+  color: var(--sh-client-ink);
+}
+
+.ant-alert.ant-alert-success {
+  background: var(--sh-success-bg);
+  border-color: var(--sh-success-border);
+  color: var(--sh-partner-ink);
+}
+
+.ant-alert.ant-alert-success .ant-alert-icon,
+.ant-alert.ant-alert-success .ant-alert-title,
+.ant-alert.ant-alert-success .ant-alert-message {
+  color: var(--sh-success-text);
+}
+
+.ant-alert.ant-alert-success .ant-alert-description {
+  color: var(--sh-partner-ink-secondary);
+}
+
+.ant-alert.ant-alert-info {
+  background: var(--sh-info-bg);
+  border-color: var(--sh-info-border);
+  color: var(--sh-partner-ink);
+}
+
+.ant-alert.ant-alert-info .ant-alert-icon,
+.ant-alert.ant-alert-info .ant-alert-title,
+.ant-alert.ant-alert-info .ant-alert-message {
+  color: var(--sh-info-text);
+}
+
+.ant-alert.ant-alert-info .ant-alert-description {
+  color: var(--sh-partner-ink-secondary);
+}

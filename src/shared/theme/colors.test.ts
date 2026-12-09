@@ -43,11 +43,15 @@ describe('StayHub color system WCAG AA compliance', () => {
 
     // Shared Semantic Statuses
     ['success on surface', SEMANTIC_COLORS.success, PARTNER_THEME_COLORS.surface],
+    ['success on successBg', SEMANTIC_COLORS.success, SEMANTIC_COLORS.successBg],
     ['successText on successBg', SEMANTIC_COLORS.successText, SEMANTIC_COLORS.successBg],
     ['warning on warningBg', SEMANTIC_COLORS.warning, SEMANTIC_COLORS.warningBg],
     ['warningText on warningBg', SEMANTIC_COLORS.warningText, SEMANTIC_COLORS.warningBg],
+    ['warningBody on warningBg', SEMANTIC_COLORS.warningBody, SEMANTIC_COLORS.warningBg],
     ['danger on surface', SEMANTIC_COLORS.danger, PARTNER_THEME_COLORS.surface],
+    ['danger on dangerBg', SEMANTIC_COLORS.danger, SEMANTIC_COLORS.dangerBg],
     ['dangerText on dangerBg', SEMANTIC_COLORS.dangerText, SEMANTIC_COLORS.dangerBg],
+    ['info on infoBg', SEMANTIC_COLORS.info, SEMANTIC_COLORS.infoBg],
     ['infoText on infoBg', SEMANTIC_COLORS.infoText, SEMANTIC_COLORS.infoBg],
   ]
 

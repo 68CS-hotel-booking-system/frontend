@@ -14,20 +14,26 @@ it('uses server-scoped customer and management lists without client ownership pa
   await listRefunds(true, { page: 0, size: 10, status: 'PENDING', keyword: ' BK001 ' })
   expect(fetcher.mock.calls[1][0]).toBe('/api/v1/management/refunds?page=0&size=10&status=PENDING&keyword=BK001')
 })
-it('records normalized manual settlement and version without allowing an editable amount', async () => {
-  fetcher.mockResolvedValue(new Response(JSON.stringify({ message: 'ok', data: { ...sample, status: 'COMPLETED', version: 2 } })))
+it('records direct completion with optional note and reference without allowing an editable amount', async () => {
+  fetcher
+    .mockResolvedValueOnce(new Response(JSON.stringify({ message: 'ok', data: { ...sample, status: 'COMPLETED', version: 1 } })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ message: 'ok', data: { ...sample, status: 'COMPLETED', version: 2 } })))
   const { processRefund } = await import('./refund-api')
-  await processRefund(id, { status: 'COMPLETED', reference: ' TX123 ', note: ' Đã hoàn ' }, 1)
+  await processRefund(id, { status: 'COMPLETED', reference: '', note: '' }, 0)
   expect(fetcher.mock.calls[0][0]).toBe(`/api/v1/admin/refunds/${id}/actions`)
-  expect(JSON.parse(fetcher.mock.calls[0][1]?.body as string)).toEqual({ status: 'COMPLETED', reference: 'TX123', note: 'Đã hoàn', expectedVersion: 1 })
+  expect(JSON.parse(fetcher.mock.calls[0][1]?.body as string)).toEqual({ status: 'COMPLETED', reference: '', note: '', expectedVersion: 0 })
+
+  await processRefund(id, { status: 'COMPLETED', reference: ' TX123 ', note: ' Đã hoàn ' }, 1)
+  expect(JSON.parse(fetcher.mock.calls[1][1]?.body as string)).toEqual({ status: 'COMPLETED', reference: 'TX123', note: 'Đã hoàn', expectedVersion: 1 })
 })
-it('requires a settlement reference and customer note and preserves conflict errors', async () => {
+it('enforces length bounds on note and reference and preserves conflict errors', async () => {
   const { processRefund, refundActionSchema, refundSchema } = await import('./refund-api')
-  expect(() => processRefund(id, { status: 'COMPLETED', reference: '', note: 'a' }, 1)).toThrow()
-  expect(refundActionSchema.safeParse({ status: 'PROCESSING', reference: '', note: ' ' }).success).toBe(false)
+  expect(refundActionSchema.safeParse({ status: 'COMPLETED', reference: '', note: '' }).success).toBe(true)
+  expect(refundActionSchema.safeParse({ status: 'COMPLETED', reference: 'x'.repeat(101), note: '' }).success).toBe(false)
+  expect(refundActionSchema.safeParse({ status: 'COMPLETED', reference: '', note: 'x'.repeat(1001) }).success).toBe(false)
   expect(refundSchema.safeParse({ ...sample, amount: -1 }).success).toBe(false)
   expect(fetcher).not.toHaveBeenCalled()
   fetcher.mockResolvedValue(new Response(JSON.stringify({ detail: 'Tải lại.', code: 'REFUND_VERSION_CONFLICT' }), { status: 409 }))
-  await expect(processRefund(id, { status: 'PROCESSING', reference: '', note: 'a' }, 0)).rejects.toMatchObject({ status: 409 })
+  await expect(processRefund(id, { status: 'COMPLETED', reference: '', note: '' }, 0)).rejects.toMatchObject({ status: 409 })
   expect(fetcher).toHaveBeenCalledTimes(1)
 })
