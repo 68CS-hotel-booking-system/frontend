@@ -57,6 +57,7 @@ const HotelBookingsPage = lazy(() => import('@/pages/management/hotels').then(mo
 const HotelReviewsPage = lazy(() => import('@/pages/management/hotels').then(module => ({ default: module.HotelReviewsPage })))
 const HotelCreatePage = lazy(() => import('@/pages/management/hotels').then(module => ({ default: module.HotelCreatePage })))
 const HotelDetailPage = lazy(() => import('@/pages/public/HotelDetailPage').then(module => ({ default: module.HotelDetailPage })))
+const BookingGuidePage = lazy(() => import('@/pages/public/BookingGuidePage').then(module => ({ default: module.BookingGuidePage })))
 const BookingCheckoutPage = lazy(() => import('@/pages/customer/BookingCheckoutPage').then(module => ({ default: module.BookingCheckoutPage })))
 const BookingConfirmationPage = lazy(() => import('@/pages/customer/BookingConfirmationPage').then(module => ({ default: module.BookingConfirmationPage })))
 
@@ -142,6 +143,8 @@ const router = createBrowserRouter(createRoutesFromElements(<>
           <Route path="explore" element={<HotelSearchPage />} />
           <Route path="experiences" element={<ClientExperiences />} />
           <Route path="services" element={<ClientTripServices />} />
+          <Route path="booking-guide" element={<BookingGuidePage />} />
+          <Route path="huong-dan-dat-phong" element={<Navigate to="/booking-guide" replace />} />
           <Route path="saved-stays" element={<ClientSavedStays />} />
           <Route path="stays/:hotelId" element={<HotelDetailPage />} />
           <Route path="management/live" element={<Navigate to="/" replace />} />

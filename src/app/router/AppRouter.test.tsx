@@ -70,3 +70,17 @@ it('opens saved stays from the account area while keeping the public entry avail
   expect(isAccountRoute('/account/saved-stays')).toBe(true)
   expect(isAccountRoute('/saved-stays')).toBe(false)
 })
+
+it('exposes the booking guide publicly and redirects the Vietnamese slug alias', () => {
+  const matches = matchRoutes(captured.routes, '/booking-guide')!
+  expect(matches.at(-1)?.route.path).toBe('booking-guide')
+  expect(matches.some(({ route }) =>
+    isValidElement(route.element) && route.element.type === AccountRouteGuard,
+  )).toBe(false)
+
+  const aliasMatches = matchRoutes(captured.routes, '/huong-dan-dat-phong')!
+  const aliasElement = aliasMatches.at(-1)?.route.element as ReactElement<{ to: string; replace: boolean }>
+  expect(aliasElement.type).toBe(Navigate)
+  expect(aliasElement.props.to).toBe('/booking-guide')
+  expect(aliasElement.props.replace).toBe(true)
+})
