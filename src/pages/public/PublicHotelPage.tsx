@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { usePublicHotelDetailQuery } from '@/features/hotels'
-import { BookingCheckout, StayCalendar, localDate, type StayForm } from '@/features/bookings'
+import { BookingCheckout, StayCalendar, type StayForm } from '@/features/bookings'
+import { defaultBookableStayRange } from '@/shared/lib/business-time'
 import { HotelDetailView, useHotelCardSnapshot, type HotelDetailItem } from '@/features/discovery'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { PageLoading } from '@/shared/ui/PageLoading'
@@ -10,8 +11,16 @@ export function PublicHotelPage({ hotelId }: { hotelId: string }) {
   const query = usePublicHotelDetailQuery(hotelId)
   const card = useHotelCardSnapshot(hotelId)
   const [params] = useSearchParams()
-  const [stay, setStay] = useState<StayForm>(() => ({ checkIn: params.get('checkIn') || localDate(), checkOut: params.get('checkOut') || localDate(1),
-    adults: Number(params.get('adults') ?? 1), children: Number(params.get('children') ?? 0), quantity: Number(params.get('quantity') ?? 1) }))
+  const [stay, setStay] = useState<StayForm>(() => {
+    const defaults = defaultBookableStayRange()
+    return {
+      checkIn: params.get('checkIn') || defaults.checkIn,
+      checkOut: params.get('checkOut') || defaults.checkOut,
+      adults: Number(params.get('adults') ?? 1),
+      children: Number(params.get('children') ?? 0),
+      quantity: Number(params.get('quantity') ?? 1),
+    }
+  })
   const hotel = query.hotel
   const presentation = useMemo<HotelDetailItem | undefined>(() => hotel ? ({
     id: hotel.id, title: hotel.name, city: card.city ?? hotel.address, location: hotel.address, type: 'Khách sạn',

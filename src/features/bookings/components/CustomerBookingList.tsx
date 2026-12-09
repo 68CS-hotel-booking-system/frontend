@@ -6,6 +6,7 @@ import { usePublicHotelDetailQuery } from '@/features/hotels'
 import { BookingGuestReview } from '@/features/guest-reviews'
 import { ErrorState } from '@/shared/ui/ErrorState'
 import { PageLoading } from '@/shared/ui/PageLoading'
+import { computeCheckInInstantMs } from '@/shared/lib/cancellation-policy'
 import { type BookingSummary } from '../api/booking-api'
 import { CancellationDialog } from './CancellationDialog'
 import { tripGroups, useCustomerTrips } from '../hooks/use-customer-trips'
@@ -204,6 +205,9 @@ function CustomerTripCard({ booking, now, CoverImage, onDetails, onCancel, onRev
 
   const cancelled = booking.status === 'CANCELLED' || booking.status === 'EXPIRED' || expiredHold
   const pending = booking.status === 'PENDING_PAYMENT' && !expiredHold
+  const checkInTime = (hotel?.checkInTime ?? '14:00').slice(0, 5)
+  const checkInCutoffMs = computeCheckInInstantMs(booking.checkIn, checkInTime)
+  const pastCheckInCutoff = booking.status === 'CONFIRMED' && checkInCutoffMs !== null && now >= checkInCutoffMs
   const displayStatus = cancelled ? 'CANCELLED' : booking.status
   const hasRefundLink = booking.status === 'CANCELLED' || booking.status === 'EXPIRED'
   return <li className={cancelled ? 'tr-item is-cancelled' : 'tr-item'}>
@@ -229,7 +233,12 @@ function CustomerTripCard({ booking, now, CoverImage, onDetails, onCancel, onRev
             {pending && <Link className="tr-pay-link" to={`/stays/${booking.hotelId}/booking/${booking.id}`}>Tiếp tục thanh toán</Link>}
             <Button onClick={event => onDetails(event.currentTarget)}>Xem chi tiết</Button>
             {booking.status === 'CHECKED_OUT' && <Button onClick={onReview}>Đánh giá kỳ nghỉ</Button>}
-            {(pending || booking.status === 'CONFIRMED') && <button disabled={cancelling} className="tr-link is-danger" type="button" onClick={onCancel}>Hủy đặt phòng</button>}
+            {(pending || (booking.status === 'CONFIRMED' && !pastCheckInCutoff)) && (
+              <button disabled={cancelling} className="tr-link is-danger" type="button" onClick={onCancel}>Hủy đặt phòng</button>
+            )}
+            {pastCheckInCutoff && (
+              <p className="tr-cutoff-note">Đã qua giờ nhận phòng tiêu chuẩn ({checkInTime}) — không thể tự hủy trực tuyến</p>
+            )}
             {hasRefundLink && <Link to={`/my-refunds?bookingId=${encodeURIComponent(booking.id)}`}>Theo dõi hoàn tiền</Link>}
           </div>
         </div>

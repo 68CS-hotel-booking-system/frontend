@@ -127,6 +127,12 @@ it('offers a server policy check for confirmed bookings without offering payment
   expect(html).toContain('Xem chi tiết')
 })
 
+it('hides cancel action and displays past-cutoff notice when confirmed booking is past standard check-in time', () => {
+  const { html } = renderTrips([{ ...booking, status: 'CONFIRMED', checkIn: '2020-01-10', checkOut: '2020-01-12' }])
+  expect(html).not.toContain('Hủy đặt phòng')
+  expect(html).toContain('Đã qua giờ nhận phòng tiêu chuẩn (14:00) — không thể tự hủy trực tuyến')
+})
+
 it('scopes the trips query key by user identity so switching accounts never renders the previous user guest name or booking', () => {
   expect(bookingKeys.trips(tripGroups.upcoming, userAId)).toContain(userAId)
   expect(bookingKeys.trips(tripGroups.upcoming, userAId)).not.toEqual(bookingKeys.trips(tripGroups.upcoming, userBId))

@@ -19,6 +19,7 @@ import { errorMessage } from '@/shared/api/api-error'
 import { UserAvatar, useAuthAction, useCurrentUser } from '@/features/auth'
 import { MAIN_NAV_GROUPS } from '@/config/navigation.config'
 import { formatRoleLabel } from '@/shared/lib/format'
+import { PARTNER_THEME_COLORS, SEMANTIC_COLORS } from '@/shared/theme/colors'
 
 const ADMIN_DASHBOARD_FONT_FAMILY =
   "'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
@@ -209,19 +210,26 @@ export function AdminLayout() {
       theme={{
         token: {
           fontFamily: ADMIN_DASHBOARD_FONT_FAMILY,
-          colorPrimary: '#0b5f53',
-          colorInfo: '#0b5f53',
-          colorSuccess: '#0f7a5f',
-          colorSuccessBg: '#eaf6f1',
-          colorSuccessBorder: '#cde9dc',
-          colorSuccessText: '#08473e',
-          colorError: '#9b2c22',
-          colorText: '#12211d',
-          colorTextSecondary: '#5f736e',
-          colorTextPlaceholder: '#5f736e',
-          colorBgLayout: '#f4f8f7',
-          colorBgContainer: '#ffffff',
-          colorBorder: '#dce7e3',
+          colorPrimary: PARTNER_THEME_COLORS.primary,
+          colorInfo: PARTNER_THEME_COLORS.primary,
+          colorSuccess: SEMANTIC_COLORS.success,
+          colorSuccessBg: SEMANTIC_COLORS.successBg,
+          colorSuccessBorder: SEMANTIC_COLORS.successBorder,
+          colorSuccessText: SEMANTIC_COLORS.successText,
+          colorWarning: SEMANTIC_COLORS.warning,
+          colorWarningBg: SEMANTIC_COLORS.warningBg,
+          colorWarningBorder: SEMANTIC_COLORS.warningBorder,
+          colorWarningText: SEMANTIC_COLORS.warningText,
+          colorError: SEMANTIC_COLORS.danger,
+          colorErrorBg: SEMANTIC_COLORS.dangerBg,
+          colorErrorBorder: SEMANTIC_COLORS.dangerBorder,
+          colorErrorText: SEMANTIC_COLORS.dangerText,
+          colorText: PARTNER_THEME_COLORS.ink,
+          colorTextSecondary: PARTNER_THEME_COLORS.muted,
+          colorTextPlaceholder: PARTNER_THEME_COLORS.muted,
+          colorBgLayout: PARTNER_THEME_COLORS.canvas,
+          colorBgContainer: PARTNER_THEME_COLORS.surface,
+          colorBorder: PARTNER_THEME_COLORS.border,
           borderRadius: 10,
           borderRadiusLG: 14,
         },
@@ -232,17 +240,17 @@ export function AdminLayout() {
           },
           Card: {
             borderRadiusLG: 14,
-            colorBorderSecondary: '#dce7e3',
+            colorBorderSecondary: PARTNER_THEME_COLORS.border,
           },
           Tabs: {
-            inkBarColor: '#0b5f53',
-            itemSelectedColor: '#0b5f53',
-            itemHoverColor: '#08473e',
+            inkBarColor: PARTNER_THEME_COLORS.primary,
+            itemSelectedColor: PARTNER_THEME_COLORS.primary,
+            itemHoverColor: PARTNER_THEME_COLORS.primaryHover,
           },
           Table: {
-            headerBg: '#f4f8f7',
-            headerColor: '#12211d',
-            borderColor: '#dce7e3',
+            headerBg: PARTNER_THEME_COLORS.canvas,
+            headerColor: PARTNER_THEME_COLORS.ink,
+            borderColor: PARTNER_THEME_COLORS.border,
           },
         },
       }}
