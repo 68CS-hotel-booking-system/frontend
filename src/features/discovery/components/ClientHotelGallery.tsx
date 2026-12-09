@@ -71,16 +71,26 @@ export function GalleryView({ data, hotelName }: { data: PublicGallery; hotelNam
     if (photo) next.set('photoId', photo); else next.delete('photoId')
     setParams(next, { replace: tour && Boolean(photoId), state: { galleryReturn: data.hotelId } })
   }
+  const closeTour = () => {
+    const next = new URLSearchParams(params)
+    next.delete('view')
+    next.delete('photoId')
+    next.delete('albumId')
+    setParams(next, { replace: true })
+  }
   const close = () => {
+    if (photoId) {
+      const next = new URLSearchParams(params)
+      next.delete('photoId')
+      setParams(next, { replace: true, state: location.state })
+      return
+    }
     const state: unknown = location.state
     if (typeof state === 'object' && state !== null && 'galleryReturn' in state && state.galleryReturn === data.hotelId) {
       void navigate(-1)
       return
     }
-    const next = new URLSearchParams(params)
-    if (photoId) next.delete('photoId')
-    else { next.delete('view'); next.delete('albumId') }
-    setParams(next, { replace: true })
+    closeTour()
   }
   const move = (direction: number) => { if (images.length) change(images[(index + direction + images.length) % images.length].mediaId) }
   useEffect(() => {
@@ -109,7 +119,7 @@ export function GalleryView({ data, hotelName }: { data: PublicGallery; hotelNam
     <Modal title={null} open={tour} onCancel={close} footer={null} width="100%" className="client-photo-tour" styles={{ container: { padding: 0 }, wrapper: { margin: 0 }, body: { padding: 0 } }}>
       <header className="photo-tour-header">
         <div className="photo-tour-header-inner">
-          <button type="button" className="photo-tour-back" onClick={close} aria-label="Quay lại trang khách sạn"><HotelDetailIcon name="back" /></button>
+          <button type="button" className="photo-tour-back" onClick={closeTour} aria-label="Quay lại trang khách sạn"><HotelDetailIcon name="back" /></button>
           <HotelDetailActions hotelId={data.hotelId} name={hotelName} />
         </div>
       </header>

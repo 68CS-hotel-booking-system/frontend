@@ -23,6 +23,7 @@ export function useCustomerTrips(statuses: readonly string[], enabled = true) {
       return next.length ? next : undefined
     },
     enabled,
+    refetchOnWindowFocus: true,
     retry: false,
   })
 }

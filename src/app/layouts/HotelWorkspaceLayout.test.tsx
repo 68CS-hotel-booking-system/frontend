@@ -14,6 +14,7 @@ const mockHotel = {
   cityName: 'Đà Nẵng',
   cityId: 'c1',
   address: '123 Đường Võ Nguyên Giáp',
+  contactPhone: '+84901234567',
   description: 'Khách sạn nghỉ dưỡng cao cấp view biển.',
   starRating: 5,
   status: 'DRAFT' as const,

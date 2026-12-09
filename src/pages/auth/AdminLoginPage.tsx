@@ -21,6 +21,10 @@ export function AdminLoginPage() {
   })
 
   useEffect(() => {
+    document.title = 'Đăng nhập Cổng quản trị & Đối tác — StayHub'
+  }, [])
+
+  useEffect(() => {
     if (session && currentUser && isAuthorized && !isChecking && !isError) {
       void navigate(destination, { replace: true })
     }
@@ -113,7 +117,7 @@ export function AdminLoginPage() {
                   </span>
                 </h1>
                 <p className="admin-lede">
-                  Dùng tài khoản quản trị để tiếp tục vào StayHub.
+                  Dùng tài khoản quản trị viên hoặc chủ khách sạn để tiếp tục vào StayHub.
                 </p>
               </div>
 
@@ -181,7 +185,7 @@ export function AdminLoginPage() {
                     <rect x="4.5" y="10" width="15" height="10.5" rx="2" />
                     <path d="M8 10V7.5a4 4 0 0 1 8 0V10" />
                   </svg>
-                  <span>Chỉ dành cho quản trị viên.</span>
+                  <span>Dành cho quản trị viên và chủ khách sạn.</span>
                 </p>
                 <button
                   type="button"

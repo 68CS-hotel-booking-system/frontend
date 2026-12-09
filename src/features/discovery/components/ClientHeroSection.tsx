@@ -4,8 +4,8 @@ import {
   clientSearchSchema,
   type ClientSearchFormValues,
 } from '../model/client-search-schema'
+import { defaultBookableStayRange } from '@/shared/lib/business-time'
 import { CLIENT_PROOFS, CLIENT_QUICK_CITIES } from '../mocks/client-home-data'
-import { localDate } from '@/features/bookings'
 import { ClientIcon } from './ClientSiteIcons'
 
 interface ClientHeroSectionProps {
@@ -25,13 +25,14 @@ export function ClientHeroSection({
   initialValues,
   cities = CLIENT_QUICK_CITIES,
 }: ClientHeroSectionProps) {
+  const defaults = defaultBookableStayRange()
   const form = useForm<ClientSearchFormValues>({
     resolver: zodResolver(clientSearchSchema),
     resetOptions: { keepDirtyValues: true },
     values: {
       destination: '',
-      checkIn: localDate().split('-').reverse().join('/'),
-      checkOut: localDate(1).split('-').reverse().join('/'),
+      checkIn: defaults.checkIn.split('-').reverse().join('/'),
+      checkOut: defaults.checkOut.split('-').reverse().join('/'),
       guests: '2 khách · 1 phòng',
       ...initialValues,
     },

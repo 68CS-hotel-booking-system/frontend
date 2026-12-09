@@ -2,6 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent } from 'react'
 import { Modal, Popover } from 'antd'
 import { CloseOutlined, LeftOutlined, QuestionCircleOutlined, RightOutlined } from '@ant-design/icons'
 import { displayStayDate, isStayDate, selectStayDate, stayNights, type StayDateRange } from '../model/stay-date-selection'
+import { isPastSameDayBookingCutoff } from '@/shared/lib/business-time'
 import '@/shared/styles/client-stay-calendar.css'
 
 type Props = StayDateRange & { today: string; onChange: (dates: StayDateRange) => void; variant?: 'split' | 'combined' }
@@ -67,7 +68,7 @@ function StayDateDialog({ checkIn: initialCheckIn, checkOut: initialCheckOut, to
   return <Modal open centered width={690} zIndex={1100} className="hotel-calendar-modal" aria-label="Chọn ngày lưu trú" title={null} footer={null} closable={false} onCancel={onClose} afterOpenChange={visible => { if (visible) (calendar.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]:not(:disabled)') ?? calendar.current?.querySelector<HTMLButtonElement>('button[data-date]:not(:disabled)'))?.focus({ preventScroll: true }) }} styles={{ container: { padding: 0, background: '#ffffff' }, body: { padding: 0, background: '#ffffff' }, mask: { background: 'rgba(0, 0, 0, 0.42)' } }}>
     <section id={dialogId} className="hotel-calendar" role="region" aria-label="Chọn ngày lưu trú" aria-describedby={statusId} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); onClose() } }}>
       <header className="hotel-calendar-header">
-        <div className="hotel-calendar-heading"><h2>{complete ? `${nights} đêm` : 'Chọn ngày lưu trú'}</h2><p aria-live="polite" id={statusId}>{complete ? `${longDate(checkIn)} – ${longDate(checkOut)}` : selecting === 'checkOut' ? `${longDate(checkIn)} – Chọn ngày trả phòng` : 'Chọn ngày nhận phòng'}</p></div>
+        <div className="hotel-calendar-heading"><h2>{complete ? `${nights} đêm` : 'Chọn ngày lưu trú'}</h2><p aria-live="polite" id={statusId}>{complete ? `${longDate(checkIn)} – ${longDate(checkOut)}` : selecting === 'checkOut' ? `${longDate(checkIn)} – Chọn ngày trả phòng` : 'Chọn ngày nhận phòng'}</p>{isPastSameDayBookingCutoff() && <small className="hotel-calendar-cutoff-note">Đã quá 22:00 — ngày nhận phòng sớm nhất là từ ngày mai.</small>}</div>
         <div className="hotel-calendar-inputs">{(['checkIn', 'checkOut'] as const).map(key => <div className="hotel-calendar-input" key={key}>
           <button type="button" className="hotel-calendar-field" aria-label={`Chọn lại ngày ${key === 'checkIn' ? 'nhận' : 'trả'} phòng`} onClick={() => setSelecting(key === 'checkOut' && isStayDate(checkIn) ? 'checkOut' : 'checkIn')}><span>{key === 'checkIn' ? 'Nhận phòng' : 'Trả phòng'}</span><strong>{displayStayDate(key === 'checkIn' ? checkIn : checkOut)}</strong></button>
           <button type="button" className="hotel-calendar-clear-one" aria-label={`Xóa ngày ${key === 'checkIn' ? 'nhận' : 'trả'} phòng`} disabled={!(key === 'checkIn' ? checkIn : checkOut)} onClick={() => { if (key === 'checkIn') clear(); else { updateDates({ checkIn, checkOut: '' }); setSelecting(checkIn ? 'checkOut' : 'checkIn') } }}>{asset('close')}</button>
